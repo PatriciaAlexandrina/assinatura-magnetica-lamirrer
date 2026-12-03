@@ -56,6 +56,10 @@ const state = {
   forca: null
 };
 
+function escapeHtml(s){
+  return String(s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
 function render(){
   const el = document.getElementById("app");
   if(state.step === "intro") el.innerHTML = renderIntro();
@@ -77,9 +81,9 @@ function renderLead(){
   return `
   <div class="card">
     <label>Como você quer ser chamada?</label>
-    <input id="campo-nome" value="${state.lead.nome}">
+    <input id="campo-nome" value="${escapeHtml(state.lead.nome)}">
     <label>Número de WhatsApp</label>
-    <input id="campo-whatsapp" value="${state.lead.whatsapp}" placeholder="DDD + número">
+    <input id="campo-whatsapp" value="${escapeHtml(state.lead.whatsapp)}" placeholder="DDD + número">
     <button onclick="salvarLead()">Continuar</button>
   </div>`;
 }
