@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Qual é o seu Jeito de Marcar Presença?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="mini-espelho-engine.js"></script>
+<style>
+  body{font-family:Georgia,serif;background:#f7f1ec;color:#3a2c22;max-width:640px;margin:0 auto;padding:24px;line-height:1.5;}
+  .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08);}
+  button{background:#7a3b2e;color:#fff;border:none;border-radius:8px;padding:12px 20px;font-size:1rem;cursor:pointer;margin-top:16px;}
+  input{width:100%;padding:10px;font-size:1rem;margin-top:8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;}
+  .opcao{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d9c9bd;color:#3a2c22;margin-top:10px;}
+  .opcao:hover{background:#f0e4da;}
+  blockquote{color:#6b5848;font-style:italic;}
+  label{font-weight:bold;display:block;margin-top:16px;}
+</style>
+</head>
+<body>
+<div id="app">Carregando…</div>
+<script>
+const SUPABASE_URL = "https://dofnfgozwqrtsdwclkbk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Ka_Sb_8nsyzmlCjY5ijTDw_hk50lX0T";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const RESULTADOS = {
+  N: {
+    titulo: "Você é das que acolhem e criam pertencimento.",
+    corpo: "Deixa eu te falar uma coisa: você é daquelas que o cliente escreve meses depois só pra agradecer de novo. Porque a sua marca se constrói no vínculo, não no barulho. Você olha pra cada cliente e enxerga uma pessoa inteira. E isso, num mercado onde todo mundo quer vender rápido e seguir pro próximo, é raríssimo, tá?",
+    luz: "O que você faz melhor que ninguém é criar lugar. Um lugar onde quem chega inseguro vai, de perto de você, ganhando coragem no próprio ritmo. Você cuida de verdade, lembra dos detalhes, cria laço — e laço é o que faz a pessoa ficar por anos, te indicar, virar comunidade. Enquanto muita gente corre atrás do lançamento da semana, você constrói a base que sustenta uma marca a vida inteira. Esse calor é o seu maior ativo.",
+    frase: "“Comigo, quem chega encontra um lugar seguro pra crescer no próprio ritmo.”",
+    porque: "O seu cuidado é real, mas na hora de se apresentar ele sai sempre do mesmo jeito — “sou acolhedora, sou humana, cuido de cada cliente como gente”. E aí mora o problema: o seu nicho inteiro fala exatamente isso. Pra não parecer arrogante, pra não incomodar, você suaviza as bordas, tira o seu tempero, se encolhe um tiquinho — e o que só você tem acaba sumindo no meio de um monte de gente que também jura que acolhe. Repara: não falta valor em você, falta o seu valor aparecer. O que te diferencia existe, forte. Ele só ainda não está na sua comunicação do jeito que já está na sua entrega."
+  },
+  A: {
+    titulo: "Você é das que transformam com profundidade.",
+    corpo: "Você já reparou que não precisa levantar a voz pra ser levada a sério? Quando você entra inteira numa sala, numa call, num texto bem pensado, a sua presença fala antes de você abrir a boca. Você é daquelas que fazem quem passa por elas sair diferente de dentro pra fora, sentindo isso no corpo, mesmo sem saber explicar direito o que mudou. Isso é raro, e é seu.",
+    luz: "O seu diferencial é a profundidade. Você enxerga as camadas que os outros passam batido, conduz com uma firmeza serena, e transforma de verdade, no fundo e não no verniz. Quem passa por você quer mais que resultado, quer você, porque sente que ali tem maturidade, lastro, alguém que já viveu o que fala. Essa autoridade silenciosa é o tipo de coisa que dinheiro nenhum compra e tempo nenhum apressa.",
+    frase: "“Eu transformo de dentro pra fora, e isso leva o tempo que precisa levar.”",
+    porque: "De tão exigente com você mesma, você segura o que é seu esperando estar impecável. Enquanto não está “pronta”, você mostra só a versão polida, prudente, cuidadosa — justamente a mesma versão que toda “especialista séria” do seu nicho mostra. Aí dá o nó: a sua potência é a profundidade, mas é exatamente ela que você guarda, com medo de parecer demais ou de errar na frente dos outros. Resultado: a transformação que você entrega não chega em quem precisava dela, porque não aparece antes da venda. O que te diferencia existe. Ele só está esperando uma hora perfeita que, sozinha, nunca chega."
+  },
+  C: {
+    titulo: "Você é das que criam movimento e abrem portas.",
+    corpo: "Você é daquelas que não espera convite pra nada. Onde ainda não tem caminho, você abre na marra, e nem percebe que já tem gente andando atrás de você. A sua cabeça não para: nasce ideia enquanto você toma banho, no meio da conversa, três da manhã. Essa energia é contagiante — perto de você, as pessoas se sentem capazes de ousar o que não ousavam sozinhas. Isso é poder, viu?",
+    luz: "O que você faz como ninguém é gerar movimento. Você tem coragem de fazer o que os outros acham cedo demais, você provoca, inventa, reposiciona, puxa a fila. Marca que tem você na frente não fica parada, não envelhece, não some. E esse magnetismo não é sorte, é a sua natureza: você acende as coisas e as pessoas ao redor.",
+    frase: "“Eu abro caminho onde ainda não tem, e levo gente comigo.”",
+    porque: "A sua cabeça ferve e você muda de assunto, de oferta, de direção o tempo todo — hoje é uma coisa, semana que vem é outra. De fora, toda essa riqueza vira barulho: muita energia, muita empolgação, igualzinho a todo mundo que vive animado na internet. Falta o fio que amarra tudo e mostra pelo que você existe de verdade. Aí o que só você tem, que é muita coisa, se perde no excesso antes de virar marca na cabeça das pessoas. O que te diferencia existe, e é potente. Ele só precisa de um eixo pra parar de escorrer pelos dedos."
+  }
+};
+
+const state = {
+  step: "intro",
+  lead: { nome: "", whatsapp: "" },
+  answers: new Array(MINI_ESPELHO_QUESTIONS.length).fill(null),
+  idx: 0,
+  forca: null
+};
+
+function render(){
+  const el = document.getElementById("app");
+  if(state.step === "intro") el.innerHTML = renderIntro();
+  else if(state.step === "lead") el.innerHTML = renderLead();
+  else if(state.step === "pergunta") el.innerHTML = renderPergunta();
+  else if(state.step === "resultado") el.innerHTML = renderResultado();
+}
+
+function renderIntro(){
+  return `
+  <div class="card">
+    <h1>Por que você soa igual todo mundo do seu nicho?</h1>
+    <p>Você sabe o que faz. Mas na hora de se apresentar, parece todo mundo. Em alguns minutos, a gente descobre de onde isso vem — e o que, em você, ninguém consegue copiar. Sem resposta certa, só a verdade de como você já funciona.</p>
+    <button onclick="goTo('lead')">Começar</button>
+  </div>`;
+}
+
+function renderLead(){
+  return `
+  <div class="card">
+    <label>Como você quer ser chamada?</label>
+    <input id="campo-nome" value="${state.lead.nome}">
+    <label>Número de WhatsApp</label>
+    <input id="campo-whatsapp" value="${state.lead.whatsapp}" placeholder="DDD + número">
+    <button onclick="salvarLead()">Continuar</button>
+  </div>`;
+}
+
+function salvarLead(){
+  const nome = document.getElementById("campo-nome").value.trim();
+  const whatsapp = document.getElementById("campo-whatsapp").value.trim();
+  if(!nome || !whatsapp){ alert("Preenche nome e WhatsApp pra continuar."); return; }
+  state.lead.nome = nome;
+  state.lead.whatsapp = whatsapp;
+  goTo("pergunta");
+}
+
+function renderPergunta(){
+  const q = MINI_ESPELHO_QUESTIONS[state.idx];
+  const opcoesHtml = q.options.map((op, i) =>
+    `<button class="opcao" onclick="responder(${i})">${op.t}</button>`
+  ).join("");
+  return `
+  <div class="card">
+    <p>${state.idx + 1} de ${MINI_ESPELHO_QUESTIONS.length}</p>
+    <h2>${q.q}</h2>
+    ${opcoesHtml}
+  </div>`;
+}
+
+function responder(i){
+  state.answers[state.idx] = i;
+  if(state.idx < MINI_ESPELHO_QUESTIONS.length - 1){
+    state.idx++;
+    render();
+  } else {
+    finalizar();
+  }
+}
+
+async function finalizar(){
+  const scores = scoreMiniEspelho(state.answers);
+  state.forca = forcaDominante(scores);
+  const row = {
+    nome: state.lead.nome,
+    whatsapp: state.lead.whatsapp,
+    pontos_n: scores.N,
+    pontos_a: scores.A,
+    pontos_c: scores.C,
+    forca: FORCA_LABELS[state.forca],
+    forca_codigo: state.forca
+  };
+  try{
+    const { error } = await supabaseClient.from("mini_espelho_respostas").insert(row);
+    if(error) console.warn("Falha ao salvar no Supabase", error);
+  }catch(e){
+    console.warn("Falha ao salvar no Supabase", e);
+  }
+  goTo("resultado");
+}
+
+function renderResultado(){
+  const r = RESULTADOS[state.forca];
+  return `
+  <div class="card">
+    <h1>${r.titulo}</h1>
+    <p>${r.corpo}</p>
+    <p><strong>A sua luz:</strong> ${r.luz}</p>
+    <blockquote>${r.frase}</blockquote>
+    <p><strong>Agora, por que você às vezes soa igual todo mundo:</strong> ${r.porque}</p>
+    <hr>
+    <h2>Isso foi só a porta. Agora vem a sua Assinatura Magnética.</h2>
+    <p>Esse Mini Espelho de Presença te mostrou o seu jeito de marcar presença, e por que às vezes você some no meio de todo mundo. Mas ver de onde vem o problema é só o começo. Falta a parte que resolve.</p>
+    <p>A <strong>Assinatura Magnética</strong> é onde a gente revela o que é só seu, inteiro, e te devolve duas coisas na mão: o formato de produto que combina com você, e a comunicação que flui pra você.</p>
+    <button onclick="irParaQuizPago()">Quero a minha Assinatura Magnética</button>
+  </div>`;
+}
+
+function irParaQuizPago(){
+  window.location.href = "quiz-pago.html?whatsapp=" + encodeURIComponent(state.lead.whatsapp);
+}
+
+function goTo(step){ state.step = step; render(); }
+
+render();
+</script>
+</body>
+</html>
