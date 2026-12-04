@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Assinatura Magnética — Quiz Completo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://mpm.lamirrer.com.br/quiz-mpm-engine.js"></script>
+<script src="quiz-pago-nucleo.js"></script>
+<style>
+  body{font-family:Georgia,serif;background:#f7f1ec;color:#3a2c22;max-width:640px;margin:0 auto;padding:24px;line-height:1.5;}
+  .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08);}
+  button{background:#7a3b2e;color:#fff;border:none;border-radius:8px;padding:12px 20px;font-size:1rem;cursor:pointer;margin-top:16px;}
+  input,textarea{width:100%;padding:10px;font-size:1rem;margin-top:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit;box-sizing:border-box;}
+  .opcao{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d9c9bd;color:#3a2c22;margin-top:10px;}
+  .opcao:hover{background:#f0e4da;}
+  label{font-weight:bold;display:block;margin-top:16px;}
+</style>
+</head>
+<body>
+<div id="app">Carregando…</div>
+<script>
+const SUPABASE_URL = "https://dofnfgozwqrtsdwclkbk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Ka_Sb_8nsyzmlCjY5ijTDw_hk50lX0T";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+function escapeHtml(s){
+  return String(s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+const AUTORAL_QUESTIONS = [
+  { q: "O que você faz no seu trabalho que, quando você vê gente do seu nicho fazendo “parecido”, sabe que não é igual?", options: [
+    { t: "Um jeito de processo/método que eu mesma criei, do meu jeito.", a: "a" },
+    { t: "Uma combinação de habilidades que ninguém mais tem junto.", a: "b" },
+    { t: "Um formato de entrega que é só meu (como eu estruturo, como eu acompanho).", a: "c" },
+    { t: "Um olhar, uma forma de ver o problema, que é diferente de todo mundo.", a: "d" }
+  ]},
+  { q: "Se alguém tentasse copiar o seu trabalho, o que ficaria impossível de copiar?", options: [
+    { t: "A forma como eu conduzo — não dá pra copiar o jeito, só o passo a passo.", a: "a" },
+    { t: "A bagagem que eu trago de outras áreas, que ninguém mais soma assim.", a: "b" },
+    { t: "O resultado final que eu entrego, que tem a minha marca por dentro.", a: "c" },
+    { t: "A forma como eu penso e conecto as coisas, que vem de mim.", a: "d" }
+  ]}
+];
+
+const ANCESTRAL_QUESTIONS = [
+  { q: "De onde vem o que você sabe hoje, na raiz?", options: [
+    { t: "De uma vivência pessoal muito específica que mudou o meu olhar pra sempre.", a: "a" },
+    { t: "De uma trajetória longa — anos de prática que me deram propriedade.", a: "b" },
+    { t: "De uma herança — família, cultura, comunidade — que eu carrego e traduzo no meu trabalho.", a: "c" },
+    { t: "De uma dor ou desafio que eu atravessei e virei em método.", a: "d" }
+  ]},
+  { q: "Quando você fala do que faz, o que te dá mais segurança pra defender o seu preço?", options: [
+    { t: "Eu vivi isso na pele, sei exatamente a dor de quem me procura.", a: "a" },
+    { t: "Eu já fiz isso tantas vezes que domino cada detalhe.", a: "b" },
+    { t: "Eu trago um legado que vem de antes de mim.", a: "c" },
+    { t: "Eu já atravessei o que a minha cliente está atravessando agora.", a: "d" }
+  ]}
+];
+
+const AFETIVA_QUESTIONS = [
+  { q: "Quando alguém sai de um contato com você (uma call, um atendimento, um conteúdo seu), o que ela sente no corpo?", options: [
+    { t: "Acolhida e segura.", a: "a" },
+    { t: "Impactada, emocionada, tocada de verdade.", a: "b" },
+    { t: "Estimulada, com energia, com vontade de agir.", a: "c" },
+    { t: "Clara, leve, em paz.", a: "d" }
+  ]},
+  { q: "Qual dessas palavras mais te representa quando você está falando do que ama, no seu auge?", options: [
+    { t: "Calorosa.", a: "a" }, { t: "Intensa.", a: "b" }, { t: "Vibrante.", a: "c" }, { t: "Serena.", a: "d" }
+  ]},
+  { q: "Se a sua presença fosse um ambiente, qual seria?", options: [
+    { t: "Uma sala de estar aconchegante, onde todo mundo se sente em casa.", a: "a" },
+    { t: "Um palco, onde a emoção toma conta de quem assiste.", a: "b" },
+    { t: "Uma oficina cheia de movimento, coisas acontecendo.", a: "c" },
+    { t: "Um jardim quieto, onde dá pra respirar.", a: "d" }
+  ]}
+];
+
+const ARTIFICIAL_QUESTIONS = [
+  { q: "Depois do resultado, no que você quer ajuda pra aplicar isso no seu negócio agora?", options: [
+    { t: "Criar ou organizar um produto/oferta.", a: "produto" },
+    { t: "Melhorar minha comunicação (textos, bio, roteiros).", a: "comunicacao" },
+    { t: "Pensar estratégia (preço, funil, posicionamento).", a: "estrategia" },
+    { t: "Um pouco de tudo — ainda não sei por onde começar.", a: "geral" }
+  ]}
+];
+
+const state = {
+  step: "camada0",
+  camada0: { nome: "", whatsapp: new URLSearchParams(location.search).get("whatsapp") || "", area: "", oQueFaz: "" },
+  forcaMiniEspelho: null,
+  soulAnswers: new Array(SOUL_QUESTIONS.length).fill(null),
+  externalAnswers: new Array(EXTERNAL_QUESTIONS.length).fill(null),
+  autoralAnswers: new Array(AUTORAL_QUESTIONS.length).fill(null),
+  autoralTexto: "",
+  ancestralAnswers: new Array(ANCESTRAL_QUESTIONS.length).fill(null),
+  ancestralTexto: "",
+  afetivaAnswers: new Array(AFETIVA_QUESTIONS.length).fill(null),
+  artificialAnswer: null,
+  soulIdx: 0,
+  externalIdx: 0,
+  autoralIdx: 0,
+  ancestralIdx: 0,
+  afetivaIdx: 0
+};
+
+function render(){
+  const el = document.getElementById("app");
+  const passos = {
+    camada0: renderCamada0,
+    soulIntro: renderSoulIntro,
+    soul: renderSoul,
+    externalIntro: renderExternalIntro,
+    external: renderExternal,
+    autoral: renderAutoral,
+    ancestral: renderAncestral,
+    afetiva: renderAfetiva,
+    artificial: renderArtificial,
+    processando: renderProcessando,
+    concluido: renderConcluido
+  };
+  el.innerHTML = passos[state.step]();
+}
+
+function renderCamada0(){
+  return `
+  <div class="card">
+    <h1>Antes de começar</h1>
+    <label>Como você quer ser chamada?</label>
+    <input id="c0-nome" value="${escapeHtml(state.camada0.nome)}">
+    <label>Número de WhatsApp</label>
+    <input id="c0-whatsapp" value="${escapeHtml(state.camada0.whatsapp)}">
+    <label>Em que área você atua?</label>
+    <input id="c0-area" value="${escapeHtml(state.camada0.area)}" placeholder="ex: nutrição, advocacia, estética...">
+    <label>O que você faz, especificamente, dentro dessa área? O que você entrega pra quem te procura?</label>
+    <textarea id="c0-oquefaz" rows="3">${escapeHtml(state.camada0.oQueFaz)}</textarea>
+    <button onclick="salvarCamada0()">Continuar</button>
+  </div>`;
+}
+
+async function salvarCamada0(){
+  const nome = document.getElementById("c0-nome").value.trim();
+  const whatsapp = document.getElementById("c0-whatsapp").value.trim();
+  const area = document.getElementById("c0-area").value.trim();
+  const oQueFaz = document.getElementById("c0-oquefaz").value.trim();
+  if(!nome || !whatsapp || !area || !oQueFaz){ alert("Preenche todos os campos pra continuar."); return; }
+  state.camada0 = { nome, whatsapp, area, oQueFaz };
+
+  const { data } = await supabaseClient
+    .from("mini_espelho_respostas")
+    .select("forca_codigo")
+    .eq("whatsapp", whatsapp)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  state.forcaMiniEspelho = (data && data[0]) ? data[0].forca_codigo : null;
+
+  state.step = "soulIntro";
+  render();
+}
+
+function renderSoulIntro(){
+  return `<div class="card"><p>${TEXT_SOUL_INTRO.kicker}</p><h1>${TEXT_SOUL_INTRO.title}</h1>${TEXT_SOUL_INTRO.body}<button onclick="irPara('soul')">Continuar</button></div>`;
+}
+function renderExternalIntro(){
+  return `<div class="card"><p>${TEXT_EXTERNAL_INTRO.kicker}</p><h1>${TEXT_EXTERNAL_INTRO.title}</h1>${TEXT_EXTERNAL_INTRO.body}<button onclick="irPara('external')">Continuar</button></div>`;
+}
+function irPara(passo){ state.step = passo; render(); }
+
+function renderOpcoes(lista, idx, aoResponder){
+  const q = lista[idx];
+  return `<p>${idx+1} de ${lista.length}</p><h2>${q.q}</h2>` +
+    q.options.map((op,i) => `<button class="opcao" onclick="${aoResponder}(${i})">${op.t}</button>`).join("");
+}
+
+function renderSoul(){ return `<div class="card">${renderOpcoes(SOUL_QUESTIONS, state.soulIdx, "responderSoul")}</div>`; }
+function responderSoul(i){
+  state.soulAnswers[state.soulIdx] = i;
+  if(state.soulIdx < SOUL_QUESTIONS.length - 1){ state.soulIdx++; render(); }
+  else { state.step = "externalIntro"; render(); }
+}
+
+function renderExternal(){ return `<div class="card">${renderOpcoes(EXTERNAL_QUESTIONS, state.externalIdx, "responderExternal")}</div>`; }
+function responderExternal(i){
+  state.externalAnswers[state.externalIdx] = i;
+  if(state.externalIdx < EXTERNAL_QUESTIONS.length - 1){ state.externalIdx++; render(); }
+  else { state.step = "autoral"; render(); }
+}
+
+function renderAutoral(){
+  if(state.autoralIdx < AUTORAL_QUESTIONS.length){
+    return `<div class="card">${renderOpcoes(AUTORAL_QUESTIONS, state.autoralIdx, "responderAutoral")}</div>`;
+  }
+  return `<div class="card">
+    <h2>Em uma frase, o que é “só seu” no seu trabalho?</h2>
+    <textarea id="autoral-texto" rows="2">${escapeHtml(state.autoralTexto)}</textarea>
+    <button onclick="salvarAutoralTexto()">Continuar</button>
+  </div>`;
+}
+function responderAutoral(i){ state.autoralAnswers[state.autoralIdx] = i; state.autoralIdx++; render(); }
+function salvarAutoralTexto(){
+  state.autoralTexto = document.getElementById("autoral-texto").value.trim();
+  state.step = "ancestral";
+  render();
+}
+
+function renderAncestral(){
+  if(state.ancestralIdx < ANCESTRAL_QUESTIONS.length){
+    return `<div class="card">${renderOpcoes(ANCESTRAL_QUESTIONS, state.ancestralIdx, "responderAncestral")}</div>`;
+  }
+  return `<div class="card">
+    <h2>Em uma frase, qual é a origem (vivência, trajetória, herança ou travessia) que te trouxe até aqui?</h2>
+    <textarea id="ancestral-texto" rows="2">${escapeHtml(state.ancestralTexto)}</textarea>
+    <button onclick="salvarAncestralTexto()">Continuar</button>
+  </div>`;
+}
+function responderAncestral(i){ state.ancestralAnswers[state.ancestralIdx] = i; state.ancestralIdx++; render(); }
+function salvarAncestralTexto(){
+  state.ancestralTexto = document.getElementById("ancestral-texto").value.trim();
+  state.step = "afetiva";
+  render();
+}
+
+function renderAfetiva(){ return `<div class="card">${renderOpcoes(AFETIVA_QUESTIONS, state.afetivaIdx, "responderAfetiva")}</div>`; }
+function responderAfetiva(i){
+  state.afetivaAnswers[state.afetivaIdx] = i;
+  if(state.afetivaIdx < AFETIVA_QUESTIONS.length - 1){ state.afetivaIdx++; render(); }
+  else { state.step = "artificial"; render(); }
+}
+
+function renderArtificial(){ return `<div class="card">${renderOpcoes(ARTIFICIAL_QUESTIONS, 0, "responderArtificial")}</div>`; }
+function responderArtificial(i){
+  state.artificialAnswer = ARTIFICIAL_QUESTIONS[0].options[i].a;
+  state.step = "processando";
+  render();
+  finalizar();
+}
+
+function renderProcessando(){ return `<div class="card"><h2>Lendo sua essência…</h2><p>Só um instante enquanto cruzamos suas respostas.</p></div>`; }
+function renderConcluido(){ return `<div class="card"><h1>Pronto, ${escapeHtml(state.camada0.nome)}.</h1><p>Suas respostas foram registradas. O seu resultado completo chega em breve.</p></div>`; }
+
+function baldes(lista, respostas){
+  return respostas.map((escolha, i) => escolha === null ? null : lista[i].options[escolha].a);
+}
+
+async function finalizar(){
+  const soulScores = scoreOf(state.soulAnswers, SOUL_QUESTIONS);
+  const externalScores = scoreOf(state.externalAnswers, EXTERNAL_QUESTIONS);
+
+  let almaNucleo, almaComplementares;
+  if(state.forcaMiniEspelho){
+    const restrito = nucleoAlmaRestrito(soulScores, state.forcaMiniEspelho);
+    almaNucleo = restrito.nucleo;
+    almaComplementares = restrito.complementares;
+  } else {
+    almaNucleo = dominant(soulScores);
+    almaComplementares = getComplementares(soulScores, almaNucleo).map(([a]) => a);
+  }
+
+  const externalNucleo = dominant(externalScores);
+  const externalComplementares = getComplementares(externalScores, externalNucleo).map(([a]) => displayName(a));
+
+  const row = {
+    nome: state.camada0.nome,
+    whatsapp: state.camada0.whatsapp,
+    area_atuacao: state.camada0.area,
+    o_que_faz: state.camada0.oQueFaz,
+    respostas_arquetipicas: { soul: state.soulAnswers, external: state.externalAnswers },
+    nucleo_alma: almaNucleo,
+    complementares_alma: almaComplementares,
+    nucleo_persona: displayName(externalNucleo),
+    complementares_persona: externalComplementares,
+    balde_autoral: baldes(AUTORAL_QUESTIONS, state.autoralAnswers),
+    texto_autoral: state.autoralTexto,
+    balde_ancestral: baldes(ANCESTRAL_QUESTIONS, state.ancestralAnswers),
+    texto_ancestral: state.ancestralTexto,
+    balde_afetiva: baldes(AFETIVA_QUESTIONS, state.afetivaAnswers),
+    modo_artificial: state.artificialAnswer,
+    forca_mini_espelho: state.forcaMiniEspelho
+  };
+
+  try{
+    const { error } = await supabaseClient.from("quiz_pago_respostas").insert(row);
+    if(error) console.warn("Falha ao salvar no Supabase", error);
+  }catch(e){
+    console.warn("Falha ao salvar no Supabase", e);
+  }
+
+  state.step = "concluido";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
