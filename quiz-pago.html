@@ -7,6 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://mpm.lamirrer.com.br/quiz-mpm-engine.js"></script>
 <script src="quiz-pago-nucleo.js"></script>
+<script src="quiz-pago-perguntas.js"></script>
 <style>
   body{font-family:Georgia,serif;background:#f7f1ec;color:#3a2c22;max-width:640px;margin:0 auto;padding:24px;line-height:1.5;}
   .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08);}
@@ -15,6 +16,8 @@
   .opcao{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d9c9bd;color:#3a2c22;margin-top:10px;}
   .opcao:hover{background:#f0e4da;}
   label{font-weight:bold;display:block;margin-top:16px;}
+  .etapa{color:#7a3b2e;text-transform:uppercase;font-size:.8rem;letter-spacing:.08em;margin:0 0 4px;}
+  .opcao.marcada{background:#7a3b2e;color:#fff;border-color:#7a3b2e;}
 </style>
 </head>
 <body>
@@ -89,8 +92,11 @@ const state = {
   step: "camada0",
   camada0: { nome: "", whatsapp: new URLSearchParams(location.search).get("whatsapp") || "", area: "", oQueFaz: "" },
   forcaMiniEspelho: null,
-  soulAnswers: new Array(SOUL_QUESTIONS.length).fill(null),
-  externalAnswers: new Array(EXTERNAL_QUESTIONS.length).fill(null),
+  soulAnswers: new Array(PERGUNTAS_FUNCIONA.length).fill(null),
+  externalAnswers: new Array(PERGUNTAS_MENSAGEM.length).fill(null),
+  limites: { divulgacao: [], entrega: [], tempo: [] },
+  limitesIdx: 0,
+  ordens: {},
   autoralAnswers: new Array(AUTORAL_QUESTIONS.length).fill(null),
   autoralTexto: "",
   ancestralAnswers: new Array(ANCESTRAL_QUESTIONS.length).fill(null),
@@ -115,6 +121,7 @@ function render(){
     autoral: renderAutoral,
     ancestral: renderAncestral,
     afetiva: renderAfetiva,
+    limites: renderLimites,
     artificial: renderArtificial,
     processando: renderProcessando,
     concluido: renderConcluido
@@ -159,36 +166,45 @@ async function salvarCamada0(){
 }
 
 function renderSoulIntro(){
-  return `<div class="card"><p>${TEXT_SOUL_INTRO.kicker}</p><h1>${TEXT_SOUL_INTRO.title}</h1>${TEXT_SOUL_INTRO.body}<button onclick="irPara('soul')">Continuar</button></div>`;
+  return `<div class="card"><p class="etapa">Primeira parte</p><h1>Como você funciona</h1>
+    <p>Seu ritmo, sua força, o que te esgota e o jeito que você gosta de entregar.</p>
+    <p><em>Responda pensando em como você é hoje, no trabalho. Não tem resposta certa.</em></p>
+    <button onclick="irPara('soul')">Continuar</button></div>`;
 }
 function renderExternalIntro(){
-  return `<div class="card"><p>${TEXT_EXTERNAL_INTRO.kicker}</p><h1>${TEXT_EXTERNAL_INTRO.title}</h1>${TEXT_EXTERNAL_INTRO.body}<button onclick="irPara('external')">Continuar</button></div>`;
+  return `<div class="card"><p class="etapa">Segunda parte</p><h1>Como sua mensagem sai</h1>
+    <p>Agora o jeito que você fala, aparece e oferece o que faz.</p>
+    <p><em>Marque o que é mais natural para você, mesmo que ainda não faça sempre.</em></p>
+    <button onclick="irPara('external')">Continuar</button></div>`;
 }
 function irPara(passo){ state.step = passo; render(); }
 
-function renderOpcoes(lista, idx, aoResponder){
+function renderOpcoes(etapa, lista, idx, aoResponder, misturar){
   const q = lista[idx];
-  return `<p>${idx+1} de ${lista.length}</p><h2>${q.q}</h2>` +
-    q.options.map((op,i) => `<button class="opcao" onclick="${aoResponder}(${i})">${op.t}</button>`).join("");
+  // a ordem fica guardada para não mudar se a tela for desenhada de novo
+  const chave = etapa + idx;
+  if(!state.ordens[chave]) state.ordens[chave] = misturar ? embaralhar(q.options.length) : [...q.options.keys()];
+  return `<p class="etapa">${etapa}</p><p>${idx+1} de ${lista.length}</p><h2>${q.q}</h2>` +
+    state.ordens[chave].map((i) => `<button class="opcao" onclick="${aoResponder}(${i})">${q.options[i].t}</button>`).join("");
 }
 
-function renderSoul(){ return `<div class="card">${renderOpcoes(SOUL_QUESTIONS, state.soulIdx, "responderSoul")}</div>`; }
+function renderSoul(){ return `<div class="card">${renderOpcoes("Como você funciona", PERGUNTAS_FUNCIONA, state.soulIdx, "responderSoul", true)}</div>`; }
 function responderSoul(i){
   state.soulAnswers[state.soulIdx] = i;
-  if(state.soulIdx < SOUL_QUESTIONS.length - 1){ state.soulIdx++; render(); }
+  if(state.soulIdx < PERGUNTAS_FUNCIONA.length - 1){ state.soulIdx++; render(); }
   else { state.step = "externalIntro"; render(); }
 }
 
-function renderExternal(){ return `<div class="card">${renderOpcoes(EXTERNAL_QUESTIONS, state.externalIdx, "responderExternal")}</div>`; }
+function renderExternal(){ return `<div class="card">${renderOpcoes("Como sua mensagem sai", PERGUNTAS_MENSAGEM, state.externalIdx, "responderExternal", true)}</div>`; }
 function responderExternal(i){
   state.externalAnswers[state.externalIdx] = i;
-  if(state.externalIdx < EXTERNAL_QUESTIONS.length - 1){ state.externalIdx++; render(); }
+  if(state.externalIdx < PERGUNTAS_MENSAGEM.length - 1){ state.externalIdx++; render(); }
   else { state.step = "autoral"; render(); }
 }
 
 function renderAutoral(){
   if(state.autoralIdx < AUTORAL_QUESTIONS.length){
-    return `<div class="card">${renderOpcoes(AUTORAL_QUESTIONS, state.autoralIdx, "responderAutoral")}</div>`;
+    return `<div class="card">${renderOpcoes("O que é só seu", AUTORAL_QUESTIONS, state.autoralIdx, "responderAutoral")}</div>`;
   }
   return `<div class="card">
     <h2>Em uma frase, o que é “só seu” no seu trabalho?</h2>
@@ -205,7 +221,7 @@ function salvarAutoralTexto(){
 
 function renderAncestral(){
   if(state.ancestralIdx < ANCESTRAL_QUESTIONS.length){
-    return `<div class="card">${renderOpcoes(ANCESTRAL_QUESTIONS, state.ancestralIdx, "responderAncestral")}</div>`;
+    return `<div class="card">${renderOpcoes("De onde vem", ANCESTRAL_QUESTIONS, state.ancestralIdx, "responderAncestral")}</div>`;
   }
   return `<div class="card">
     <h2>Em uma frase, qual é a origem (vivência, trajetória, herança ou travessia) que te trouxe até aqui?</h2>
@@ -220,14 +236,35 @@ function salvarAncestralTexto(){
   render();
 }
 
-function renderAfetiva(){ return `<div class="card">${renderOpcoes(AFETIVA_QUESTIONS, state.afetivaIdx, "responderAfetiva")}</div>`; }
+function renderAfetiva(){ return `<div class="card">${renderOpcoes("O que as pessoas sentem", AFETIVA_QUESTIONS, state.afetivaIdx, "responderAfetiva")}</div>`; }
 function responderAfetiva(i){
   state.afetivaAnswers[state.afetivaIdx] = i;
   if(state.afetivaIdx < AFETIVA_QUESTIONS.length - 1){ state.afetivaIdx++; render(); }
-  else { state.step = "artificial"; render(); }
+  else { state.step = "limites"; render(); }
 }
 
-function renderArtificial(){ return `<div class="card">${renderOpcoes(ARTIFICIAL_QUESTIONS, 0, "responderArtificial")}</div>`; }
+function renderLimites(){
+  const p = PERGUNTAS_LIMITES[state.limitesIdx];
+  const marcadas = state.limites[p.chave];
+  return `<div class="card"><p class="etapa">O que você dá conta hoje</p><p>${state.limitesIdx+1} de ${PERGUNTAS_LIMITES.length}</p><h2>${p.q}</h2>` +
+    (p.multipla ? `<p><em>Pode marcar mais de uma.</em></p>` : "") +
+    p.options.map((op,i) => `<button class="opcao${marcadas.includes(op) ? " marcada" : ""}" onclick="responderLimite(${i})">${op}</button>`).join("") +
+    (p.multipla ? `<button onclick="avancarLimite()">Continuar</button>` : "") + `</div>`;
+}
+function responderLimite(i){
+  const p = PERGUNTAS_LIMITES[state.limitesIdx];
+  if(p.multipla){ state.limites[p.chave] = alternarMarcacao(state.limites[p.chave], p.options[i]); render(); }
+  else { state.limites[p.chave] = [p.options[i]]; avancarLimite(); }
+}
+function avancarLimite(){
+  const p = PERGUNTAS_LIMITES[state.limitesIdx];
+  if(!state.limites[p.chave].length){ alert("Marque pelo menos uma opção pra continuar."); return; }
+  if(state.limitesIdx < PERGUNTAS_LIMITES.length - 1) state.limitesIdx++;
+  else state.step = "artificial";
+  render();
+}
+
+function renderArtificial(){ return `<div class="card">${renderOpcoes("Por onde quer começar", ARTIFICIAL_QUESTIONS, 0, "responderArtificial")}</div>`; }
 function responderArtificial(i){
   state.artificialAnswer = ARTIFICIAL_QUESTIONS[0].options[i].a;
   state.step = "processando";
@@ -243,8 +280,8 @@ function baldes(lista, respostas){
 }
 
 async function finalizar(){
-  const soulScores = scoreOf(state.soulAnswers, SOUL_QUESTIONS);
-  const externalScores = scoreOf(state.externalAnswers, EXTERNAL_QUESTIONS);
+  const soulScores = scoreOf(state.soulAnswers, PERGUNTAS_FUNCIONA);
+  const externalScores = scoreOf(state.externalAnswers, PERGUNTAS_MENSAGEM);
 
   let almaNucleo, almaComplementares;
   if(state.forcaMiniEspelho){
@@ -274,6 +311,7 @@ async function finalizar(){
     balde_ancestral: baldes(ANCESTRAL_QUESTIONS, state.ancestralAnswers),
     texto_ancestral: state.ancestralTexto,
     balde_afetiva: baldes(AFETIVA_QUESTIONS, state.afetivaAnswers),
+    limites_hoje: state.limites,
     modo_artificial: state.artificialAnswer,
     forca_mini_espelho: state.forcaMiniEspelho
   };
