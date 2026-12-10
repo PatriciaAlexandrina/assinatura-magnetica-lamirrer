@@ -9,8 +9,21 @@
 <script src="quiz-pago-nucleo.js"></script>
 <script src="quiz-pago-perguntas.js"></script>
 <style>
-  body{font-family:Georgia,serif;background:#f7f1ec;color:#3a2c22;max-width:640px;margin:0 auto;padding:24px;line-height:1.5;}
-  .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08);}
+  body{font-family:Georgia,serif;background:#f7f1ec;color:#3a2c22;max-width:960px;margin:0 auto;padding:24px;line-height:1.5;}
+  .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:640px;margin:0 auto;}
+  .entrada{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;margin:0 auto;}
+  .entrada .lado{border-radius:12px;padding:36px 32px;box-shadow:0 2px 10px rgba(0,0,0,.08);}
+  .entrada .proposta{background:#7a3b2e;color:#fff;display:flex;flex-direction:column;justify-content:center;}
+  .entrada .proposta h1{font-size:2rem;line-height:1.15;margin:0 0 16px;letter-spacing:.02em;text-transform:uppercase;}
+  .entrada .proposta p{font-size:1.1rem;margin:0;}
+  .entrada .acesso{background:#fff;}
+  .entrada .acesso h2{margin:0 0 4px;}
+  .abas{display:flex;gap:8px;margin:12px 0 4px;}
+  .abas button{margin:0;background:#fff;color:#7a3b2e;border:1px solid #d9c9bd;padding:8px 14px;font-size:.95rem;}
+  .abas button.ativa{background:#7a3b2e;color:#fff;border-color:#7a3b2e;}
+  .erro{color:#a12a2a;margin:12px 0 0;font-size:.95rem;}
+  .aviso{color:#3a2c22;background:#f0e4da;border-radius:8px;padding:10px 12px;margin:12px 0 0;font-size:.95rem;}
+  @media (max-width:760px){ .entrada{grid-template-columns:1fr;} }
   button{background:#7a3b2e;color:#fff;border:none;border-radius:8px;padding:12px 20px;font-size:1rem;cursor:pointer;margin-top:16px;}
   input,textarea{width:100%;padding:10px;font-size:1rem;margin-top:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit;box-sizing:border-box;}
   .opcao{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d9c9bd;color:#3a2c22;margin-top:10px;}
@@ -89,7 +102,11 @@ const ARTIFICIAL_QUESTIONS = [
 ];
 
 const state = {
-  step: "camada0",
+  step: "entrada",
+  user: null,
+  modoEntrada: "criar",
+  msgEntrada: "",
+  msgEntradaTipo: "erro",
   camada0: { nome: "", whatsapp: new URLSearchParams(location.search).get("whatsapp") || "", area: "", oQueFaz: "" },
   forcaMiniEspelho: null,
   soulAnswers: new Array(PERGUNTAS_FUNCIONA.length).fill(null),
@@ -113,6 +130,7 @@ const state = {
 function render(){
   const el = document.getElementById("app");
   const passos = {
+    entrada: renderEntrada,
     camada0: renderCamada0,
     soulIntro: renderSoulIntro,
     soul: renderSoul,
@@ -129,12 +147,84 @@ function render(){
   el.innerHTML = passos[state.step]();
 }
 
+function renderEntrada(){
+  const criar = state.modoEntrada === "criar";
+  const msg = state.msgEntrada
+    ? `<p class="${state.msgEntradaTipo === "aviso" ? "aviso" : "erro"}">${escapeHtml(state.msgEntrada)}</p>` : "";
+  return `
+  <div class="entrada">
+    <div class="lado proposta">
+      <h1>Assinatura Magnética</h1>
+      <p>Descubra como se apresentar e se comunicar do seu jeito, sem imitar ninguém e sem gastar a energia que você não tem. Você sai com o seu produto, a sua forma de vender e a sua forma de falar do trabalho.</p>
+    </div>
+    <div class="lado acesso">
+      <h2>${criar ? "Criar minha conta" : "Entrar"}</h2>
+      <div class="abas">
+        <button class="${criar ? "ativa" : ""}" onclick="trocarModoEntrada('criar')">Criar conta</button>
+        <button class="${criar ? "" : "ativa"}" onclick="trocarModoEntrada('entrar')">Já tenho conta</button>
+      </div>
+      ${criar ? `<label>Nome</label><input id="e-nome" autocomplete="name">` : ""}
+      <label>E-mail</label>
+      <input id="e-email" type="email" autocomplete="email">
+      <label>Senha</label>
+      <input id="e-senha" type="password" autocomplete="${criar ? "new-password" : "current-password"}" ${criar ? 'placeholder="mínimo 6 caracteres"' : ""}>
+      ${msg}
+      <button onclick="${criar ? "criarConta()" : "entrarNaConta()"}">${criar ? "Criar conta e começar" : "Entrar"}</button>
+    </div>
+  </div>`;
+}
+
+function trocarModoEntrada(modo){
+  state.modoEntrada = modo;
+  state.msgEntrada = "";
+  render();
+}
+
+function traduzErroAuth(error){
+  const m = (error && error.message || "").toLowerCase();
+  if(m.includes("already registered") || m.includes("already been registered")) return "Esse e-mail já tem conta. Clique em “Já tenho conta” para entrar.";
+  if(m.includes("invalid login")) return "E-mail ou senha incorretos.";
+  if(m.includes("password") && m.includes("6")) return "A senha precisa ter pelo menos 6 caracteres.";
+  if(m.includes("email not confirmed")) return "Confirme o seu e-mail pelo link que enviamos e depois entre.";
+  if(m.includes("rate limit")) return "Muitas tentativas. Espere um pouco e tente de novo.";
+  return "Não foi possível concluir agora. Tente de novo em instantes.";
+}
+
+function aposAcesso(user){
+  state.user = user;
+  state.camada0.nome = (user.user_metadata && user.user_metadata.nome) || state.camada0.nome || "";
+  state.step = "camada0";
+  state.msgEntrada = "";
+  render();
+}
+
+async function criarConta(){
+  const nome = document.getElementById("e-nome").value.trim();
+  const email = document.getElementById("e-email").value.trim();
+  const senha = document.getElementById("e-senha").value;
+  if(!nome || !email || !senha){ state.msgEntrada = "Preencha nome, e-mail e senha."; state.msgEntradaTipo = "erro"; render(); return; }
+  const { data, error } = await supabaseClient.auth.signUp({ email, password: senha, options: { data: { nome } } });
+  if(error){ state.msgEntrada = traduzErroAuth(error); state.msgEntradaTipo = "erro"; render(); return; }
+  if(data.session){ aposAcesso(data.user); return; }
+  state.modoEntrada = "entrar";
+  state.msgEntrada = "Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre aqui.";
+  state.msgEntradaTipo = "aviso";
+  render();
+}
+
+async function entrarNaConta(){
+  const email = document.getElementById("e-email").value.trim();
+  const senha = document.getElementById("e-senha").value;
+  if(!email || !senha){ state.msgEntrada = "Preencha e-mail e senha."; state.msgEntradaTipo = "erro"; render(); return; }
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: senha });
+  if(error){ state.msgEntrada = traduzErroAuth(error); state.msgEntradaTipo = "erro"; render(); return; }
+  aposAcesso(data.user);
+}
+
 function renderCamada0(){
   return `
   <div class="card">
     <h1>Antes de começar</h1>
-    <label>Como você quer ser chamada?</label>
-    <input id="c0-nome" value="${escapeHtml(state.camada0.nome)}">
     <label>Número de WhatsApp</label>
     <input id="c0-whatsapp" value="${escapeHtml(state.camada0.whatsapp)}">
     <label>Em que área você atua?</label>
@@ -146,11 +236,11 @@ function renderCamada0(){
 }
 
 async function salvarCamada0(){
-  const nome = document.getElementById("c0-nome").value.trim();
+  const nome = state.camada0.nome;
   const whatsapp = document.getElementById("c0-whatsapp").value.trim();
   const area = document.getElementById("c0-area").value.trim();
   const oQueFaz = document.getElementById("c0-oquefaz").value.trim();
-  if(!nome || !whatsapp || !area || !oQueFaz){ alert("Preenche todos os campos pra continuar."); return; }
+  if(!whatsapp || !area || !oQueFaz){ alert("Preenche todos os campos pra continuar."); return; }
   state.camada0 = { nome, whatsapp, area, oQueFaz };
 
   const { data } = await supabaseClient
@@ -297,6 +387,8 @@ async function finalizar(){
   const externalComplementares = getComplementares(externalScores, externalNucleo).map(([a]) => displayName(a));
 
   const row = {
+    user_id: state.user.id,
+    email: state.user.email,
     nome: state.camada0.nome,
     whatsapp: state.camada0.whatsapp,
     area_atuacao: state.camada0.area,
@@ -327,7 +419,14 @@ async function finalizar(){
   render();
 }
 
-render();
+// Se ela já entrou antes neste navegador, pula direto para "Antes de começar".
+(async function iniciar(){
+  try{
+    const { data } = await supabaseClient.auth.getSession();
+    if(data && data.session){ aposAcesso(data.session.user); return; }
+  }catch(e){ console.warn("Sessão indisponível", e); }
+  render();
+})();
 </script>
 </body>
 </html>
