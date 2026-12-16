@@ -271,19 +271,43 @@ const PERGUNTAS_MENSAGEM = [
   ]}
 ];
 
-// Não pontuam: dizem o que ela dá conta hoje.
+// Não pontuam: dizem o que mais pesa na rotina dela hoje (nunca uma lista de recusas).
 const NENHUMA = "Nenhuma dessas";
+const NENHUM_AINDA = "Nenhum ainda";
 const PERGUNTAS_LIMITES = [
   { chave:"divulgacao", multipla:true,
-    q:"O que hoje você não dá conta de fazer para divulgar o seu trabalho?",
+    q:"O que na sua rotina de divulgação mais pesa ou te sobrecarrega hoje?",
     options:["Aparecer em vídeo","Ao vivo","Stories todo dia","Escrever textos longos","Editar vídeo ou fazer arte","Puxar conversa e vender no direct",NENHUMA] },
   { chave:"entrega", multipla:true,
-    q:"Que tipo de entrega você não quer mais no seu negócio?",
+    q:"O que na sua rotina de entrega mais pesa ou te sobrecarrega hoje?",
     options:["Atendimento um a um em volume","Grupo grande","Disponibilidade no WhatsApp o tempo todo","Encontro ao vivo toda semana","Produção que depende só de mim",NENHUMA] },
   { chave:"tempo", multipla:false,
     q:"Quanto tempo por semana você tem de verdade para a sua comunicação?",
-    options:["Menos de 2 horas","De 2 a 4 horas","De 5 a 8 horas","Mais de 8 horas"] }
+    options:["Menos de 2 horas","De 2 a 4 horas","De 5 a 8 horas","Mais de 8 horas"] },
+  // Contexto (não pontua e não é lista de recusas): o que ela já tem pode voltar como remodelagem.
+  { chave:"ja_tem", multipla:true, etapa:"O que você já construiu",
+    q:"Qual destes você já tem ou já vendeu?",
+    options:["App ou plataforma própria","Curso gravado","Material escrito (cartilha, e-book)","Sessão estratégica individual pontual","Comunidade ou clube de assinatura","Mentoria de longa duração","Diagnóstico ou análise em documento","Formação em turma","Imersão ou aula ao vivo pontual","Serviço feito para a cliente (execução)","Produto digital de baixo ticket","Produto físico ou kit",NENHUM_AINDA] }
 ];
+
+// Campo livre, OBRIGATÓRIO (decisão de 14/12: todo campo aberto é obrigatório), com redação positiva (nunca "o que você não faz").
+const TEXTO_LIVRE_LIMITES = {
+  q:"Com as suas palavras: o que mais pesa na sua rotina de trabalho hoje?",
+  opcional:false
+};
+
+// As perguntas de Autoral, Ancestral e Afetiva guardam a letra; o banco passa a guardar o nome do tipo
+// (decisão de 10/12), para o resultado e o agente lerem sem tabela de tradução.
+const TIPOS_INTELIGENCIA = {
+  autoral:   { a:"metodo",   b:"combinacao",  c:"formato",     d:"olhar" },
+  ancestral: { a:"vivencia", b:"trajetoria",  c:"heranca",     d:"travessia" },
+  afetiva:   { a:"acolhimento", b:"intensidade", c:"vibracao", d:"serenidade" }
+};
+function nomeDoTipo(inteligencia, letra){
+  const nome = TIPOS_INTELIGENCIA[inteligencia] && TIPOS_INTELIGENCIA[inteligencia][letra];
+  if(!nome) throw new Error(`Tipo desconhecido: ${inteligencia}/${letra}`);
+  return nome;
+}
 
 function embaralhar(n){
   const ordem = [...Array(n).keys()];
@@ -296,10 +320,17 @@ function embaralhar(n){
 
 function alternarMarcacao(marcadas, opcao){
   if(marcadas.includes(opcao)) return marcadas.filter((m) => m !== opcao);
-  if(opcao === NENHUMA) return [NENHUMA];
-  return [...marcadas.filter((m) => m !== NENHUMA), opcao];
+  if(opcao === NENHUMA || opcao === NENHUM_AINDA) return [opcao];
+  return [...marcadas.filter((m) => m !== NENHUMA && m !== NENHUM_AINDA), opcao];
+}
+
+// Todo campo aberto é obrigatório (14/12): pede pelo menos 3 palavras de verdade, para o resultado ter o que citar.
+const MINIMO_PALAVRAS_TEXTO = 3;
+function textoAbertoValido(t){
+  const palavras = String(t || "").trim().split(/\s+/).filter((p) => /\p{L}{2,}/u.test(p));
+  return palavras.length >= MINIMO_PALAVRAS_TEXTO;
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { PERGUNTAS_FUNCIONA, PERGUNTAS_MENSAGEM, PERGUNTAS_LIMITES, embaralhar, alternarMarcacao };
+  module.exports = { PERGUNTAS_FUNCIONA, PERGUNTAS_MENSAGEM, PERGUNTAS_LIMITES, TEXTO_LIVRE_LIMITES, nomeDoTipo, embaralhar, alternarMarcacao, textoAbertoValido };
 }

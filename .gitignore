@@ -1,0 +1,10 @@
+# Privado: não vai pro repositório público (16/12)
+testes-geracao/
+textos-abertura-RASCUNHO.md
+quiz-pago-geracao-dados.js
+quiz-pago-geracao.js
+quiz-pago-agente.js
+tests/quiz-pago-geracao.test.js
+tests/quiz-pago-agente.test.js
+scripts/
+supabase/

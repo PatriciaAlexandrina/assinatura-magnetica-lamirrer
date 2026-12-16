@@ -6,8 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://mpm.lamirrer.com.br/quiz-mpm-engine.js"></script>
-<script src="quiz-pago-nucleo.js"></script>
-<script src="quiz-pago-perguntas.js"></script>
+<script src="quiz-pago-perguntas.js?v=2026-12-16i"></script>
+<script src="quiz-pago-desempate.js?v=2026-12-16i"></script>
+<script src="quiz-pago-desempate-textos.js?v=2026-12-16i"></script>
+<script src="quiz-pago-salvar.js?v=2026-12-16i"></script>
+<script src="quiz-pago-area.js?v=2026-12-16i"></script>
+<script src="quiz-pago-construtor.js?v=2026-12-16i"></script>
+<script src="quiz-pago-extras.js?v=2026-12-16i"></script>
 <style>
   body{font-family:Georgia,serif;background:#f7f1ec;color:#3a2c22;max-width:960px;margin:0 auto;padding:24px;line-height:1.5;}
   .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:640px;margin:0 auto;}
@@ -31,6 +36,83 @@
   label{font-weight:bold;display:block;margin-top:16px;}
   .etapa{color:#7a3b2e;text-transform:uppercase;font-size:.8rem;letter-spacing:.08em;margin:0 0 4px;}
   .opcao.marcada{background:#7a3b2e;color:#fff;border-color:#7a3b2e;}
+  .escrevendo{color:#7a3b2e;font-style:italic;margin-top:16px;}
+  .so-no-pdf{display:none;}
+  .etapa-agente{border:1px solid #e6d8cc;border-radius:10px;padding:14px 16px;margin-top:12px;}
+  .etapa-agente h3{margin:0 0 4px;font-size:1.05rem;}
+  .etapa-agente .situacao{font-size:.85rem;color:#7a3b2e;margin:0 0 6px;}
+  .etapa-agente.bloqueada{opacity:.55;}
+  .conversa{margin-top:16px;}
+  .fala{border-radius:10px;padding:10px 14px;margin:10px 0;}
+  .fala.aluna{background:#f0e4da;margin-left:15%;}
+  .fala.assistente{background:#faf6f2;border:1px solid #eee2d8;margin-right:5%;}
+  .fala p{margin:6px 0;}
+  .contador{font-size:.85rem;color:#6b5a4e;margin-top:8px;}
+  .construtor h3{margin:22px 0 4px;color:#7a3b2e;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .chip{background:#fff;color:#3a2c22;border:1px solid #d9c9bd;border-radius:18px;padding:8px 14px;margin:0;font-size:.95rem;text-align:left;}
+  .chip.sel{background:#7a3b2e;color:#fff;border-color:#7a3b2e;}
+  button.mini{padding:6px 12px;font-size:.9rem;margin:8px 0 0;}
+  button.tirar{background:#fff;color:#7a3b2e;border:1px solid #d9c9bd;margin:0 0 0 6px;}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  .linha-nova{display:flex;gap:8px;align-items:flex-start;}
+  .linha-nova input{margin-top:8px;}
+  .dica{font-size:.9rem;color:#6b5a4e;margin:6px 0 0;}
+  .opcional{font-weight:normal;color:#6b5a4e;font-size:.9rem;}
+  .espelho{background:#f6ede4;border-left:4px solid #7a3b2e;border-radius:8px;padding:12px 16px;margin:16px 0;}
+  .espelho p{margin:4px 0;}
+  .raso{margin:12px 0;}
+  .raso summary{cursor:pointer;color:#7a3b2e;}
+  .frase-viva{background:#f3e9df;border-radius:10px;padding:14px 16px;margin-top:22px;font-size:1.05rem;}
+  .frase-viva p{margin:4px 0;}
+  ul.avisos{background:#fff4d6;border-radius:8px;padding:10px 12px 10px 28px;margin:12px 0 0;font-size:.95rem;}
+  .teste-espelho{border:1px dashed #c9a892;border-radius:10px;padding:12px 16px;margin-top:20px;}
+  .pergunta-espelho{margin:8px 0 0;font-style:italic;}
+  .simnao{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;}
+  .simnao span{flex:1 1 240px;}
+  .ideia{border:1px solid #e6d8cc;border-radius:10px;padding:10px 14px;margin-top:10px;}
+  .ideia.marcada{border-color:#7a3b2e;background:#fbf6f1;}
+  .ideia p{margin:4px 0;}
+  .selo{background:#7a3b2e;color:#fff;font-size:.75rem;border-radius:4px;padding:2px 6px;}
+  .moldura{font-size:.8rem;letter-spacing:.06em;color:#7a3b2e;margin:12px 0 4px;}
+  ol.linhas{padding-left:22px;margin:4px 0;}
+  ol.linhas li{margin-bottom:6px;}
+  ol.linhas li input{width:calc(100% - 50px);margin-top:0;}
+  .navegar{display:flex;gap:10px;margin-top:20px;}
+  .navegar button{flex:1;margin-top:0;}
+  .salvo{font-size:.85rem;color:#4b6b3e;text-align:center;}
+  .trilha{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;}
+  .trilha .passo{background:#fff;color:#7a3b2e;border:1px solid #d9c9bd;border-radius:6px;padding:5px 9px;font-size:.8rem;margin:0;}
+  .trilha .passo.feita{background:#efe4da;}
+  .trilha .passo.atual{background:#7a3b2e;color:#fff;border-color:#7a3b2e;}
+  .ciclo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;}
+  .ciclo .fase{background:#fff;border:1px solid #e6d8cc;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;font-size:.9rem;}
+  @media (max-width:760px){ .ciclo{grid-template-columns:1fr 1fr;} }
+  .semanas{display:flex;flex-wrap:wrap;gap:10px;}
+  label.semana{font-weight:normal;display:flex;align-items:center;gap:6px;}
+  label.semana input{width:64px;margin:0;}
+  .contador.passou{color:#a12a2a;font-weight:bold;}
+  .acoes-aviso{margin:6px 0 14px}
+.cronograma{display:flex;flex-direction:column;gap:6px;margin:10px 0;}
+  .cronograma .semana-cron{background:#fff;border:1px solid #e6d8cc;border-radius:8px;padding:8px 12px;font-size:.9rem;}
+  .cronograma .semana-cron.passou{border-color:#a12a2a;}
+  .cronograma ul{margin:4px 0 0;padding-left:18px;}
+  .post{border:1px solid #e6d8cc;border-radius:10px;padding:10px 14px;margin-top:10px;}
+  .post textarea{margin-top:6px;}
+  a.botao{display:inline-block;background:#7a3b2e;color:#fff;text-decoration:none;border-radius:8px;padding:12px 20px;font-size:1rem;margin-top:8px;}
+  .porta-leitura{background:#fbf6f1;border:1px solid #e6d8cc;border-radius:10px;padding:14px 18px;margin-top:16px;}
+  .carta{background:#faf6f2;border:1px solid #eee2d8;border-radius:10px;padding:14px 18px;margin:16px 0;}
+  pre.pedido{white-space:pre-wrap;background:#f6ede4;border-radius:8px;padding:12px;font-family:inherit;font-size:.95rem;}
+  .ficha h2{font-size:1.15rem;color:#7a3b2e;margin:22px 0 6px;}
+  @media print{
+    body{background:#fff;padding:0;max-width:none;}
+    .card{box-shadow:none;max-width:none;padding:0;}
+    .nao-imprimir{display:none !important;}
+    .so-no-pdf{display:block;}
+    details{break-inside:auto;margin-bottom:12px;}
+    summary{list-style:none;font-size:1.15rem;margin:18px 0 6px;}
+    summary::-webkit-details-marker{display:none;}
+  }
 </style>
 </head>
 <body>
@@ -101,7 +183,9 @@ const ARTIFICIAL_QUESTIONS = [
   ]}
 ];
 
-const state = {
+const QUIZ_VERSAO = "assinatura-magnetica-2026-12-13";
+
+function estadoInicial(){ return {
   step: "entrada",
   user: null,
   modoEntrada: "criar",
@@ -111,7 +195,8 @@ const state = {
   forcaMiniEspelho: null,
   soulAnswers: new Array(PERGUNTAS_FUNCIONA.length).fill(null),
   externalAnswers: new Array(PERGUNTAS_MENSAGEM.length).fill(null),
-  limites: { divulgacao: [], entrega: [], tempo: [] },
+  limites: { divulgacao: [], entrega: [], tempo: [], ja_tem: [] },
+  limitesTexto: "",
   limitesIdx: 0,
   ordens: {},
   autoralAnswers: new Array(AUTORAL_QUESTIONS.length).fill(null),
@@ -124,8 +209,17 @@ const state = {
   externalIdx: 0,
   autoralIdx: 0,
   ancestralIdx: 0,
-  afetivaIdx: 0
-};
+  afetivaIdx: 0,
+  desempatePerguntas: [],
+  desempateIdx: 0,
+  respostasDesempate: [],
+  ultimaLinha: null,
+  erroSalvar: null,
+  tentativas: [],
+  progressoSalvo: null,
+  correcao: null
+}; }
+const state = estadoInicial();
 
 function render(){
   const el = document.getElementById("app");
@@ -136,19 +230,31 @@ function render(){
     soul: renderSoul,
     externalIntro: renderExternalIntro,
     external: renderExternal,
+    desempate: renderDesempate,
     autoral: renderAutoral,
     ancestral: renderAncestral,
     afetiva: renderAfetiva,
     limites: renderLimites,
+    limitesTexto: renderLimitesTexto,
     artificial: renderArtificial,
     processando: renderProcessando,
-    concluido: renderConcluido
+    concluido: renderConcluido,
+    falhaSalvar: renderFalhaSalvar,
+    retomar: renderRetomar,
+    minhaArea: renderMinhaArea,
+    corrigirDados: renderCorrigirDados,
+    semCompra: renderSemCompra,
+    novaSenha: renderNovaSenha,
+    construtor: renderConstrutor
   };
   el.innerHTML = passos[state.step]();
+  agendarSalvarProgresso();
+  agendarAtualizarResultado();
 }
 
 function renderEntrada(){
   const criar = state.modoEntrada === "criar";
+  const recuperar = state.modoEntrada === "recuperar";
   const msg = state.msgEntrada
     ? `<p class="${state.msgEntradaTipo === "aviso" ? "aviso" : "erro"}">${escapeHtml(state.msgEntrada)}</p>` : "";
   return `
@@ -158,7 +264,7 @@ function renderEntrada(){
       <p>Descubra como se apresentar e se comunicar do seu jeito, sem imitar ninguém e sem gastar a energia que você não tem. Você sai com o seu produto, a sua forma de vender e a sua forma de falar do trabalho.</p>
     </div>
     <div class="lado acesso">
-      <h2>${criar ? "Criar minha conta" : "Entrar"}</h2>
+      <h2>${criar ? "Criar minha conta" : recuperar ? "Esqueci minha senha" : "Entrar"}</h2>
       <div class="abas">
         <button class="${criar ? "ativa" : ""}" onclick="trocarModoEntrada('criar')">Criar conta</button>
         <button class="${criar ? "" : "ativa"}" onclick="trocarModoEntrada('entrar')">Já tenho conta</button>
@@ -166,10 +272,15 @@ function renderEntrada(){
       ${criar ? `<label>Nome</label><input id="e-nome" autocomplete="name">` : ""}
       <label>E-mail</label>
       <input id="e-email" type="email" autocomplete="email">
-      <label>Senha</label>
-      <input id="e-senha" type="password" autocomplete="${criar ? "new-password" : "current-password"}" ${criar ? 'placeholder="mínimo 6 caracteres"' : ""}>
+      ${recuperar ? "" : `<label>Senha</label>
+      <input id="e-senha" type="password" autocomplete="${criar ? "new-password" : "current-password"}" ${criar ? 'placeholder="mínimo 6 caracteres"' : ""}>`}
       ${msg}
-      <button onclick="${criar ? "criarConta()" : "entrarNaConta()"}">${criar ? "Criar conta e começar" : "Entrar"}</button>
+      ${recuperar
+        ? `<p>Digite o e-mail da sua conta. Enviamos um link para você criar uma senha nova.</p>
+           <button onclick="pedirNovaSenha()">Enviar link</button>
+           <button class="opcao" onclick="trocarModoEntrada('entrar')">Voltar para entrar</button>`
+        : `<button onclick="${criar ? "criarConta()" : "entrarNaConta()"}">${criar ? "Criar conta e começar" : "Entrar"}</button>` +
+          (criar ? "" : `<button class="opcao" onclick="trocarModoEntrada('recuperar')">Esqueci minha senha</button>`)}
     </div>
   </div>`;
 }
@@ -190,11 +301,15 @@ function traduzErroAuth(error){
   return "Não foi possível concluir agora. Tente de novo em instantes.";
 }
 
-function aposAcesso(user){
+async function aposAcesso(user){
   state.user = user;
   state.camada0.nome = (user.user_metadata && user.user_metadata.nome) || state.camada0.nome || "";
-  state.step = "camada0";
   state.msgEntrada = "";
+  if(!(await conferirCompra())){ state.step = "semCompra"; render(); return; }
+  await carregarMinhaArea();
+  if(state.progressoSalvo) state.step = "retomar";
+  else if(state.tentativas.length) state.step = "minhaArea";
+  else state.step = "camada0";
   render();
 }
 
@@ -210,6 +325,40 @@ async function criarConta(){
   state.msgEntrada = "Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre aqui.";
   state.msgEntradaTipo = "aviso";
   render();
+}
+
+async function pedirNovaSenha(){
+  const email = document.getElementById("e-email").value.trim();
+  if(!email){ state.msgEntrada = "Digite o seu e-mail."; state.msgEntradaTipo = "erro"; render(); return; }
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if(error && (error.message || "").toLowerCase().includes("rate limit")){
+    state.msgEntrada = traduzErroAuth(error); state.msgEntradaTipo = "erro"; render(); return;
+  }
+  if(error) console.warn("Pedido de senha nova", error);
+  // Mesma resposta com ou sem conta, para ninguém descobrir quais e-mails estão cadastrados.
+  state.msgEntrada = "Se esse e-mail tiver conta, chega um link em alguns minutos. Confira também a caixa de spam.";
+  state.msgEntradaTipo = "aviso";
+  render();
+}
+
+function renderNovaSenha(){
+  const msg = state.msgEntrada ? `<p class="erro">${escapeHtml(state.msgEntrada)}</p>` : "";
+  return `<div class="card"><h1>Crie uma senha nova</h1>
+    <label>Senha nova</label><input id="ns-senha" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">
+    <label>Repita a senha nova</label><input id="ns-confirma" type="password" autocomplete="new-password">
+    ${msg}
+    <button onclick="salvarNovaSenha()">Salvar e entrar</button></div>`;
+}
+
+async function salvarNovaSenha(){
+  const senha = document.getElementById("ns-senha").value;
+  const confirma = document.getElementById("ns-confirma").value;
+  const problema = validarNovaSenha(senha, confirma);
+  if(problema){ state.msgEntrada = problema; render(); return; }
+  const { data, error } = await supabaseClient.auth.updateUser({ password: senha });
+  if(error){ state.msgEntrada = traduzErroAuth(error); render(); return; }
+  history.replaceState(null, "", location.pathname);
+  aposAcesso(data.user);
 }
 
 async function entrarNaConta(){
@@ -243,13 +392,10 @@ async function salvarCamada0(){
   if(!whatsapp || !area || !oQueFaz){ alert("Preenche todos os campos pra continuar."); return; }
   state.camada0 = { nome, whatsapp, area, oQueFaz };
 
-  const { data } = await supabaseClient
-    .from("mini_espelho_respostas")
-    .select("forca_codigo")
-    .eq("whatsapp", whatsapp)
-    .order("created_at", { ascending: false })
-    .limit(1);
-  state.forcaMiniEspelho = (data && data[0]) ? data[0].forca_codigo : null;
+  try{
+    const { data } = await supabaseClient.rpc("forca_mini_espelho_por_whatsapp", { p_whatsapp: whatsapp });
+    state.forcaMiniEspelho = data || null;
+  }catch(e){ state.forcaMiniEspelho = null; }
 
   state.step = "soulIntro";
   render();
@@ -289,7 +435,35 @@ function renderExternal(){ return `<div class="card">${renderOpcoes("Como sua me
 function responderExternal(i){
   state.externalAnswers[state.externalIdx] = i;
   if(state.externalIdx < PERGUNTAS_MENSAGEM.length - 1){ state.externalIdx++; render(); }
-  else { state.step = "autoral"; render(); }
+  else {
+    // Empates no topo ou no corte dos complementares geram até 3 perguntas extras.
+    state.desempatePerguntas = analisarEmpates(
+      scoreOf(state.soulAnswers, PERGUNTAS_FUNCIONA),
+      scoreOf(state.externalAnswers, PERGUNTAS_MENSAGEM)
+    );
+    state.desempateIdx = 0;
+    state.respostasDesempate = [];
+    state.step = state.desempatePerguntas.length ? "desempate" : "autoral";
+    render();
+  }
+}
+
+function renderDesempate(){
+  const p = state.desempatePerguntas[state.desempateIdx];
+  const chave = "desempate" + state.desempateIdx;
+  if(!state.ordens[chave]) state.ordens[chave] = embaralhar(p.candidatas.length);
+  const textos = DESCRICOES_DESEMPATE[p.camada];
+  return `<div class="card"><p class="etapa">Mais um passo</p><p>${state.desempateIdx+1} de ${state.desempatePerguntas.length}</p>` +
+    `<h2>Qual destas descrições se parece mais com você no trabalho?</h2>` +
+    `<p><em>Duas leituras ficaram muito próximas. Escolha a que mais combina com o seu jeito.</em></p>` +
+    state.ordens[chave].map((i) => `<button class="opcao" onclick="responderDesempate(${i})">${textos[p.candidatas[i]]}</button>`).join("") + `</div>`;
+}
+function responderDesempate(i){
+  const p = state.desempatePerguntas[state.desempateIdx];
+  state.respostasDesempate.push({ camada: p.camada, tipo: p.tipo, candidatas: p.candidatas, escolhida: p.candidatas[i] });
+  if(state.desempateIdx < state.desempatePerguntas.length - 1){ state.desempateIdx++; }
+  else { state.step = "autoral"; }
+  render();
 }
 
 function renderAutoral(){
@@ -305,6 +479,7 @@ function renderAutoral(){
 function responderAutoral(i){ state.autoralAnswers[state.autoralIdx] = i; state.autoralIdx++; render(); }
 function salvarAutoralTexto(){
   state.autoralTexto = document.getElementById("autoral-texto").value.trim();
+  if(!textoAbertoValido(state.autoralTexto)){ alert("Esse campo é obrigatório. Escreve com as suas palavras, pelo menos uma frase curta, pra gente conseguir usar no seu resultado."); return; }
   state.step = "ancestral";
   render();
 }
@@ -322,6 +497,7 @@ function renderAncestral(){
 function responderAncestral(i){ state.ancestralAnswers[state.ancestralIdx] = i; state.ancestralIdx++; render(); }
 function salvarAncestralTexto(){
   state.ancestralTexto = document.getElementById("ancestral-texto").value.trim();
+  if(!textoAbertoValido(state.ancestralTexto)){ alert("Esse campo é obrigatório. Escreve com as suas palavras, pelo menos uma frase curta, pra gente conseguir usar no seu resultado."); return; }
   state.step = "afetiva";
   render();
 }
@@ -336,7 +512,7 @@ function responderAfetiva(i){
 function renderLimites(){
   const p = PERGUNTAS_LIMITES[state.limitesIdx];
   const marcadas = state.limites[p.chave];
-  return `<div class="card"><p class="etapa">O que você dá conta hoje</p><p>${state.limitesIdx+1} de ${PERGUNTAS_LIMITES.length}</p><h2>${p.q}</h2>` +
+  return `<div class="card"><p class="etapa">${p.etapa || "O que pesa na sua rotina hoje"}</p><p>${state.limitesIdx+1} de ${PERGUNTAS_LIMITES.length}</p><h2>${p.q}</h2>` +
     (p.multipla ? `<p><em>Pode marcar mais de uma.</em></p>` : "") +
     p.options.map((op,i) => `<button class="opcao${marcadas.includes(op) ? " marcada" : ""}" onclick="responderLimite(${i})">${op}</button>`).join("") +
     (p.multipla ? `<button onclick="avancarLimite()">Continuar</button>` : "") + `</div>`;
@@ -350,7 +526,19 @@ function avancarLimite(){
   const p = PERGUNTAS_LIMITES[state.limitesIdx];
   if(!state.limites[p.chave].length){ alert("Marque pelo menos uma opção pra continuar."); return; }
   if(state.limitesIdx < PERGUNTAS_LIMITES.length - 1) state.limitesIdx++;
-  else state.step = "artificial";
+  else state.step = "limitesTexto";
+  render();
+}
+function renderLimitesTexto(){
+  return `<div class="card"><p class="etapa">O que pesa na sua rotina hoje</p>
+    <h2>${TEXTO_LIVRE_LIMITES.q}</h2>
+    <textarea id="limites-texto" rows="3">${escapeHtml(state.limitesTexto)}</textarea>
+    <button onclick="salvarLimitesTexto()">Continuar</button></div>`;
+}
+function salvarLimitesTexto(){
+  state.limitesTexto = document.getElementById("limites-texto").value.trim();
+  if(!textoAbertoValido(state.limitesTexto)){ alert("Esse campo é obrigatório. Escreve com as suas palavras, pelo menos uma frase curta, pra gente conseguir usar no seu resultado."); return; }
+  state.step = "artificial";
   render();
 }
 
@@ -363,28 +551,24 @@ function responderArtificial(i){
 }
 
 function renderProcessando(){ return `<div class="card"><h2>Lendo sua essência…</h2><p>Só um instante enquanto cruzamos suas respostas.</p></div>`; }
-function renderConcluido(){ return `<div class="card"><h1>Pronto, ${escapeHtml(state.camada0.nome)}.</h1><p>Suas respostas foram registradas. O seu resultado completo chega em breve.</p></div>`; }
+function renderConcluido(){ return `<div class="card"><h1>Pronto, ${escapeHtml(state.camada0.nome)}.</h1><p>Suas respostas foram registradas. O seu resultado completo chega em breve.</p><button onclick="irParaMinhaArea()">Ir para a minha área</button></div>`; }
 
-function baldes(lista, respostas){
-  return respostas.map((escolha, i) => escolha === null ? null : lista[i].options[escolha].a);
+function baldes(inteligencia, lista, respostas){
+  return respostas.map((escolha, i) => escolha === null ? null : nomeDoTipo(inteligencia, lista[i].options[escolha].a));
 }
 
 async function finalizar(){
   const soulScores = scoreOf(state.soulAnswers, PERGUNTAS_FUNCIONA);
   const externalScores = scoreOf(state.externalAnswers, PERGUNTAS_MENSAGEM);
 
-  let almaNucleo, almaComplementares;
-  if(state.forcaMiniEspelho){
-    const restrito = nucleoAlmaRestrito(soulScores, state.forcaMiniEspelho);
-    almaNucleo = restrito.nucleo;
-    almaComplementares = restrito.complementares;
-  } else {
-    almaNucleo = dominant(soulScores);
-    almaComplementares = getComplementares(soulScores, almaNucleo).map(([a]) => a);
-  }
+  // Sem trava (decisão de 13/12): a força do Mini Espelho NÃO restringe o núcleo.
+  // Ela só é guardada (forca_mini_espelho) para comparar as duas leituras depois.
+  const nucleos = resolverNucleo(soulScores, externalScores, state.respostasDesempate, state.user.id);
+  const almaNucleo = nucleos.dentro.nucleo;
+  const almaComplementares = nucleos.dentro.complementares;
 
-  const externalNucleo = dominant(externalScores);
-  const externalComplementares = getComplementares(externalScores, externalNucleo).map(([a]) => displayName(a));
+  const externalNucleo = nucleos.fora.nucleo;
+  const externalComplementares = nucleos.fora.complementares.map((a) => displayName(a));
 
   const row = {
     user_id: state.user.id,
@@ -398,29 +582,933 @@ async function finalizar(){
     complementares_alma: almaComplementares,
     nucleo_persona: displayName(externalNucleo),
     complementares_persona: externalComplementares,
-    balde_autoral: baldes(AUTORAL_QUESTIONS, state.autoralAnswers),
+    balde_autoral: baldes("autoral", AUTORAL_QUESTIONS, state.autoralAnswers),
     texto_autoral: state.autoralTexto,
-    balde_ancestral: baldes(ANCESTRAL_QUESTIONS, state.ancestralAnswers),
+    balde_ancestral: baldes("ancestral", ANCESTRAL_QUESTIONS, state.ancestralAnswers),
     texto_ancestral: state.ancestralTexto,
-    balde_afetiva: baldes(AFETIVA_QUESTIONS, state.afetivaAnswers),
-    limites_hoje: state.limites,
+    balde_afetiva: baldes("afetiva", AFETIVA_QUESTIONS, state.afetivaAnswers),
+    limites_hoje: { ...state.limites, texto_livre: state.limitesTexto },
     modo_artificial: state.artificialAnswer,
+    respostas_desempate: state.respostasDesempate,
     forca_mini_espelho: state.forcaMiniEspelho
   };
 
-  try{
-    const { error } = await supabaseClient.from("quiz_pago_respostas").insert(row);
-    if(error) console.warn("Falha ao salvar no Supabase", error);
-  }catch(e){
-    console.warn("Falha ao salvar no Supabase", e);
-  }
+  row.quiz_versao = QUIZ_VERSAO;
+  state.ultimaLinha = row;
+  await tentarSalvar();
+}
 
-  state.step = "concluido";
+// Só chega em "concluído" se o banco realmente guardou. Senão a cliente vê o aviso e pode tentar de novo.
+async function tentarSalvar(){
+  state.step = "processando";
+  render();
+  const r = await salvarResposta(supabaseClient, state.ultimaLinha);
+  if(r.ok){ clearTimeout(temporizadorProgresso); await apagarProgresso(); state.step = "concluido"; }
+  else {
+    console.warn("Falha ao salvar no Supabase", r.detalhe || r.tipo);
+    state.erroSalvar = r;
+    if(r.tipo === "limite") await apagarProgresso();
+    state.step = "falhaSalvar";
+  }
+  render();
+}
+function renderFalhaSalvar(){
+  const r = state.erroSalvar;
+  return `<div class="card"><h2>${r.tipo === "limite" ? "Você já fez o quiz algumas vezes" : "Quase lá"}</h2><p>${r.mensagem}</p>` +
+    (r.tipo === "falha" ? `<button onclick="tentarSalvar()">Tentar de novo</button>` : `<button onclick="verMeuResultado()">Ver o meu resultado</button>`) + `</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Minha área, retomada e refazer
+// ---------------------------------------------------------------------------
+const PASSOS_COM_PROGRESSO = ["camada0","soulIntro","soul","externalIntro","external","desempate","autoral","ancestral","afetiva","limites","limitesTexto","artificial"];
+let temporizadorProgresso = null;
+
+function agendarSalvarProgresso(){
+  clearTimeout(temporizadorProgresso);
+  // "camada0" só tem o formulário ainda vazio: salvar ali criaria um "parou no meio" falso.
+  if(!state.user || !PASSOS_COM_PROGRESSO.includes(state.step) || state.step === "camada0") return;
+  temporizadorProgresso = setTimeout(async () => {
+    const p = serializarProgresso(state);
+    try{
+      const { error } = await supabaseClient.from("quiz_pago_progresso").upsert({
+        user_id: state.user.id, quiz_versao: QUIZ_VERSAO, passo: p.passo, estado: p.estado, atualizado_em: new Date().toISOString()
+      });
+      if(error) console.warn("Progresso não salvo", error);
+    }catch(e){ console.warn("Progresso não salvo", e); }
+  }, 500);
+}
+
+async function apagarProgresso(){
+  try{ await supabaseClient.from("quiz_pago_progresso").delete().eq("user_id", state.user.id); }
+  catch(e){ console.warn("Progresso não apagado", e); }
+}
+
+async function carregarMinhaArea(){
+  state.tentativas = [];
+  state.progressoSalvo = null;
+  try{
+    const resp = await supabaseClient.from("quiz_pago_respostas")
+      .select("id, created_at, tentativa, atual, nome, whatsapp, area_atuacao, o_que_faz, nucleo_alma, nucleo_persona, resultado_status, resultado_texto, limites_hoje")
+      .eq("user_id", state.user.id).order("created_at", { ascending: false });
+    if(!resp.error && resp.data) state.tentativas = resp.data;
+    await carregarConstrutor();
+    const prog = await supabaseClient.from("quiz_pago_progresso")
+      .select("quiz_versao, passo, estado").eq("user_id", state.user.id).maybeSingle();
+    if(!prog.error && prog.data && prog.data.quiz_versao === QUIZ_VERSAO && PASSOS_COM_PROGRESSO.includes(prog.data.passo)){
+      state.progressoSalvo = prog.data;
+    }
+  }catch(e){ console.warn("Não foi possível carregar a Minha área", e); }
+}
+
+// Na Minha área, enquanto a leitura não fica pronta, busca de novo a cada 30 segundos.
+let temporizadorResultado;
+function agendarAtualizarResultado(){
+  clearTimeout(temporizadorResultado);
+  if(state.step !== "minhaArea" || !state.tentativas.length) return;
+  const atual = state.tentativas.find((t) => t.atual) || state.tentativas[0];
+  if(!aguardandoResultado(atual.resultado_status)) return;
+  temporizadorResultado = setTimeout(async () => {
+    if(state.step !== "minhaArea") return;
+    const antes = JSON.stringify(state.tentativas.map((t) => [t.resultado_status, t.resultado_texto]));
+    await carregarMinhaArea();
+    if(state.step !== "minhaArea") return;
+    const depois = JSON.stringify(state.tentativas.map((t) => [t.resultado_status, t.resultado_texto]));
+    if(antes === depois){ agendarAtualizarResultado(); return; }
+    const rolagem = window.scrollY;
+    render();
+    window.scrollTo(0, rolagem);
+  }, INTERVALO_ATUALIZAR_MS);
+}
+
+async function irParaMinhaArea(){
+  await carregarMinhaArea();
+  state.step = state.tentativas.length ? "minhaArea" : "camada0";
+  render();
+}
+
+// Porteiro: só quem comprou entra no quiz (a função do banco responde sim ou não pelo e-mail da própria sessão).
+// As contas da casa (acesso_dados_internos) também entram, pra testar, igual à regra do banco no SQL 10.
+async function conferirCompra(){
+  try{
+    const { data, error } = await supabaseClient.rpc("comprou_assinatura_magnetica");
+    if(error) throw error;
+    if(data === true) return true;
+    const casa = await supabaseClient.rpc("e_da_casa");
+    return !casa.error && casa.data === true;
+  }catch(e){
+    console.warn("Não foi possível conferir a compra", e);
+    return false;
+  }
+}
+function renderSemCompra(){
+  return `<div class="card"><h1>Não encontramos a sua compra</h1>
+    <p>Para entrar no quiz, use o mesmo e-mail que você usou para comprar a Assinatura Magnética. Se acabou de comprar, a confirmação pode levar alguns minutos.</p>
+    <p><a href="https://pay.kiwify.com.br/fJD50tB">Quero a Assinatura Magnética</a></p>
+    <button class="opcao" onclick="sairDaConta()">Entrar com outro e-mail</button></div>`;
+}
+async function sairDaConta(){
+  try{ await supabaseClient.auth.signOut(); }catch(e){}
+  state.user = null;
+  state.step = "entrada";
+  render();
+}
+
+function renderRetomar(){
+  return `<div class="card"><h1>Você parou no meio</h1>
+    <p>Guardamos as suas respostas até aqui. Quer continuar de onde parou?</p>
+    <button onclick="continuarDeOndeParou()">Continuar de onde parei</button>
+    <button class="opcao" onclick="recomecarDoZero()">Recomeçar do zero</button>
+    ${state.tentativas.length ? `<button class="opcao" onclick="verMeuResultado()">Ver o meu resultado</button>` : ""}</div>`;
+}
+async function verMeuResultado(){
+  await irParaMinhaArea();
+}
+function continuarDeOndeParou(){
+  Object.assign(state, restaurarProgresso({}, state.progressoSalvo));
+  state.progressoSalvo = null;
+  render();
+}
+async function recomecarDoZero(){
+  await apagarProgresso();
+  state.progressoSalvo = null;
+  reiniciarRespostas();
+  state.step = "camada0";
+  render();
+}
+
+function reiniciarRespostas(){
+  const { user } = state;
+  const ultima = (state.tentativas || [])[0];
+  const camada0 = {
+    nome: state.camada0.nome,
+    whatsapp: ultima ? ultima.whatsapp : state.camada0.whatsapp,
+    area: ultima ? ultima.area_atuacao : "",
+    oQueFaz: ultima ? ultima.o_que_faz : ""
+  };
+  const tentativas = state.tentativas;
+  Object.assign(state, estadoInicial(), { user, camada0, tentativas });
+}
+
+function refazerQuiz(){
+  reiniciarRespostas();
+  state.step = "camada0";
+  render();
+}
+
+// Conversão mínima de Markdown para a tela (o desenho final fica para a etapa de layout).
+function markdownBasico(texto){
+  return String(texto || "").split(/\n{2,}/).map((bloco) => {
+    const linhas = bloco.split("\n");
+    if(linhas.every((l) => /^\s*[-•]\s+/.test(l))){
+      return "<ul>" + linhas.map((l) => "<li>" + inline(l.replace(/^\s*[-•]\s+/, "")) + "</li>").join("") + "</ul>";
+    }
+    return "<p>" + inline(bloco).replace(/\n/g, "<br>") + "</p>";
+  }).join("");
+}
+function inline(t){
+  return escapeHtml(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+}
+
+function renderMinhaArea(){
+  const atual = state.tentativas.find((t) => t.atual) || state.tentativas[0];
+  const status = atual.resultado_status;
+  const secoes = dividirResultado(atual.resultado_texto, { tituloSecao2: tituloDoNucleo(atual.nucleo_alma, atual.nucleo_persona) });
+  const escrevendo = aguardandoResultado(status);
+  const inteira = status === "pronto" && secoes.length > 0;
+  if(!state.secoesAbertas) state.secoesAbertas = new Set([1]);
+
+  // Cartão 1: o resultado. As partes já escritas aparecem enquanto as outras são escritas.
+  let corpoResultado;
+  if(status === "erro" || (status === "pronto" && !secoes.length)){
+    const aviso = avisoLeituraIndisponivel(WHATSAPP_ATENDIMENTO);
+    corpoResultado = `<p>${escapeHtml(aviso.texto)}</p>` +
+      (aviso.link ? `<a class="opcao" href="${escapeHtml(aviso.link)}" target="_blank" rel="noopener">Falar com a Patrícia no WhatsApp</a>` : "");
+  } else if(secoes.length){
+    corpoResultado = (escrevendo ? htmlAbertura(atual) : "") + secoes.map((s) =>
+      `<details data-sec="${s.n}"${state.secoesAbertas.has(s.n) ? " open" : ""} ontoggle="lembrarSecao(this)"><summary><strong>${escapeHtml(s.titulo)}</strong></summary>${markdownBasico(s.corpo)}</details>`).join("") +
+      (escrevendo ? `<p class="escrevendo nao-imprimir">${escapeHtml(ESCREVENDO_PROXIMA)}</p>` : "") +
+      (inteira ? `<button class="nao-imprimir" onclick="baixarPdf()">Baixar a leitura em PDF</button>` : "");
+  } else {
+    corpoResultado = htmlAbertura(atual) + `<p class="escrevendo">${escapeHtml(ESPERA_RESULTADO)}</p>`;
+  }
+  const r = podeRefazer(state.tentativas.map((t) => t.created_at));
+  const refazer = r.pode
+    ? `<p><em>Você pode refazer o quiz mais ${r.restantes} ${r.restantes === 1 ? "vez" : "vezes"} neste período de 30 dias.</em></p><button class="opcao" onclick="refazerQuiz()">Refazer o quiz</button>`
+    : `<p><em>Você poderá refazer o quiz a partir de ${new Date(r.liberaEm).toLocaleDateString("pt-BR")}.</em></p>`;
+  const cartaoResultado = `<div class="card"><p class="so-no-pdf"><strong>Assinatura Magnética</strong> · leitura de ${escapeHtml(nomeDaCliente())}</p><p class="etapa">O seu resultado</p>${corpoResultado}<div class="nao-imprimir"><hr>${refazer}
+    <button class="opcao" onclick="abrirCorrigirDados()">Corrigir meus dados</button></div></div>`;
+
+  // Cartão 2: o construtor "Monte o seu produto"
+  const cartaoProduto = renderCartaoProduto(inteira);
+
+  // Cartão 3 (opcional): extras, preenchidos em quiz-pago-extras.js
+  const extras = extrasValidos(EXTRAS_MINHA_AREA);
+  const cartaoExtras = extras.length
+    ? `<div class="card nao-imprimir"><p class="etapa">Seus extras</p>` + extras.map((e) =>
+        `<div class="extra"><h3>${escapeHtml(e.titulo)}</h3><p>${escapeHtml(e.descricao)}</p>` +
+        (e.rotulo ? `<p><strong>${escapeHtml(e.rotulo)}</strong></p>` : "") +
+        `<a href="${escapeHtml(e.link)}" target="_blank" rel="noopener">Conhecer</a></div>`).join("") + `</div>`
+    : "";
+
+  return `<div class="card nao-imprimir"><h1>Minha área</h1><p>Oi, ${escapeHtml(nomeDaCliente())}.</p></div>${cartaoResultado}${cartaoProduto}${cartaoExtras}`;
+}
+
+// Abertura imediata: só enquanto a leitura completa está sendo escrita.
+function htmlAbertura(atual){
+  const ab = aberturaImediata(atual.nucleo_alma, atual.nucleo_persona);
+  if(!ab) return "";
+  return `<div class="abertura nao-imprimir"><p><em>${escapeHtml(ab.intro)}</em></p>
+    <p><strong>Por dentro, ${escapeHtml(ab.dentro.nome)}.</strong> ${escapeHtml(ab.dentro.texto)}</p>
+    <p><strong>Por fora, ${escapeHtml(ab.fora.nome)}.</strong> ${escapeHtml(ab.fora.texto)}</p><hr></div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Construtor "Monte o seu produto" (texto v3, 14/12): 6 etapas + fechamento.
+// As regras e os textos ficam em quiz-pago-construtor.js. Aqui é só a tela.
+// O kit (sugestões) é preparado pela função construtor-quiz; as respostas são salvas pela função quiz_pago_construtor_salvar.
+function consVazio(){ return { respostaId: null, r: respostasVazias(), kit: null, kitStatus: "pendente", cartas: [], etapa: 0, ocupado: false, erro: "", salvo: "", kitChegou: false }; }
+
+async function carregarConstrutor(){
+  const atual = (state.tentativas || []).find((t) => t.atual) || (state.tentativas || [])[0];
+  if(!state.cons || !atual || state.cons.respostaId !== atual.id) state.cons = consVazio();
+  if(!atual || !atual.id) return;
+  state.cons.respostaId = atual.id;
+  try{
+    const { data, error } = await supabaseClient.from("quiz_pago_construtor")
+      .select("kit, kit_status, respostas, cartas").eq("resposta_id", atual.id).maybeSingle();
+    if(!error && data){
+      state.cons.r = normalizarRespostas(data.respostas);
+      state.cons.kit = data.kit || null;
+      state.cons.kitStatus = data.kit_status;
+      state.cons.cartas = Array.isArray(data.cartas) ? data.cartas : [];
+    }
+  }catch(e){ console.warn("Construtor não carregou", e); }
+  if(atual.resultado_status === "pronto" && atual.resultado_texto && state.cons.kitStatus !== "pronto" && state.cons.kitStatus !== "erro") pedirKit();
+}
+
+async function chamarConstrutor(corpo){
+  try{
+    const { data, error } = await supabaseClient.functions.invoke("construtor-quiz", { body: corpo });
+    if(error){
+      let msg = "Não consegui agora. Tente de novo em instantes.";
+      try{ const j = await error.context.json(); if(j && j.erro) msg = j.erro; }catch(_){}
+      return { erro: msg };
+    }
+    return data || {};
+  }catch(e){
+    console.warn("Construtor indisponível", e);
+    return { erro: "Não consegui agora. Tente de novo em instantes." };
+  }
+}
+
+// Pede o kit (uma vez por minuto no máximo) e acompanha até ficar pronto.
+let ultimoPedidoKit = 0, temporizadorKit;
+async function pedirKit(){
+  if(Date.now() - ultimoPedidoKit < 60000) { acompanharKit(); return; }
+  ultimoPedidoKit = Date.now();
+  const r = await chamarConstrutor({ acao: "kit" });
+  if(r.kit_status) state.cons.kitStatus = r.kit_status;
+  acompanharKit();
+}
+function acompanharKit(){
+  clearTimeout(temporizadorKit);
+  if(!state.cons || state.cons.kitStatus === "pronto" || state.cons.kitStatus === "erro") return;
+  temporizadorKit = setTimeout(async () => {
+    const { data } = await supabaseClient.from("quiz_pago_construtor").select("kit, kit_status").eq("resposta_id", state.cons.respostaId).maybeSingle();
+    if(data){
+      state.cons.kitStatus = data.kit_status;
+      if(data.kit_status === "pronto"){
+        state.cons.kit = data.kit;
+        if(state.step === "construtor"){ state.cons.kitChegou = true; mostrarAvisoKit(); }
+        return;
+      }
+      if(data.kit_status === "pendente"){ pedirKit(); return; }
+    }
+    acompanharKit();
+  }, 10000);
+}
+function mostrarAvisoKit(){
+  const el = document.getElementById("aviso-kit");
+  if(el) el.innerHTML = `<p class="aviso">As sugestões feitas a partir da sua leitura chegaram. <button class="mini" onclick="usarKit()">Mostrar agora</button></p>`;
+}
+function usarKit(){ state.cons.kitChegou = false; prepararEtapa(state.cons.etapa); renderMantendo(); }
+
+// ---- comunicação das etapas 6 e 7: escrita pela IA a partir do produto montado (16/12) ----
+let temporizadorCom, comPedidaEm = 0;
+async function pedirComunicacao(){
+  const c = state.cons;
+  if(!c || c.kitStatus !== "pronto") return;
+  if(situacaoDaComunicacao(c.r, c.kit) !== "falta") return;
+  if(c.comGerando && Date.now() - comPedidaEm < 240000){ acompanharComunicacao(); return; }
+  comPedidaEm = Date.now();
+  c.comGerando = true; c.comErrosAntes = (c.kit && c.kit.comunicacao_erros) || 0;
+  atualizarAvisoComunicacao();
+  await salvarConstrutorAgora();
+  const r = await chamarConstrutor({ acao: "comunicacao" });
+  if(r.erro || (r.com_status && r.com_status !== "gerando")){ c.comGerando = false; atualizarAvisoComunicacao(); return; }
+  acompanharComunicacao();
+}
+function acompanharComunicacao(){
+  clearTimeout(temporizadorCom);
+  temporizadorCom = setTimeout(async () => {
+    const c = state.cons;
+    const { data } = await supabaseClient.from("quiz_pago_construtor").select("kit").eq("resposta_id", c.respostaId).maybeSingle();
+    if(data && data.kit){
+      c.kit = data.kit;
+      const sit = situacaoDaComunicacao(c.r, c.kit);
+      const errou = (c.kit.comunicacao_erros || 0) > (c.comErrosAntes || 0);
+      if(sit === "pronta" || errou || sit === "erro"){
+        c.comGerando = false;
+        if(sit === "pronta" && (state.cons.etapa === 6 || state.cons.etapa === 7)){ prepararEtapa(state.cons.etapa); state.cons.comChegou = false; renderMantendo(); return; }
+        atualizarAvisoComunicacao();
+        return;
+      }
+    }
+    acompanharComunicacao();
+  }, 8000);
+}
+function htmlAvisoComunicacao(){
+  const c = state.cons;
+  if(c.comGerando) return `<p class="aviso">Estou escrevendo a sua comunicação a partir do produto que você montou. Leva cerca de 1 minuto. Os campos chegam preenchidos pra você só ajustar, então espere um pouquinho antes de escrever.</p>`;
+  if(c.comTrocados && c.comTrocados.length) return `<p class="aviso">Atualizei ${escapeHtml(listaEmFrase(c.comTrocados))} pro seu produto como ele está agora. O que você escreveu com as suas palavras ficou como estava.${c.comChegou ? ` <button class="mini" onclick="mostrarComunicacao()">Mostrar agora</button>` : ""}</p>`;
+  if(c.comChegou) return `<p class="aviso">As sugestões feitas a partir do seu produto chegaram. <button class="mini" onclick="mostrarComunicacao()">Mostrar agora</button></p>`;
+  const sit = situacaoDaComunicacao(c.r, c.kit);
+  if(sit === "erro") return `<p class="aviso">Não consegui preparar as sugestões desta vez. Escreva com as suas palavras, e o resto do construtor segue funcionando.</p>`;
+  if(sit === "desatualizada") return `<p class="aviso">Você mudou o produto depois que as sugestões foram escritas. Confira se os textos ainda falam do produto como ele está agora.</p>`;
+  return "";
+}
+function atualizarAvisoComunicacao(){
+  const el = document.getElementById("aviso-kit");
+  if(el && (state.cons.etapa === 6 || state.cons.etapa === 7)) el.innerHTML = htmlAvisoComunicacao();
+}
+function mostrarComunicacao(){ state.cons.comChegou = false; renderMantendo(); }
+
+// ---- caminhos dentro das respostas ("e4.partes.2") ----
+function lerCaminho(caminho){ return caminho.split(".").reduce((o, k) => (o == null ? undefined : o[k]), state.cons.r); }
+function gravarCaminho(caminho, valor){
+  const partes = caminho.split(".");
+  let o = state.cons.r;
+  for(let i = 0; i < partes.length - 1; i++){ if(o[partes[i]] == null) o[partes[i]] = {}; o = o[partes[i]]; }
+  o[partes[partes.length - 1]] = valor;
+}
+function idDe(caminho){ return "c-" + caminho.replace(/\./g, "-"); }
+
+// ---- salvar (espera 0,8 s depois da última mudança) ----
+let temporizadorSalvarCons;
+function salvarConstrutorDepois(){
+  clearTimeout(temporizadorSalvarCons);
+  marcarSalvo("Salvando...");
+  temporizadorSalvarCons = setTimeout(salvarConstrutorAgora, 800);
+}
+async function salvarConstrutorAgora(){
+  clearTimeout(temporizadorSalvarCons);
+  if(!state.cons || !state.cons.respostaId) return;
+  try{
+    const { error } = await supabaseClient.rpc("quiz_pago_construtor_salvar", { p_resposta: state.cons.respostaId, p_respostas: state.cons.r });
+    if(error) throw error;
+    marcarSalvo("Tudo salvo.");
+  }catch(e){
+    console.warn("Construtor não salvo", e);
+    marcarSalvo("Não consegui salvar agora. Vou tentar de novo na próxima mudança.");
+  }
+}
+function marcarSalvo(t){ state.cons.salvo = t; const el = document.getElementById("salvo"); if(el) el.textContent = t; }
+
+// ---- mudanças vindas da tela ----
+function atualizarCampo(caminho, valor){ gravarCaminho(caminho, valor); salvarConstrutorDepois(); atualizarAoVivo(); }
+function definir(caminho, valor){ gravarCaminho(caminho, valor); depoisDeEscolher(); salvarConstrutorDepois(); renderMantendo(); }
+function alternarItem(caminho, valor){
+  const lista = (lerCaminho(caminho) || []).slice();
+  const i = lista.indexOf(valor);
+  if(i >= 0) lista.splice(i, 1); else lista.push(valor);
+  gravarCaminho(caminho, lista); depoisDeEscolher(); salvarConstrutorDepois(); renderMantendo();
+}
+function alternarChip(caminho, indice){ alternarItem(caminho, (state.cons.chips[caminho] || [])[indice]); }
+function escolherChip(caminho, indice){ definir(caminho, (state.cons.chips[caminho] || [])[indice]); }
+function acrescentarItem(caminho){
+  const campo = document.getElementById(idDe(caminho) + "-novo");
+  const t = campo ? campo.value.trim() : "";
+  if(!t) return;
+  const lista = (lerCaminho(caminho) || []).slice();
+  if(!lista.includes(t)) lista.push(t);
+  gravarCaminho(caminho, lista); salvarConstrutorDepois(); renderMantendo();
+}
+function maisLinha(caminho){ const l = (lerCaminho(caminho) || []).slice(); l.push(""); gravarCaminho(caminho, l); salvarConstrutorDepois(); renderMantendo(); }
+function tirarLinha(caminho, i){ const l = (lerCaminho(caminho) || []).slice(); l.splice(i, 1); gravarCaminho(caminho, l); salvarConstrutorDepois(); renderMantendo(); }
+// Se a ideia "de começar amanhã" foi desmarcada, a escolha volta a ficar em aberto.
+function depoisDeEscolher(){
+  const e2 = state.cons.r.e2;
+  if(e2.primeira && e2.primeira !== "propria" && !e2.marcadas.includes(e2.primeira)) e2.primeira = "";
+  if(e2.primeira === "propria" && !e2.propria.trim()) e2.primeira = "";
+}
+function renderMantendo(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+
+// ---- peças da tela ----
+function htmlChipsVarios(caminho, sugestoes, rotuloNovo){
+  const escolhidos = lerCaminho(caminho) || [];
+  const todos = [...new Set([...(sugestoes || []), ...escolhidos])];
+  state.cons.chips[caminho] = todos;
+  return `<div class="chips">${todos.map((s, i) => `<button class="chip${escolhidos.includes(s) ? " sel" : ""}" onclick="alternarChip('${caminho}', ${i})">${escapeHtml(s)}</button>`).join("")}</div>
+    <div class="linha-nova"><input id="${idDe(caminho)}-novo" placeholder="${escapeHtml(rotuloNovo || "Escreva com as suas palavras")}" onkeydown="if(event.key==='Enter')acrescentarItem('${caminho}')"><button class="mini" onclick="acrescentarItem('${caminho}')">Acrescentar</button></div>`;
+}
+function htmlChipsUm(caminho, sugestoes, linhas, placeholder){
+  const valor = lerCaminho(caminho) || "";
+  state.cons.chips[caminho] = (sugestoes || []).slice();
+  const chips = (sugestoes || []).length
+    ? `<div class="chips">${sugestoes.map((s, i) => `<button class="chip${valor === s ? " sel" : ""}" onclick="escolherChip('${caminho}', ${i})">${escapeHtml(s)}</button>`).join("")}</div><p class="dica">Toque numa sugestão e ajuste com as suas palavras.</p>`
+    : "";
+  return chips + campoLivre(caminho, linhas, placeholder);
+}
+function campoLivre(caminho, linhas, placeholder){
+  const valor = lerCaminho(caminho) || "";
+  return linhas > 1
+    ? `<textarea id="${idDe(caminho)}" rows="${linhas}" placeholder="${escapeHtml(placeholder || "")}" oninput="atualizarCampo('${caminho}', this.value)">${escapeHtml(valor)}</textarea>`
+    : `<input id="${idDe(caminho)}" value="${escapeHtml(valor)}" placeholder="${escapeHtml(placeholder || "")}" oninput="atualizarCampo('${caminho}', this.value)">`;
+}
+function htmlSimNao(caminho, pergunta){
+  const v = lerCaminho(caminho);
+  return `<div class="simnao"><span>${escapeHtml(pergunta)}</span>
+    <button class="chip${v === "sim" ? " sel" : ""}" onclick="definir('${caminho}', 'sim')">Sim</button>
+    <button class="chip${v === "nao" ? " sel" : ""}" onclick="definir('${caminho}', 'nao')">Não</button></div>`;
+}
+function htmlOpcoes(caminho, espelho){
+  const v = lerCaminho(caminho);
+  return `<p class="pergunta-espelho">${escapeHtml(espelho.pergunta)}</p><div class="chips">${espelho.opcoes.map((o) =>
+    `<button class="chip${v === o.valor ? " sel" : ""}" onclick="definir('${caminho}', '${o.valor}')">${escapeHtml(o.texto)}</button>`).join("")}</div>`;
+}
+function htmlLinhas(caminho, placeholder, rotuloMais){
+  const lista = lerCaminho(caminho) || [];
+  return `<ol class="linhas">${lista.map((t, i) => `<li><input value="${escapeHtml(t)}" placeholder="${escapeHtml(placeholder)}" oninput="atualizarCampo('${caminho}.${i}', this.value)"><button class="mini tirar" title="Tirar" onclick="tirarLinha('${caminho}', ${i})">×</button></li>`).join("")}</ol>
+    <button class="mini" onclick="maisLinha('${caminho}')">${escapeHtml(rotuloMais)}</button>`;
+}
+function rotulo(t, extra){ return `<label>${escapeHtml(t)}${extra ? ` <span class="opcional">${escapeHtml(extra)}</span>` : ""}</label>`; }
+
+// Preenche, na primeira vez, os campos que já vêm prontos do kit (a aluna ajusta depois).
+function prepararEtapa(n){
+  const r = state.cons.r, kit = state.cons.kit || {}, com = comunicacaoDoKit(kit) || {};
+  const ideia = ideiaEscolhida(r, kit);
+  let mudou = false;
+  if(n === 4 && ideia && !r.e4.partes.length && (ideia.partes || []).length){ r.e4.partes = ideia.partes.slice(); mudou = true; }
+  if(n === 5 && ideia && !r.e5.incluido.length && (ideia.incluido || []).length){ r.e5.incluido = ideia.incluido.slice(); mudou = true; }
+  // 16/12: nenhum campo começa vazio. Tom e história chegam com as sugestões da leitura, pra ela ajustar.
+  if(n === 6){
+    if(!r.e6.tom.length && (kit.tom || []).length){ r.e6.tom = kit.tom.slice(0, 3); mudou = true; }
+    if(!preenchido(r.e6.historia) && (kit.historias || [])[0]){ r.e6.historia = kit.historias[0]; mudou = true; }
+  }
+  // 16/12: os rascunhos da IA entram nos campos vazios e nos que a aluna não mexeu (troca automática).
+  if((n === 6 || n === 7) && comunicacaoDoKit(kit)){
+    const res = aplicarComunicacao(r, comunicacaoDoKit(kit));
+    if(res){ mudou = true; if(res.trocados.length) state.cons.comTrocados = res.trocados; }
+  }
+  if(n === 7){
+    // 16/12: nenhum campo começa vazio. A colheita chega com a 1ª opção, que já tem descanso.
+    if(!preenchido(r.e7.colheita)){ r.e7.colheita = OPCOES_COLHEITA[0]; mudou = true; }
+    // Semanas e tarefas por semana nascem do tempo que ela marcou no quiz; depois ela ajusta.
+    if(!(Number(r.e7.por_semana) > 0)){
+      const sug = sugestaoPorTempo(limitesDaLeitura());
+      r.e7.por_semana = sug.tarefas;
+      FASES_CICLO.forEach((f) => { if(!r.e7.semanas[f.chave]) r.e7.semanas[f.chave] = sug.semanas; });
+      mudou = true;
+    }
+    // 16/12: se as tarefas não cabem, as semanas crescem até caber (nunca diminuem).
+    if(ajustarSemanas(r)) mudou = true;
+  }
+  if(mudou) salvarConstrutorDepois();
+}
+function limitesDaLeitura(){
+  const atual = (state.tentativas || []).find((t) => t.atual) || (state.tentativas || [])[0];
+  return (atual && atual.limites_hoje) || {};
+}
+
+// ---- navegação ----
+async function abrirConstrutor(){
+  if(!state.cons) await carregarConstrutor();
+  const n = proximaEtapa(state.cons.r, state.cons.kit);
+  const comecou = state.cons.r.e1.buscam.length || state.cons.r.e1.naturalidade.length;
+  irParaEtapa(comecou ? n : 0);
+}
+function irParaEtapa(n){
+  if(n >= 1 && n <= ETAPA_FECHAMENTO && situacaoDaEtapaConstrutor(n, state.cons.r, state.cons.kit) === "bloqueada") return;
+  state.cons.etapa = n; state.cons.erro = ""; state.cons.chips = {};
+  state.cons.comTrocados = null;
+  if(n >= 1 && n <= TOTAL_ETAPAS) prepararEtapa(n);
+  if(n === 6 || n === 7) pedirComunicacao();
+  state.step = "construtor";
+  render();
+  window.scrollTo(0, 0);
+}
+async function sairDoConstrutor(){
+  await salvarConstrutorAgora();
+  state.step = "minhaArea";
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ---- telas ----
+function renderConstrutor(){
+  state.cons.chips = state.cons.chips || {};
+  const n = state.cons.etapa;
+  if(n === 0) return renderAberturaConstrutor();
+  if(n === ETAPA_FECHAMENTO) return renderFechamento();
+  return renderEtapaConstrutor(n);
+}
+
+function htmlTrilha(atual){
+  const itens = [...ETAPAS_CONSTRUTOR.map((e) => ({ n: e.n, t: e.n + ". " + e.titulo })), { n: ETAPA_FECHAMENTO, t: "Fechamento" }];
+  return `<div class="trilha nao-imprimir">${itens.map((i) => {
+    const s = situacaoDaEtapaConstrutor(i.n, state.cons.r, state.cons.kit);
+    const cls = (i.n === atual ? " atual" : "") + (s === "concluida" ? " feita" : "") + (s === "bloqueada" ? " bloqueada" : "");
+    return `<button class="passo${cls}" ${s === "bloqueada" ? "disabled" : `onclick="irParaEtapa(${i.n})"`}>${escapeHtml(i.t)}</button>`;
+  }).join("")}</div>`;
+}
+
+function renderAberturaConstrutor(){
+  const a = ABERTURA_CONSTRUTOR;
+  return `<div class="card"><p class="etapa">Monte o seu produto</p><h1>${escapeHtml(a.titulo)}</h1><p>${escapeHtml(a.texto)}</p>
+    <p class="etapa">No fim, você tem</p><ul>${a.noFim.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    <p><em>${escapeHtml(a.tempo)}</em></p>
+    <button onclick="irParaEtapa(${proximaEtapa(state.cons.r, state.cons.kit)})">Começar</button>
+    <button class="opcao" onclick="sairDoConstrutor()">Voltar para a Minha área</button></div>`;
+}
+
+function renderEtapaConstrutor(n){
+  const e = ETAPAS_CONSTRUTOR.find((x) => x.n === n);
+  const kit = state.cons.kit || {};
+  const esperando = state.cons.kitStatus !== "pronto" && state.cons.kitStatus !== "erro";
+  const espelho = kit.espelhos && kit.espelhos[n];
+  const completa = etapaCompleta(n, state.cons.r, kit);
+  return `<div class="card construtor">${htmlTrilha(n)}
+    <p class="etapa">Etapa ${n} de ${TOTAL_ETAPAS}</p><h1>${escapeHtml(e.titulo)}</h1>
+    <div id="aviso-kit">${n >= 6 ? htmlAvisoComunicacao() : esperando ? `<p class="aviso">Estou preparando sugestões feitas a partir da sua leitura. Elas aparecem aqui em instantes, e você já pode ir escrevendo com as suas palavras.</p>` : ""}</div>
+    ${espelho ? `<div class="espelho"><p class="etapa">A sua leitura já sabe</p><p>${escapeHtml(espelho)}</p></div>` : ""}
+    <p class="etapa">Pra começar</p><p>${escapeHtml(e.ensino)}</p>
+    <details class="raso"><summary>Onde costuma ficar raso</summary><ul>${e.raso.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul></details>
+    <div class="campos">${camposDaEtapa(n)}</div>
+    <div class="frase-viva"><p class="etapa">Assim está ficando</p><div id="frase">${htmlFrase(n)}</div></div>
+    <div id="avisos">${htmlAvisos(n)}</div>
+    <div class="navegar">
+      <button class="opcao" onclick="irParaEtapa(${n - 1})">Voltar</button>
+      <button id="seguir" ${completa ? "" : "disabled"} onclick="irParaEtapa(${n + 1})">${n === TOTAL_ETAPAS ? "Ir para o fechamento" : "Continuar"}</button>
+    </div>
+    <p class="dica" id="falta">${completa ? "" : "Pra seguir, falta: " + listaEmFrase(oQueFalta(n, state.cons.r, state.cons.kit)) + "."}</p>
+    <p class="salvo" id="salvo">${escapeHtml(state.cons.salvo || "")}</p>
+    <button class="opcao" onclick="sairDoConstrutor()">Voltar para a Minha área</button></div>`;
+}
+
+function htmlCiclo(r){
+  return `<div class="ciclo">${cicloEmTexto(r).map((f) =>
+    `<div class="fase"><strong>${escapeHtml(f.titulo)}</strong><span>${escapeHtml(f.periodo)}</span><span>${escapeHtml(f.texto)}</span></div>`).join("")}</div>`;
+}
+function htmlCronograma(r){
+  return `<div class="cronograma">${cronograma(r).map((s) =>
+    `<div class="semana-cron${s.passou ? " passou" : ""}"><strong>Semana ${s.numero}</strong> · ${escapeHtml(s.periodo)} · ${escapeHtml(s.fase)}
+      ${s.tarefas.length ? `<ul>${s.tarefas.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : `<p class="dica">Sem tarefa nesta semana.</p>`}</div>`).join("")}</div>`;
+}
+function htmlFrase(n){
+  if(n === 7) return htmlCiclo(state.cons.r) + `<p class="etapa">Semana a semana</p>` + htmlCronograma(state.cons.r);
+  return `<p>${escapeHtml(fraseDaEtapa(n, state.cons.r, state.cons.kit))}</p>`;
+}
+function htmlAvisos(n){
+  const r = state.cons.r;
+  const a = avisosDaEtapa(n, r, limitesDaLeitura());
+  if(!a.length) return "";
+  const botoes = [];
+  // Os textos do produto atual existem e algum campo ainda não fala dele: oferece a troca.
+  const com = comunicacaoDoKit(state.cons.kit);
+  if((n === 6 || n === 7) && textosSemONome(n, r).length && com && situacaoDaComunicacao(r, state.cons.kit) === "pronta")
+    botoes.push(`<button class="mini" onclick="usarTextosNovos(${n})">Usar os textos do produto novo</button>`);
+  if(n === 7 && cronograma(r).some((s) => s.passou))
+    botoes.push(`<button class="mini" onclick="aumentarSemanas()">Aumentar as semanas</button>`);
+  return `<ul class="avisos">${a.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` + (botoes.length ? `<p class="acoes-aviso">${botoes.join(" ")}</p>` : "");
+}
+// Troca os textos da etapa pelos que a IA escreveu pro produto como ele está agora.
+function usarTextosNovos(n){
+  const r = state.cons.r, com = comunicacaoDoKit(state.cons.kit);
+  if(!com) return;
+  if(!confirm("Os textos desta etapa vão ser trocados pelos que foram escritos pro seu produto atual. O que você escreveu nesses campos sai. Quer trocar?")) return;
+  if(n === 6){
+    if(com.apresentacao) r.e6.apresentacao = com.apresentacao;
+    if((com.bios || [])[0]) r.e6.bio = com.bios[0];
+    const posts = (com.posts || []).slice(0, MAX_POSTS);
+    if(posts.length) r.e6.posts = posts.map((p, i) => ({ do_kit: i, tema: p.tema, texto: textoDoPostDoKit(p) }));
+  }
+  if(n === 7){
+    if(com.caminho && com.caminho.tipo) r.e7.caminho = com.caminho.tipo;
+    if(com.canais && (com.canais.lista || []).length) r.e7.canais = com.canais.lista.slice(0, MAX_CANAIS);
+    if(com.convite) r.e7.convite = com.convite;
+    FASES_CICLO.forEach((f) => { const t = (com.tarefas && com.tarefas[f.chave]) || []; if(t.length) r.e7.tarefas[f.chave] = t.slice(); });
+    ajustarSemanas(r);
+  }
+  salvarConstrutorDepois();
+  renderMantendo();
+}
+function aumentarSemanas(){
+  if(ajustarSemanas(state.cons.r)){ salvarConstrutorDepois(); renderMantendo(); }
+}
+function atualizarAoVivo(){
+  const n = state.cons.etapa;
+  if(n < 1 || n > TOTAL_ETAPAS) return;
+  const f = document.getElementById("frase"); if(f) f.innerHTML = htmlFrase(n);
+  const a = document.getElementById("avisos"); if(a) a.innerHTML = htmlAvisos(n);
+  const completa = etapaCompleta(n, state.cons.r, state.cons.kit);
+  const s = document.getElementById("seguir"); if(s) s.disabled = !completa;
+  const fa = document.getElementById("falta"); if(fa) fa.textContent = completa ? "" : "Pra seguir, falta: " + listaEmFrase(oQueFalta(n, state.cons.r, state.cons.kit)) + ".";
+  const b = document.getElementById("bio-cont");
+  if(b){ const t = (state.cons.r.e6.bio || "").length; b.textContent = t + " de " + LIMITE_BIO + " caracteres"; b.className = "contador" + (t > LIMITE_BIO ? " passou" : ""); }
+  const ap = document.getElementById("apresentacao-cont");
+  if(ap){ const p = contarPalavrasSimples(state.cons.r.e6.apresentacao); ap.textContent = p + " palavras"; ap.className = "contador" + (p > 200 ? " passou" : ""); }
+}
+
+// ---- posts da etapa 6: ela marca até 3 do kit ou escreve os dela ----
+function textoDoPostDoKit(p){ return [p.abertura, p.desenvolvimento, p.fechamento].filter(Boolean).join("\n\n"); }
+function alternarPostDoKit(i){
+  const p = ((comunicacaoDoKit(state.cons.kit) || {}).posts || [])[i];
+  if(!p) return;
+  const posts = state.cons.r.e6.posts;
+  const k = posts.findIndex((x) => x.do_kit === i);
+  if(k >= 0) posts.splice(k, 1); else posts.push({ do_kit: i, tema: p.tema, texto: textoDoPostDoKit(p) });
+  salvarConstrutorDepois(); renderMantendo();
+}
+function usarApresentacaoSugerida(){
+  const com = comunicacaoDoKit(state.cons.kit) || {};
+  if(!com.apresentacao) return;
+  const atual = (state.cons.r.e6.apresentacao || "").trim();
+  if(atual && atual !== com.apresentacao && !confirm("Isso troca o texto que está no campo pela sugestão. Quer trocar?")) return;
+  state.cons.r.e6.apresentacao = com.apresentacao; salvarConstrutorDepois(); renderMantendo();
+}
+function escreverPostProprio(){ state.cons.r.e6.posts.push({ do_kit: null, tema: "", texto: "" }); salvarConstrutorDepois(); renderMantendo(); }
+function tirarPost(k){ state.cons.r.e6.posts.splice(k, 1); salvarConstrutorDepois(); renderMantendo(); }
+
+function camposDaEtapa(n){
+  const r = state.cons.r, kit = state.cons.kit || {};
+  const ideia = ideiaEscolhida(r, kit);
+  if(n === 1){
+    return rotulo("O que as suas clientes vêm buscar com você") + htmlChipsVarios("e1.buscam", kit.buscam, "Escreva outra coisa que elas vêm buscar") +
+      rotulo("O que você faz com naturalidade e as pessoas acham difícil") + htmlChipsVarios("e1.naturalidade", kit.naturalidade, "Escreva outra coisa que você faz com naturalidade") +
+      rotulo("Uma frase que alguma cliente já disse sobre você", "(opcional)") + campoLivre("e1.frase_cliente", 2, "Ex.: “Com você eu finalmente entendi”");
+  }
+  if(n === 2){
+    const ideias = kit.ideias || [];
+    const cartao = (i, k) => {
+      const id = "k" + k, marcada = r.e2.marcadas.includes(id);
+      return `<div class="ideia${marcada ? " marcada" : ""}"><p><strong>${escapeHtml(i.nome)}</strong> · ${escapeHtml(i.formato)}${i.da_leitura ? ` <span class="selo">da sua leitura</span>` : ""}</p>
+        ${i.resumo ? `<p>${escapeHtml(i.resumo)}</p>` : ""}
+        <button class="chip${marcada ? " sel" : ""}" onclick="alternarItem('e2.marcadas', '${id}')">${marcada ? "Quero criar" : "Marcar: quero criar"}</button></div>`;
+    };
+    const daLeitura = ideias.map((i, k) => (i.da_leitura ? cartao(i, k) : "")).join("");
+    const outros = ideias.map((i, k) => (i.da_leitura ? "" : cartao(i, k))).join("");
+    const opcoesAmanha = [...r.e2.marcadas.filter((id) => id !== "propria").map((id) => ({ id, nome: (ideias[Number(id.slice(1))] || {}).nome })).filter((x) => x.nome),
+      ...(r.e2.propria.trim() ? [{ id: "propria", nome: r.e2.propria.trim() }] : [])];
+    return (daLeitura ? rotulo("Da sua leitura") + daLeitura : "") +
+      (outros ? rotulo("Outros caminhos que combinam com o seu jeito") + outros : "") +
+      rotulo("Uma ideia sua", "(opcional)") + `<textarea rows="2" placeholder="Escreva aqui uma ideia de produto que já mora em você" onchange="definir('e2.propria', this.value)">${escapeHtml(r.e2.propria)}</textarea>` +
+      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p><p class="pergunta-espelho">${escapeHtml(ESPELHO_IDEIA)}</p>` +
+      (opcoesAmanha.length ? `<div class="chips">${opcoesAmanha.map((o) => `<button class="chip${r.e2.primeira === o.id ? " sel" : ""}" onclick="definir('e2.primeira', '${o.id}')">${escapeHtml(o.nome)}</button>`).join("")}</div>`
+        : `<p class="dica">Marque pelo menos uma ideia, ou escreva a sua, pra escolher aqui.</p>`) + `</div>`;
+  }
+  if(n === 3){
+    return rotulo("Dores que a sua cliente vive") + htmlChipsVarios("e3.dores", kit.dores, "Escreva outra dor, do jeito que ela fala") +
+      rotulo("Escolha uma") + (r.e3.dores.length ? htmlChipsUm("e3.dor", r.e3.dores, 2, "A dor escolhida, nas palavras dela") : `<p class="dica">Marque as dores acima pra escolher uma.</p>` + campoLivre("e3.dor", 2, "Ou escreva aqui a dor, nas palavras dela")) +
+      rotulo("O que ela fica repetindo na cabeça sobre isso?") + htmlChipsUm("e3.repete", kit.repete, 2, "Como um pensamento dela") +
+      rotulo("O que ela tem medo que aconteça se não resolver?") + htmlChipsUm("e3.medo", kit.medos, 2, "O que ela imagina de pior") +
+      `<div class="teste-espelho"><p class="etapa">Confira a sua escolha</p>${CONFERENCIA_DOR.map((c) => htmlSimNao("e3.conf." + c.chave, c.pergunta)).join("")}</div>`;
+  }
+  if(n === 4){
+    return (ideia ? `<div class="espelho"><p class="etapa">A ideia que você escolheu</p><p><strong>${escapeHtml(ideia.nome)}</strong> · ${escapeHtml(ideia.formato)}</p></div>` : "") +
+      rotulo("Nome do produto") + htmlChipsUm("e4.nome", ideia && ideia.nomes, 1, "O nome do seu produto") +
+      rotulo("Pra quem é") + htmlChipsUm("e4.para_quem", kit.para_quem, 2, "Ex.: mulheres que já tentaram de tudo e querem um caminho que caiba na rotina") +
+      rotulo(perguntaDuracao(ideia)) + htmlChipsUm("e4.duracao", ideia && ideia.duracoes, 1, ideia && !eFormatoComEncontros(ideia) ? "Ex.: entrega em até 5 dias úteis depois do formulário" : "Ex.: 4 semanas, um encontro por semana") +
+      rotulo("As partes, na ordem em que a cliente vai usar") +
+      `<p class="moldura">DA DOR · ${escapeHtml(r.e3.dor || "...")}</p>` + htmlLinhas("e4.partes", "O que a cliente encontra nesta parte", "+ Mais uma parte") +
+      `<p class="moldura">AO RESULTADO · ${escapeHtml(r.e5.promessa || "você escreve na etapa 5")}</p>` +
+      rotulo("O que você guarda pra um próximo produto") + htmlChipsUm("e4.guardar", ideia && ideia.guardar, 2, "Ex.: o módulo de receitas, que pode virar outro produto") +
+      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e4.espelho", ESPELHO_ENTREGA)}</div>`;
+  }
+  if(n === 5){
+    return rotulo("Depois do seu produto, a cliente consegue...") + htmlChipsUm("e5.promessa", ideia && ideia.promessas, 2, "Ex.: montar o cardápio da semana sem culpa") +
+      rotulo("O que está incluído") + htmlLinhas("e5.incluido", "Um item incluído", "+ Mais um item") +
+      rotulo("Condições", "(vagas, janela de resposta, datas)") + htmlChipsUm("e5.condicoes", ideia && ideia.condicoes, 2, "Ex.: 10 vagas, respostas de segunda a quinta") +
+      rotulo("Preço") + `<p class="dica">Pense no tempo e na energia que a entrega pede, no valor que o resultado tem pra cliente e na realidade do seu público. A decisão é sua.</p>` + campoLivre("e5.preco", 1, "Ex.: R$ 297 ou 3 x R$ 99") +
+      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e5.espelho_promessa", ESPELHO_PROMESSA)}${htmlOpcoes("e5.espelho_preco", ESPELHO_PRECO)}</div>`;
+  }
+  if(n === 6){
+    const t = (r.e6.bio || "").length;
+    const palavras = contarPalavrasSimples(r.e6.apresentacao);
+    const com = comunicacaoDoKit(kit) || {};
+    const doKit = com.posts || [];
+    const cartoesKit = doKit.map((p, i) => {
+      const marcado = r.e6.posts.some((x) => x.do_kit === i);
+      return `<div class="ideia${marcado ? " marcada" : ""}"><p><strong>${escapeHtml(p.tema)}</strong></p><p>${escapeHtml(p.abertura)}</p>
+        <button class="chip${marcado ? " sel" : ""}" onclick="alternarPostDoKit(${i})">${marcado ? "Escolhido" : "Escolher este"}</button></div>`;
+    }).join("");
+    const escolhidos = r.e6.posts.map((p, k) => `<div class="post"><p class="etapa">Post ${k + 1}</p>
+      <input value="${escapeHtml(p.tema || "")}" placeholder="Tema do post" oninput="atualizarCampo('e6.posts.${k}.tema', this.value)">
+      <textarea rows="8" placeholder="Abertura, desenvolvimento e um convite pra conversa" oninput="atualizarCampo('e6.posts.${k}.texto', this.value)">${escapeHtml(p.texto || "")}</textarea>
+      <button class="mini tirar" onclick="tirarPost(${k})">Tirar este post</button></div>`).join("");
+    return rotulo("O seu tom", "(marque de 3 a 5 frases que soam como você)") + htmlChipsVarios("e6.tom", kit.tom, "Escreva outra frase sobre o seu jeito de falar") +
+      rotulo("A sua história", "(3 a 5 frases)") + `<p class="dica">O momento ou o motivo que explica por que você faz o que faz.</p>` +
+      htmlChipsUm("e6.historia", kit.historias, 5, "Eu faço o que faço porque...") +
+      rotulo("A sua bio") + htmlChipsUm("e6.bio", com.bios, 2, "O que você faz, pra quem e como se aproximar") +
+      `<p id="bio-cont" class="contador${t > LIMITE_BIO ? " passou" : ""}">${t} de ${LIMITE_BIO} caracteres</p>` +
+      rotulo("O seu texto de apresentação", "(de 80 a 150 palavras)") + `<p class="dica">Quem você é, pra quem é o seu trabalho e como você conduz. Serve como post fixado ou primeira legenda do ciclo.</p>` +
+      (com.apresentacao ? `<div class="ideia${r.e6.apresentacao === com.apresentacao ? " marcada" : ""}"><p class="etapa">Sugestão escrita a partir do seu produto</p><p>${escapeHtml(com.apresentacao)}</p><button class="chip${r.e6.apresentacao === com.apresentacao ? " sel" : ""}" onclick="usarApresentacaoSugerida()">${r.e6.apresentacao === com.apresentacao ? "Usando esta" : "Usar esta e ajustar"}</button></div>` : "") +
+      campoLivre("e6.apresentacao", 8, "Eu sou...") + `<p id="apresentacao-cont" class="contador${palavras > 200 ? " passou" : ""}">${palavras} palavras</p>` +
+      rotulo("Os seus 3 posts") + (doKit.length ? `<p class="dica">Escolha 3 temas. Cada post chega inteiro pra você ajustar com as suas palavras.</p>` + cartoesKit : "") +
+      escolhidos + `<button class="mini" onclick="escreverPostProprio()">+ Escrever um post meu</button>` +
+      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e6.espelho", ESPELHO_COMUNICACAO)}</div>`;
+  }
+  if(n === 7){
+    const com = comunicacaoDoKit(kit) || {};
+    const combina = com.caminho && com.caminho.tipo;
+    state.cons.chips["e7.caminho"] = CAMINHOS.slice();
+    const caminhos = `<div class="chips">${CAMINHOS.map((c, i) => `<button class="chip${r.e7.caminho === c ? " sel" : ""}" onclick="escolherChip('e7.caminho', ${i})">${escapeHtml(c)}${c === combina ? " · combina com a sua leitura" : ""}</button>`).join("")}</div>` +
+      (combina && com.caminho.porque ? `<p class="dica">${escapeHtml(com.caminho.porque)}</p>` : "") + campoLivre("e7.caminho", 1, "Ou escreva outro caminho");
+    const sugCanais = (com.canais && com.canais.lista) || [];
+    const todosCanais = [...new Set([...CANAIS, ...r.e7.canais])];
+    state.cons.chips["e7.canais"] = todosCanais;
+    const canais = `<div class="chips">${todosCanais.map((c, i) => `<button class="chip${r.e7.canais.includes(c) ? " sel" : ""}" onclick="alternarChip('e7.canais', ${i})">${escapeHtml(c)}${sugCanais.includes(c) ? " · combina com você" : ""}</button>`).join("")}</div>` +
+      (com.canais && com.canais.porque ? `<p class="dica">${escapeHtml(com.canais.porque)}</p>` : "") +
+      `<div class="linha-nova"><input id="${idDe("e7.canais")}-novo" placeholder="Ou escreva outro canal" onkeydown="if(event.key==='Enter')acrescentarItem('e7.canais')"><button class="mini" onclick="acrescentarItem('e7.canais')">Acrescentar</button></div>`;
+    const tarefas = (chave) => htmlLinhas("e7.tarefas." + chave, "Uma tarefa", "+ Mais uma tarefa");
+    const semanas = FASES_CICLO.map((f) => `<label class="semana">${escapeHtml(f.titulo)} <input type="number" min="1" max="8" value="${escapeHtml(String(r.e7.semanas[f.chave] || 1))}" oninput="atualizarCampo('e7.semanas.${f.chave}', Number(this.value) || 1)"> semana(s)</label>`).join("");
+    const prontos = [preenchido(r.e6.bio) ? "a bio" : "", preenchido(r.e6.apresentacao) ? "o texto de apresentação" : "", postsPreenchidos(r).length ? postsPreenchidos(r).length + " posts" : ""].filter(Boolean);
+    return rotulo("Por onde a cliente chega até você") + caminhos +
+      rotulo("Onde você convida", "(até 2 canais)") + canais +
+      `<h3>Recolhimento</h3><p class="dica">O que você prepara e decide antes de convidar.</p>` + tarefas("recolhimento") +
+      `<h3>Criação</h3>` + (prontos.length ? `<p class="dica">Já está pronto da etapa 6: ${escapeHtml(listaEmFrase(prontos))}. Aqui entra o que ainda falta gravar, escrever ou publicar.</p>` : "") + tarefas("criacao") +
+      `<h3>Expansão</h3>` + rotulo("A mensagem de convite") + campoLivre("e7.convite", 4, "") + rotulo("Tarefas da expansão") + tarefas("expansao") +
+      `<h3>Colheita</h3>` + rotulo("A regra da sua colheita: quando as vendas fecham e quantos dias você descansa antes de entregar") + `<p class="dica">Vender gasta uma energia e entregar gasta outra. Escolha uma opção ou escreva a sua, com uma pausa no meio.</p>` + htmlChipsUm("e7.colheita", OPCOES_COLHEITA, 2, "Ex.: fecho as vendas no domingo e descanso três dias antes de começar") +
+      rotulo("Tarefas da colheita") + tarefas("colheita") +
+      `<h3>O seu calendário</h3><p class="dica">As semanas de cada fase partem do tempo que você marcou no quiz, com até ${tarefasPorSemana(r)} tarefas por semana. Ajuste se precisar.</p>` +
+      rotulo("Começo do ciclo") + `<input type="date" value="${escapeHtml(r.e7.inicio || "")}" oninput="atualizarCampo('e7.inicio', this.value)">` + `<div class="semanas">${semanas}</div>` +
+      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e7.espelho", ESPELHO_CRONOGRAMA)}</div>`;
+  }
+  return "";
+}
+
+// ---- fechamento: conferência final, carta, ficha em PDF e pedido pronto ----
+function renderFechamento(){
+  const r = state.cons.r, kit = state.cons.kit || {};
+  const c = state.cons;
+  const ideia = ideiaEscolhida(r, kit);
+  const outras = outrasIdeias(r, kit);
+  const carta = c.cartas.length ? c.cartas[c.cartas.length - 1] : null;
+  const pode = podePedirCarta(r, kit, c.cartas);
+  let blocoCarta;
+  if(c.ocupado) blocoCarta = `<p class="escrevendo">Escrevendo a sua carta. Leva cerca de 1 minuto.</p>`;
+  else if(pode.pode) blocoCarta = `<button onclick="pedirCarta()">${c.cartas.length ? "Pedir uma nova carta" : "Receber a carta da assistente"}</button>`;
+  else if(pode.motivo === "incompleto") blocoCarta = `<p class="dica">Responda a conferência acima pra receber a carta da assistente.</p>`;
+  else if(pode.motivo === "sem_mudanca") blocoCarta = `<p class="dica">Se você mudar alguma coisa no seu produto, pode pedir uma nova carta, uma vez.</p>`;
+  else blocoCarta = "";
+  const partes = listaPreenchida(r.e4.partes);
+  const item = (t, v) => v ? `<p><strong>${escapeHtml(t)}:</strong> ${escapeHtml(v)}</p>` : "";
+  const posts = postsPreenchidos(r);
+  return `<div class="card construtor">${htmlTrilha(ETAPA_FECHAMENTO)}
+    <div class="nao-imprimir"><p class="etapa">Fechamento</p><h1>O seu produto</h1>
+      <div class="teste-espelho"><p class="etapa">Conferência final</p>${CONFERENCIA_FINAL.map((x) => htmlSimNao("final." + x.chave, x.pergunta)).join("")}</div>
+      ${c.erro ? `<p class="erro">${escapeHtml(c.erro)}</p>` : ""}
+      ${blocoCarta}<p class="salvo" id="salvo">${escapeHtml(c.salvo || "")}</p><hr></div>
+    <div class="ficha">
+      <p class="so-no-pdf"><strong>Assinatura Magnética</strong> · ficha do produto de ${escapeHtml(nomeDaCliente())}</p>
+      <h1>${escapeHtml(r.e4.nome || "O seu produto")}</h1>
+      ${ideia ? `<p><em>${escapeHtml(ideia.formato)}</em></p>` : ""}
+      ${carta ? `<div class="carta"><p class="etapa">A carta da assistente</p>${markdownBasico(carta.texto)}</div>` : ""}
+      <h2>O que já é seu</h2>${item("O que as clientes vêm buscar", listaEmFrase(r.e1.buscam))}${item("O que você faz com naturalidade", listaEmFrase(r.e1.naturalidade))}${item("O que uma cliente já disse", r.e1.frase_cliente)}
+      <h2>A dor que você resolve</h2>${item("A dor", r.e3.dor)}${item("O que ela repete na cabeça", r.e3.repete)}${item("O que ela teme", r.e3.medo)}
+      <h2>O produto</h2>${item("Pra quem é", r.e4.para_quem)}${item("Duração e ritmo", r.e4.duracao)}
+      ${partes.length ? `<p><strong>As partes:</strong></p><ol>${partes.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ol>` : ""}${item("Guardado pro próximo produto", r.e4.guardar)}
+      <h2>Promessa e oferta</h2>${item("Promessa", r.e5.promessa ? "Depois do produto, a cliente consegue " + minuscula(r.e5.promessa) : "")}${item("O que está incluído", listaEmFrase(r.e5.incluido))}${item("Condições", r.e5.condicoes)}${item("Investimento", r.e5.preco)}
+      <h2>A sua comunicação</h2>${item("O seu tom", listaPreenchida(r.e6.tom).join(" "))}${item("A sua história", r.e6.historia)}${item("Bio", r.e6.bio)}
+      ${preenchido(r.e6.apresentacao) ? `<p><strong>Texto de apresentação:</strong></p>${markdownBasico(r.e6.apresentacao)}` : ""}
+      ${posts.map((p, i) => `<p><strong>Post ${i + 1}${preenchido(p.tema) ? ", " + escapeHtml(p.tema.trim()) : ""}:</strong></p>${markdownBasico(p.texto)}`).join("")}
+      <h2>A sua venda</h2>${item("Caminho", r.e7.caminho)}${item("Onde você convida", listaEmFrase(r.e7.canais))}
+      ${htmlCiclo(r)}
+      ${item("Convite", r.e7.convite)}${item("Colheita", r.e7.colheita)}
+      <p><strong>Semana a semana:</strong></p>${htmlCronograma(r)}
+      ${outras.length ? `<h2>O que vem depois</h2><ul>${outras.map((o) => `<li><strong>${escapeHtml(o.nome)}</strong> · ${escapeHtml(o.formato)}</li>`).join("")}</ul>` : ""}
+    </div>
+    <div class="nao-imprimir"><hr><p class="etapa">Leve o seu produto pra sua IA</p>
+      <p>Copie o pedido abaixo e cole no ChatGPT ou no Claude pra escrever o conteúdo das partes com você.</p>
+      <pre class="pedido" id="pedido">${escapeHtml(montarPedidoPronto(r, kit))}</pre>
+      <button class="opcao" onclick="copiarPedido(this)">Copiar o pedido</button>
+      <button onclick="baixarFicha()">Baixar a ficha em PDF</button>
+      <div class="porta-leitura"><h2>Quer entender por que você funciona desse jeito?</h2>
+        <p>A sua leitura mostrou como você funciona e o seu produto nasceu disso. Na leitura completa, a Patrícia vai até a raiz: de onde vem esse seu jeito, o que acende e o que apaga a sua presença, e como levar isso pra toda a sua marca.</p>
+        <a class="botao" href="${escapeHtml(linkLeituraCompleta())}" target="_blank" rel="noopener">Quero a leitura completa</a></div>
+      <button class="opcao" onclick="sairDoConstrutor()">Voltar para a Minha área</button></div></div>`;
+}
+// A porta pra leitura completa abre uma conversa no WhatsApp da Patrícia, com a mensagem já escrita.
+function linkLeituraCompleta(){
+  const msg = "Oi, Patrícia! Montei o meu produto na Assinatura Magnética e quero saber da leitura completa.";
+  return "https://wa.me/" + WHATSAPP_ATENDIMENTO + "?text=" + encodeURIComponent(msg);
+}
+
+async function pedirCarta(){
+  await salvarConstrutorAgora();
+  state.cons.ocupado = true; state.cons.erro = ""; renderMantendo();
+  const r = await chamarConstrutor({ acao: "carta" });
+  state.cons.ocupado = false;
+  if(r.erro) state.cons.erro = r.erro; else state.cons.cartas = r.cartas || state.cons.cartas;
+  renderMantendo();
+}
+async function copiarPedido(botao){
+  try{ await navigator.clipboard.writeText(document.getElementById("pedido").textContent); botao.textContent = "Copiado"; }
+  catch(e){ botao.textContent = "Selecione o texto e copie"; }
+}
+function baixarFicha(){
+  const tituloAntes = document.title;
+  document.title = "Ficha do produto - " + (state.cons.r.e4.nome || nomeDaCliente() || "meu produto");
+  window.print();
+  document.title = tituloAntes;
+}
+
+// Cartão do construtor na Minha área.
+function renderCartaoProduto(leituraInteira){
+  const topo = `<div class="card nao-imprimir"><p class="etapa">Monte o seu produto</p>`;
+  if(!leituraInteira) return topo + `<p>Quando a sua leitura estiver completa, aqui você transforma o que ela mostrou em um produto, em 7 etapas, com sugestões feitas pra você.</p></div>`;
+  if(!state.cons) state.cons = consVazio();
+  const r = state.cons.r, kit = state.cons.kit;
+  const rotulos = { concluida: "Feita", disponivel: "Disponível", bloqueada: "Libera quando você terminar a anterior" };
+  const linhas = [...ETAPAS_CONSTRUTOR.map((e) => ({ n: e.n, titulo: e.titulo, chamada: e.chamada })), { n: ETAPA_FECHAMENTO, titulo: "Fechamento", chamada: "A carta da assistente, a ficha em PDF e o pedido pra sua IA." }];
+  const comecou = r.e1.buscam.length || r.e1.naturalidade.length;
+  return topo + `<p>Sete etapas pra transformar a sua leitura em produto, com a comunicação e a venda, e sugestões feitas pra você. Tudo fica salvo enquanto você escreve.</p>
+    <button onclick="abrirConstrutor()">${comecou ? "Continuar de onde parei" : "Começar"}</button>` +
+    linhas.map((l) => {
+      const s = situacaoDaEtapaConstrutor(l.n, r, kit);
+      const rot = l.n === ETAPA_FECHAMENTO ? (s === "bloqueada" ? rotulos.bloqueada : (state.cons.cartas.length ? "Carta recebida" : "Disponível")) : rotulos[s];
+      return `<div class="etapa-agente${s === "bloqueada" ? " bloqueada" : ""}"${s === "bloqueada" ? "" : ` onclick="irParaEtapa(${l.n})" style="cursor:pointer"`}>
+        <h3>${l.n === ETAPA_FECHAMENTO ? "" : l.n + ". "}${escapeHtml(l.titulo)}</h3><p class="situacao">${escapeHtml(rot)}</p><p>${escapeHtml(l.chamada)}</p></div>`;
+    }).join("") + `</div>`;
+}
+
+function nomeDaCliente(){
+  const atual = (state.tentativas || []).find((t) => t.atual) || (state.tentativas || [])[0];
+  return (state.camada0.nome || (atual && atual.nome) || "").trim();
+}
+function lembrarSecao(el){
+  const n = Number(el.dataset.sec);
+  if(el.open) state.secoesAbertas.add(n); else state.secoesAbertas.delete(n);
+}
+// PDF: abre todas as seções, usa a impressão do navegador ("Salvar como PDF") e depois volta como estava.
+function baixarPdf(){
+  const fechadas = [...document.querySelectorAll("details:not([open])")];
+  fechadas.forEach((d) => { d.open = true; });
+  const tituloAntes = document.title;
+  document.title = "Assinatura Magnética - " + (nomeDaCliente() || "minha leitura");
+  window.print();
+  document.title = tituloAntes;
+  fechadas.forEach((d) => { d.open = false; });
+}
+
+function abrirCorrigirDados(){
+  const u = state.tentativas.find((t) => t.atual) || state.tentativas[0];
+  state.correcao = { whatsapp: u.whatsapp || "", area: u.area_atuacao || "", oQueFaz: u.o_que_faz || "", erros: [] };
+  state.step = "corrigirDados";
+  render();
+}
+function renderCorrigirDados(){
+  const c = state.correcao;
+  return `<div class="card"><h1>Corrigir meus dados</h1>
+    <p><em>Os dados corrigidos valem para a construção do seu produto e para uma próxima leitura. O resultado que você já recebeu continua como está.</em></p>
+    ${c.erros.length ? `<p class="erro">${c.erros.map(escapeHtml).join("<br>")}</p>` : ""}
+    <label>Número de WhatsApp</label><input id="cd-whatsapp" value="${escapeHtml(c.whatsapp)}">
+    <label>Em que área você atua?</label><input id="cd-area" value="${escapeHtml(c.area)}">
+    <label>O que você faz, especificamente, dentro dessa área?</label><textarea id="cd-oquefaz" rows="3">${escapeHtml(c.oQueFaz)}</textarea>
+    <button onclick="salvarCorrecao()">Salvar</button>
+    <button class="opcao" onclick="voltarMinhaArea()">Cancelar</button></div>`;
+}
+function voltarMinhaArea(){ state.step = "minhaArea"; render(); }
+async function salvarCorrecao(){
+  const dados = {
+    whatsapp: document.getElementById("cd-whatsapp").value.trim(),
+    area: document.getElementById("cd-area").value.trim(),
+    oQueFaz: document.getElementById("cd-oquefaz").value.trim()
+  };
+  const erros = validarCorrecaoDados(dados);
+  if(erros.length){ state.correcao = { ...dados, erros }; render(); return; }
+  try{
+    const { error } = await supabaseClient.rpc("corrigir_dados_quiz", { p_whatsapp: dados.whatsapp, p_area: dados.area, p_o_que_faz: dados.oQueFaz });
+    if(error) throw error;
+  }catch(e){
+    console.warn("Correção não salva", e);
+    state.correcao = { ...dados, erros: ["Não conseguimos salvar agora. Tente de novo em instantes."] };
+    render();
+    return;
+  }
+  const u = state.tentativas.find((t) => t.atual) || state.tentativas[0];
+  u.whatsapp = dados.whatsapp; u.area_atuacao = dados.area; u.o_que_faz = dados.oQueFaz;
+  state.step = "minhaArea";
   render();
 }
 
 // Se ela já entrou antes neste navegador, pula direto para "Antes de começar".
 (async function iniciar(){
+  const veioDoLinkDeSenha = /type=recovery/.test(location.hash);
+  supabaseClient.auth.onAuthStateChange((evento) => {
+    if(evento === "PASSWORD_RECOVERY"){ state.msgEntrada = ""; state.step = "novaSenha"; render(); }
+  });
+  if(veioDoLinkDeSenha){ state.step = "novaSenha"; render(); return; }
   try{
     const { data } = await supabaseClient.auth.getSession();
     if(data && data.session){ aposAcesso(data.session.user); return; }
