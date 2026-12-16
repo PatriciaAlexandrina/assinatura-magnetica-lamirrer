@@ -491,7 +491,8 @@ function contextoDoQuiz(limites) {
   const l = limites || {};
   const tempo = Array.isArray(l.tempo) ? l.tempo[0] : l.tempo;
   const pesa = (l.divulgacao || []).filter((x) => x && !/^Nenhum/.test(x));
-  return { tempo: tempo ? minuscula(tempo) : "", pesa };
+  const pesaEntrega = (l.entrega || []).filter((x) => x && !/^Nenhum/.test(x));
+  return { tempo: tempo ? minuscula(tempo) : "", pesa, pesaEntrega };
 }
 
 function avisosDaEtapa(n, r, limites) {
@@ -499,6 +500,9 @@ function avisosDaEtapa(n, r, limites) {
   const ctx = contextoDoQuiz(limites);
   const seuTempo = ctx.tempo ? "Você marcou no quiz que tem " + ctx.tempo + " por semana pro seu negócio" : "O seu tempo por semana é limitado";
   const vaga = (t) => { const v = avisoPalavraVaga(t); if (v) a.push(v); };
+  // 17/12: os avisos de ritmo das etapas 4 e 6 também dizem o porquê com o que ela marcou no quiz.
+  const naEntrega = ctx.pesaEntrega.length ? "No quiz, você marcou que pesa na entrega " + minuscula(listaEmFrase(ctx.pesaEntrega)) + ". " : "";
+  const naDivulgacao = ctx.pesa.length ? ", e que pesa pra você " + minuscula(listaEmFrase(ctx.pesa)) : "";
   // 16/12: a etapa 1 não confere palavra vaga ("transformar o confuso em etapas" é concreto ali); a conferência fica na promessa e nos textos de venda.
   if (n === 3) {
     vaga(r.e3.dor);
@@ -507,12 +511,12 @@ function avisosDaEtapa(n, r, limites) {
   if (n === 4) {
     const p = listaPreenchida(r.e4.partes).length;
     if (p > 0 && p < 3) a.push("Com tão poucas partes, a cliente pode sentir que falta caminho. Veja se alguma parte se divide em duas.");
-    if (p > 6) a.push("Muitas partes deixam o produto pesado pra você entregar e pra ela usar. Veja quais podem se juntar.");
+    if (p > 6) a.push(naEntrega + "Muitas partes deixam o produto pesado pra você entregar e pra ela usar. Veja quais podem se juntar.");
     const sobrando = [["no nome", r.e4.nome], ["no campo pra quem é", r.e4.para_quem], ["na duração", r.e4.duracao]]
       .filter(([, t]) => / {2,}/.test(String(t || "").trim())).map(([c]) => c);
     if (sobrando.length) a.push("Tem espaço sobrando " + listaEmFrase(sobrando) + ". Vale conferir, porque esse texto vai pra ficha, pro PDF e pros seus posts do jeito que está.");
-    if (!preenchido(r.e4.guardar)) a.push("Guardar algo pro próximo produto protege o seu tempo quando a cliente pedir mais.");
-    if (r.e4.espelho === "pesa" || r.e4.espelho === "cansei") a.push(ESPELHO_ENTREGA.resposta);
+    if (!preenchido(r.e4.guardar)) a.push(seuTempo + ". Guardar algo pro próximo produto protege esse tempo quando a cliente pedir mais.");
+    if (r.e4.espelho === "pesa" || r.e4.espelho === "cansei") a.push(naEntrega + ESPELHO_ENTREGA.resposta);
   }
   if (n === 5) {
     vaga(r.e5.promessa);
@@ -525,10 +529,10 @@ function avisosDaEtapa(n, r, limites) {
     if (String(r.e6.bio || "").length > LIMITE_BIO) a.push("A bio passou do limite de " + LIMITE_BIO + " caracteres do Instagram.");
     // 16/12: bio, apresentação, posts e convite não conferem palavra vaga ("eu transformo a roupa que você já tem" é concreto).
     // A conferência fica na dor e na promessa, onde "transformar a sua vida" deixa a cliente sem imaginar nada.
-    if (contarPalavrasSimples(r.e6.apresentacao) > 200) a.push("O texto de apresentação passou de 200 palavras. Tente deixar só o que a cliente precisa pra saber se é com você.");
+    if (contarPalavrasSimples(r.e6.apresentacao) > 200) a.push("O texto de apresentação passou de 200 palavras. Tente deixar só o que a cliente precisa pra saber se é com você. Texto curto também é mais leve pra você repetir em post, conversa e live.");
     const posts = postsPreenchidos(r);
     if (posts.some((p) => temPrazoDeResultadoNoPost(p.texto))) a.push("Um dos posts fala em prazo de resultado ou número de faturamento. Conte o que a cliente vive e o que o produto entrega, e deixe o ritmo com ela.");
-    if (posts.length > MAX_POSTS) a.push("Três posts bem escritos bastam pra começar. Guarde os outros pro próximo ciclo.");
+    if (posts.length > MAX_POSTS) a.push(seuTempo + naDivulgacao + ". Três posts bem escritos bastam pra começar. Guarde os outros pro próximo ciclo.");
     const semNome6 = textosSemONome(6, r);
     if (semNome6.length) a.push(listaEmFrase(semNome6).replace(/^./, (c) => c.toUpperCase()) + " não " + (semNome6.length > 1 ? "citam" : "cita") + " o nome do produto. Quando o texto não diz o que você vende, a cliente gosta do conteúdo e não sabe como chegar até você. Confira também se ele foi escrito pra outra ideia de produto.");
     if (r.e6.espelho === "outra") a.push(ESPELHO_COMUNICACAO.resposta);

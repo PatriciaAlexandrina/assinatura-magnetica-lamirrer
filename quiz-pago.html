@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://mpm.lamirrer.com.br/quiz-mpm-engine.js"></script>
-<script src="quiz-pago-perguntas.js?v=2026-12-16i"></script>
-<script src="quiz-pago-desempate.js?v=2026-12-16i"></script>
-<script src="quiz-pago-desempate-textos.js?v=2026-12-16i"></script>
-<script src="quiz-pago-salvar.js?v=2026-12-16i"></script>
-<script src="quiz-pago-area.js?v=2026-12-16i"></script>
-<script src="quiz-pago-construtor.js?v=2026-12-16i"></script>
-<script src="quiz-pago-extras.js?v=2026-12-16i"></script>
+<script src="quiz-pago-perguntas.js?v=2026-12-17a"></script>
+<script src="quiz-pago-desempate.js?v=2026-12-17a"></script>
+<script src="quiz-pago-desempate-textos.js?v=2026-12-17a"></script>
+<script src="quiz-pago-salvar.js?v=2026-12-17a"></script>
+<script src="quiz-pago-area.js?v=2026-12-17a"></script>
+<script src="quiz-pago-construtor.js?v=2026-12-17a"></script>
+<script src="quiz-pago-extras.js?v=2026-12-17a"></script>
 <style>
   body{font-family:Georgia,serif;background:#f7f1ec;color:#3a2c22;max-width:960px;margin:0 auto;padding:24px;line-height:1.5;}
   .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:640px;margin:0 auto;}
@@ -303,7 +303,8 @@ function traduzErroAuth(error){
 
 async function aposAcesso(user){
   state.user = user;
-  state.camada0.nome = (user.user_metadata && user.user_metadata.nome) || state.camada0.nome || "";
+  const meta = user.user_metadata || {};
+  state.camada0.nome = (meta.nome || meta.full_name || meta.name || state.camada0.nome || "").trim();
   state.msgEntrada = "";
   if(!(await conferirCompra())){ state.step = "semCompra"; render(); return; }
   await carregarMinhaArea();
@@ -374,6 +375,8 @@ function renderCamada0(){
   return `
   <div class="card">
     <h1>Antes de começar</h1>
+    <label>Como você gosta de ser chamada?</label>
+    <input id="c0-nome" value="${escapeHtml(state.camada0.nome)}" autocomplete="given-name">
     <label>Número de WhatsApp</label>
     <input id="c0-whatsapp" value="${escapeHtml(state.camada0.whatsapp)}">
     <label>Em que área você atua?</label>
@@ -385,12 +388,17 @@ function renderCamada0(){
 }
 
 async function salvarCamada0(){
-  const nome = state.camada0.nome;
+  const nome = document.getElementById("c0-nome").value.trim();
   const whatsapp = document.getElementById("c0-whatsapp").value.trim();
   const area = document.getElementById("c0-area").value.trim();
   const oQueFaz = document.getElementById("c0-oquefaz").value.trim();
-  if(!whatsapp || !area || !oQueFaz){ alert("Preenche todos os campos pra continuar."); return; }
+  if(!nome || !whatsapp || !area || !oQueFaz){ alert("Preenche todos os campos pra continuar."); return; }
   state.camada0 = { nome, whatsapp, area, oQueFaz };
+  // Guarda o nome na conta, pra quem entrou sem cadastro (conta da casa) não ficar sem nome na próxima vez.
+  const meta = (state.user && state.user.user_metadata) || {};
+  if(meta.nome !== nome){
+    try{ await supabaseClient.auth.updateUser({ data: { nome } }); }catch(e){ console.warn("Guardar nome na conta", e); }
+  }
 
   try{
     const { data } = await supabaseClient.rpc("forca_mini_espelho_por_whatsapp", { p_whatsapp: whatsapp });

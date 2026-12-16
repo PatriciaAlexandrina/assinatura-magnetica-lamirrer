@@ -351,3 +351,21 @@ test("correções de 16/12: kit com 4 ideias e opções; pergunta da duração; 
   assert.strictEqual(C.temPrazoDeResultadoNoPost("Você vai ver o corpo mudar em 30 dias."), true);
   assert.strictEqual(C.temPrazoDeResultadoNoPost("Fature 10 mil com isso."), true);
 });
+
+test("avisos de ritmo das etapas 4 e 6 dizem o porquê com o que ela marcou no quiz (17/12)", () => {
+  const r = C.normalizarRespostas({});
+  const limites = { tempo: ["Até 5 horas"], entrega: ["Atender uma a uma"], divulgacao: ["Gravar vídeo"] };
+  r.e4.partes = ["a", "b", "c", "d", "e", "f", "g"];
+  r.e4.espelho = "pesa";
+  const a4 = C.avisosDaEtapa(4, r, limites);
+  assert.ok(a4.some((x) => x.startsWith("No quiz, você marcou que pesa na entrega atender uma a uma. Muitas partes")));
+  assert.ok(a4.some((x) => x.startsWith("Você marcou no quiz que tem até 5 horas por semana") && x.includes("Guardar algo pro próximo produto")));
+  assert.ok(a4.some((x) => x.endsWith(C.ESPELHO_ENTREGA.resposta) && x.startsWith("No quiz")));
+  r.e6.posts = [1, 2, 3, 4].map((i) => ({ texto: "post " + i }));
+  const a6 = C.avisosDaEtapa(6, r, limites);
+  assert.ok(a6.some((x) => x.includes("e que pesa pra você gravar vídeo. Três posts bem escritos")));
+  // Sem o quiz, os avisos seguem sem inventar contexto.
+  const semQuiz = C.avisosDaEtapa(4, r);
+  assert.ok(semQuiz.some((x) => x.startsWith("Muitas partes")));
+  assert.ok(semQuiz.some((x) => x.startsWith("O seu tempo por semana é limitado.")));
+});
