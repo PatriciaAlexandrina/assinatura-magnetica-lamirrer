@@ -25,7 +25,7 @@
   --sans:"Montserrat", Arial, sans-serif; --mao:"Great Vibes", cursive;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--papel);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+body{margin:0;background:var(--papel);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 img{max-width:100%;height:auto;display:block}
 p{margin:0 0 .7em;text-wrap:pretty}
 h1,h2{margin:0;font-weight:400;overflow-wrap:break-word;text-wrap:balance;color:var(--vinho);font-family:var(--display)}
@@ -70,14 +70,14 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .progresso .barra{flex:1;height:3px;background:var(--areia);border-radius:2px;overflow:hidden}
 .progresso .barra span{display:block;height:100%;background:var(--dourado);transition:width .4s ease}
 .progresso p{margin:0;font-family:var(--serif);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--terracota);white-space:nowrap}
-.opcao{display:block;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.45;color:var(--ink);background:var(--papel);border:1px solid var(--bege);border-radius:12px;padding:16px 18px;margin-top:10px;cursor:pointer;transition:border-color .2s, background .2s, transform .2s}
+.opcao{display:block;width:100%;text-align:left;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:var(--papel);border:1px solid var(--bege);border-radius:12px;padding:16px 18px;margin-top:10px;cursor:pointer;transition:border-color .2s, background .2s, transform .2s}
 .opcao:hover{border-color:var(--terracota);background:var(--creme);transform:translateY(-1px)}
 
 /* Resultado */
 .resultado .abertura h1{font-size:clamp(28px,5.4vw,54px)}
 .leitura{padding:56px 0 20px}
-.leitura p{font-size:15px}
-.leitura h3{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--vinho);margin:28px 0 8px}
+.leitura p{font-size:17px;line-height:1.6;margin-bottom:1em}
+.leitura h3{font-family:var(--serif);font-weight:700;font-size:21px;color:var(--vinho);margin:28px 0 8px}
 .frase{margin:30px auto;max-width:560px;text-align:center}
 .frase blockquote{margin:0;font-family:var(--display);font-size:clamp(24px,3.4vw,32px);line-height:1.25;color:var(--vinho)}
 .fio{display:block;width:44px;height:1px;background:var(--dourado);margin:0 auto 18px}
@@ -286,6 +286,8 @@ async function finalizar(){
   goTo("resultado");
 }
 
+function ps(texto){ return paragrafosDoResultado(texto).map(function(p){ return "<p>" + p + "</p>"; }).join(""); }
+
 function renderResultado(){
   const r = RESULTADOS[state.forca];
   return `
@@ -299,12 +301,12 @@ function renderResultado(){
     </section>
     <section class="leitura">
       <div class="wrap">
-        <p>${r.corpo}</p>
+        ${ps(r.corpo)}
         <h3>A sua luz</h3>
-        <p>${r.luz}</p>
+        ${ps(r.luz)}
         <div class="frase"><span class="fio"></span><blockquote>${r.frase}</blockquote></div>
         <h3>Agora, por que você às vezes soa igual todo mundo</h3>
-        <p>${r.porque}</p>
+        ${ps(r.porque)}
       </div>
     </section>
     <section class="guardar">

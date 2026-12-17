@@ -28,6 +28,18 @@ const MINI_ESPELHO_RESULTADOS = {
   }
 };
 
+/* Divide um texto em parágrafos curtos (até 2 frases ou ~230 letras), sem mudar nenhuma palavra. */
+function paragrafosDoResultado(texto) {
+  const frases = String(texto || "").match(/[^.!?]+[.!?]+[”"]?(?:\s+|$)|[^.!?]+$/g) || [String(texto || "")];
+  const saida = []; let atual = ""; let conta = 0;
+  frases.forEach(function (f) {
+    if (atual && (conta >= 2 || (atual + f).length > 230)) { saida.push(atual.trim()); atual = ""; conta = 0; }
+    atual += f; conta++;
+  });
+  if (atual.trim()) saida.push(atual.trim());
+  return saida;
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { MINI_ESPELHO_RESULTADOS };
+  module.exports = { MINI_ESPELHO_RESULTADOS, paragrafosDoResultado };
 }
