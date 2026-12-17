@@ -1,1882 +1,465 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Assinatura Magnética — Quiz Completo</title>
+<script>document.documentElement.className += " js";</script>
+<script>
+/* Links de login antigos (e-mail de nova senha, confirmação) e o ?whatsapp do Mini Espelho
+   iam para a raiz. Agora a área da cliente mora em /minha-area/: manda pra lá sem perder nada. */
+(function(){
+  var h = location.hash, s = location.search;
+  if (/access_token|refresh_token|type=(recovery|signup|invite|magiclink|email_change)|error_description/.test(h) ||
+      /[?&](whatsapp|code|token_hash)=/.test(s)) {
+    location.replace("minha-area/" + s + h);
+  }
+})();
+</script>
+<title>Assinatura Magnética · Patrícia Lamirrer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="description" content="Responda perguntas sobre o seu trabalho e receba uma leitura escrita só pra você: o que brilha no seu jeito, o que pesa na rotina, dois formatos de produto com nome e a direção da sua comunicação.">
+<meta property="og:title" content="Assinatura Magnética · Patrícia Lamirrer">
+<meta property="og:description" content="O seu jeito de trabalhar tem uma assinatura. Está na hora de ela aparecer.">
+<meta property="og:image" content="https://assinaturamagnetica.lamirrer.com.br/imagens/patricia-abertura.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#572417">
+<link rel="icon" href="imagens/carimbo-produto.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arsenal:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://mpm.lamirrer.com.br/quiz-mpm-engine.js"></script>
-<script src="quiz-pago-perguntas.js?v=2026-12-17b"></script>
-<script src="quiz-pago-desempate.js?v=2026-12-17b"></script>
-<script src="quiz-pago-desempate-textos.js?v=2026-12-17b"></script>
-<script src="quiz-pago-salvar.js?v=2026-12-17b"></script>
-<script src="quiz-pago-area.js?v=2026-12-17b"></script>
-<script src="quiz-pago-construtor.js?v=2026-12-17b"></script>
-<script src="quiz-pago-extras.js?v=2026-12-17b"></script>
 <style>
-  :root{--ink:#3A2A20;--marrom:#572417;--cafe:#6B4A36;--terracota:#A9552F;--vermelho:#B5342A;--rose:#D8A39B;--rose-claro:#F4DDD7;--bege:#D9C4AC;--creme:#F5EBDC;--papel:#FBF6EE;--gold:#D8A39B;}
-  html{font-size:15px;}
-  body{font-family:'Montserrat',sans-serif;background:#F5EBDC;color:#3A2A20;max-width:960px;margin:0 auto;padding:48px 40px 72px;line-height:1.55;font-size:15px;}
-  p, li, blockquote, h1, h2, h3{text-wrap:pretty;}
-  h1,h2{font-family:'Arsenal',serif;font-style:italic;font-weight:700;color:var(--marrom);line-height:1.2;}
-  h1{font-size:2rem;margin:0 0 12px;}
-  h2{font-size:1.45rem;margin:8px 0 22px;}
-  .card{background:var(--papel);border-radius:16px;padding:60px 64px 52px;box-shadow:0 6px 24px rgba(87,36,23,.08);max-width:640px;margin:0 auto;border-top:0;position:relative;overflow:hidden;}
-  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--marrom);}
-  .card > p:first-of-type em, .card p em{color:var(--terracota);}
-  .progresso{margin:0 0 18px;}
-  .progresso span{font-size:.8rem;color:var(--terracota);letter-spacing:.04em;}
-  .progresso .barra{height:6px;background:var(--rose-claro);border-radius:99px;margin-top:6px;overflow:hidden;}
-  .progresso .barra i{display:block;height:100%;background:var(--terracota);border-radius:99px;transition:width .3s;}
-  @media (max-width:560px){ body{padding:16px 12px 48px;} .card{padding:40px 26px 34px;} .entrada .lado{padding:38px 28px;} h1{font-size:1.65rem;} h2{font-size:1.25rem;} }
-  .entrada{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;margin:0 auto;}
-  .entrada .lado{border-radius:16px;padding:52px 48px;box-shadow:0 2px 10px rgba(0,0,0,.08);}
-  .entrada .proposta{background:var(--marrom);color:#fff;display:flex;flex-direction:column;justify-content:center;}
-  .entrada .proposta h1{font-size:3rem;line-height:1.15;margin:0 0 16px;color:var(--creme);}
-  .entrada .proposta h1::after{content:"";display:block;width:56px;height:3px;background:var(--rose);margin-top:18px;}
-  .entrada .acesso{background:var(--papel);}
-  .entrada .proposta p{font-size:.88rem;margin:0;}
-  .entrada .acesso{background:var(--papel);}
-  .entrada .acesso h2{margin:0 0 4px;}
-  .abas{display:flex;gap:8px;margin:12px 0 4px;}
-  .abas button{margin:0;background:#fff;color:#A9552F;border:1px solid #d9c9bd;padding:8px 14px;font-size:.95rem;}
-  .abas button.ativa{background:#A9552F;color:#fff;border-color:#A9552F;}
-  .erro{color:#a12a2a;margin:12px 0 0;font-size:.95rem;}
-  .aviso{color:#3A2A20;background:#f0e4da;border-radius:8px;padding:10px 12px;margin:12px 0 0;font-size:.95rem;}
-  @media (max-width:760px){ .entrada{grid-template-columns:1fr;} }
-  button{background:#A9552F;color:#fff;border:none;border-radius:99px;padding:13px 28px;font-size:1rem;font-family:inherit;font-weight:600;cursor:pointer;margin-top:20px;transition:background .2s;}
-  button:hover{background:var(--marrom);}
-  input,textarea{width:100%;padding:12px 14px;font-size:1rem;margin-top:8px;border:1px solid #D9C4AC;border-radius:10px;font-family:inherit;box-sizing:border-box;background:#fff;color:var(--ink);}
-  input:focus,textarea:focus{outline:none;border-color:var(--terracota);box-shadow:0 0 0 3px rgba(133,61,32,.12);}
-  .opcao{display:block;width:100%;text-align:left;background:#fff;border:1px solid #D9C4AC;border-left:5px solid var(--rose);color:#3A2A20;margin-top:12px;border-radius:12px;padding:16px 22px;font-weight:400;line-height:1.45;}
-  .opcao:hover{background:var(--rose-claro);border-color:var(--rose);}
-  label{font-weight:600;display:block;margin-top:18px;font-size:.95rem;}
-  .etapa{display:inline-block;background:var(--rose-claro);color:var(--terracota);text-transform:uppercase;font-size:.72rem;font-weight:600;letter-spacing:.14em;margin:0 0 12px;padding:5px 12px;border-radius:99px;}
-  .opcao.marcada{background:#A9552F;color:#fff;border-color:#A9552F;border-left-color:var(--marrom);}
-  .escrevendo{color:#A9552F;font-style:italic;margin-top:16px;}
-  .so-no-pdf{display:none;}
-  .card + .card, .boas-vindas + .card{margin-top:28px;}
-  body.modo-painel{max-width:none;padding:0;}
-  .painel{display:grid;grid-template-columns:38% 62%;min-height:100vh;}
-  .painel-esq{background:var(--marrom);color:var(--creme);padding:64px 56px;position:sticky;top:0;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;}
-  .selo-produto{display:flex;align-items:flex-end;gap:2px;margin:0 0 22px -10px;}
-  .selo-produto img{width:210px;height:auto;display:block;}
-  .selo-produto .assinatura{font-family:"Mrs Saint Delafield",cursive;font-weight:400;font-size:2.1rem;line-height:1;color:var(--rose);opacity:.9;transform:rotate(-8deg);margin:0 0 18px -34px;white-space:nowrap;}
-  .painel-esq .rotulo{color:var(--rose);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:600;margin:0 0 12px;}
-  .painel-esq h1{color:var(--creme);font-size:2.3rem;line-height:1.15;margin:0;font-style:normal;letter-spacing:.02em;}
-  .painel-esq .traco{width:56px;height:3px;background:var(--rose);margin:24px 0;}
-  .painel-esq p{max-width:340px;margin:0;}
-  .painel-esq p.sem-pressa{margin-top:12px;color:var(--rose);font-weight:500;}
-  .atalhos{display:flex;flex-direction:column;margin-top:32px;max-width:340px;}
-  .atalhos button{background:none;color:var(--creme);border:none;border-bottom:1px solid rgba(216,163,155,.45);border-radius:0;text-align:left;padding:12px 0;margin:0;font-weight:500;}
-  .atalhos button:hover{background:none;color:var(--rose);}
-  .painel-dir{padding:64px 80px 88px;max-width:880px;box-sizing:border-box;}
-  .painel-dir .card{max-width:none;margin:0;padding:48px 56px;}
-  .painel-dir .card::before{display:none;}
-  .ola{font-size:2.7rem;margin:0 0 30px;}
-  .nome-ola{color:var(--terracota);font-style:normal;letter-spacing:.02em;}
-  .bloco-painel{margin-bottom:34px;scroll-margin-top:24px;}
-  .titulo-sec{display:flex;align-items:baseline;gap:12px;font-family:'Arsenal',serif;font-style:italic;font-weight:700;font-size:1.7rem;color:var(--marrom);margin:0 0 16px;padding-bottom:10px;border-bottom:2px solid var(--rose);}
-  .titulo-sec span{font-family:'Montserrat',sans-serif;font-style:normal;font-size:.8rem;font-weight:600;color:var(--terracota);letter-spacing:.1em;}
-  .aba-painel{display:inline-block;background:var(--terracota);color:#fff;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:7px 14px;border-radius:8px 8px 0 0;margin-left:22px;}
-  .rotulo-ficha{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:600;color:var(--cafe);margin:0;}
-  h2.nome-leitura{color:var(--terracota);font-size:2.2rem;margin:8px 0 14px;}
-  h2.nome-produto{font-size:1.6rem;margin:0 0 8px;}
-  .chips-ficha{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
-  .chip-ficha{background:var(--rose-claro);color:var(--terracota);font-size:.78rem;font-weight:600;padding:4px 12px;border-radius:99px;}
-  .chip-ficha.vazado{background:#fff;border:1px solid var(--rose);}
-  button.largo{display:block;width:100%;border-radius:12px;}
-  .dois-botoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;}
-  .dois-botoes button{flex:1 1 200px;margin:0;border-radius:12px;}
-  .dica-topo{margin:0 0 14px;}
-  .grade-blocos{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .bloco-leitura{background:#fff;border:1px solid var(--rose-claro);border-left:5px solid var(--rose);border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;}
-  .bloco-leitura.vazio{opacity:.6;}
-  .num-bloco{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--terracota);}
-  .bloco-leitura h3{font-family:'Arsenal',serif;font-style:italic;font-size:1.6rem;line-height:1.2;color:var(--marrom);margin:4px 0 8px;}
-  .bloco-leitura ul{margin:0 0 6px;padding-left:18px;font-size:.88rem;color:var(--cafe);flex:1;}
-  .bloco-leitura button{align-self:flex-start;padding:10px 22px;font-size:.92rem;margin-top:12px;}
-  .leitura-bloco h2{font-size:2.4rem;margin:0 0 8px;}
-  .secao-leitura{border-top:1px solid var(--rose-claro);padding-top:18px;margin-top:22px;}
-  .secao-leitura h3{font-family:'Arsenal',serif;font-style:italic;font-size:1.85rem;line-height:1.2;color:var(--terracota);margin:0 0 14px;}
-  .lista-etapas{margin-top:18px;}
-  /* Diagramação da leitura (17/12): o texto é o mesmo, cada marca ganha um bloco visual */
-  .num-secao{font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);margin:0 0 2px;}
-  .secao-leitura p, .secao-pdf p{margin:0 0 14px;}
-  .secao-leitura p, .secao-pdf p, .caixa-leitura p, .cartao-item p, .paragrafo-titulo p, ul.marcadores li{font-size:1rem;line-height:1.6;font-weight:400;}
-  .secao-leitura p.titulo-item, .secao-pdf p.titulo-item{font-size:1.3rem;line-height:1.25;font-weight:700;}
-  blockquote.destaque-frase{margin:26px 0;padding:6px 0 6px 24px;border-left:4px solid var(--rose);font-family:'Arsenal',serif;font-style:italic;font-weight:700;font-size:1.75rem;line-height:1.35;color:var(--terracota);}
-  @media (max-width:860px){ blockquote.destaque-frase{font-size:1.4rem;} }
-  .caixa-leitura{border-radius:12px;padding:16px 20px 4px;margin:18px 0;position:relative;}
-  .rotulo-caixa{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;padding:3px 10px;border-radius:99px;}
-  .caixa-leitura.cuidado{background:var(--rose-claro);border-left:5px solid var(--vermelho);}
-  .caixa-leitura.cuidado .rotulo-caixa{background:var(--vermelho);color:#fff;}
-  .caixa-leitura.exemplo{background:#fff;border:1px dashed var(--terracota);}
-  .caixa-leitura.exemplo .rotulo-caixa{background:var(--terracota);color:#fff;}
-  .caixa-leitura.diferenca{background:var(--creme);border-left:5px solid var(--cafe);}
-  .caixa-leitura.diferenca .rotulo-caixa{background:var(--cafe);color:var(--creme);}
-  .caixa-leitura.nota{background:#fff;border-left:5px solid var(--rose);}
-  .caixa-leitura.nota .rotulo-caixa{background:var(--rose-claro);color:var(--terracota);}
-  .tabela-leitura{margin:18px 0;overflow-x:auto;}
-  .tabela-leitura table{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;font-size:.93rem;}
-  .tabela-leitura th{text-align:left;padding:10px 14px;background:var(--marrom);color:var(--creme);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.75rem;}
-  .tabela-leitura td{padding:10px 14px;background:#fff;border-bottom:1px solid var(--rose-claro);vertical-align:top;}
-  .tabela-leitura.luz-sombra th:first-child{background:var(--terracota);}
-  .tabela-leitura.luz-sombra td:first-child{background:#FFF7EE;}
-  .tabela-leitura.luz-sombra td:last-child{background:var(--rose-claro);}
-  .cartoes-leitura{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 18px;}
-  .cartao-item, .paragrafo-titulo{background:#fff;border:1px solid var(--rose-claro);border-top:4px solid var(--terracota);border-radius:12px;padding:14px 16px 2px;}
-  .paragrafo-titulo{margin:14px 0;border-top:none;border-left:4px solid var(--terracota);}
-  .titulo-item{font-family:'Arsenal',serif;font-style:italic;font-weight:700;font-size:1.3rem;line-height:1.25;color:var(--marrom);margin:0 0 6px !important;}
+:root{
+  --ink:#3A2A20; --marrom:#572417; --cafe:#6B4A36; --terracota:#A9552F;
+  --rose:#D8A39B; --rose-claro:#F4DDD7; --bege:#D9C4AC; --creme:#F5EBDC; --papel:#FBF6EE;
+  --serif:"Arsenal", Georgia, serif; --sans:"Montserrat", Arial, sans-serif; --mao:"Mrs Saint Delafield", cursive;
+  --larg:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--papel);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+p{margin:0 0 1em;text-wrap:pretty}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;margin:0;text-wrap:balance;color:var(--marrom)}
+.wrap{max-width:var(--larg);margin:0 auto;padding:0 24px}
+.rotulo{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--terracota);margin:0 0 18px}
+.titulo-secao{font-size:clamp(32px,5vw,46px);font-style:italic;margin-bottom:28px}
+.filete{width:56px;height:2px;background:var(--rose);margin:0 0 28px;border:0}
 
-  .lista-rotulada{margin:18px 0;}
-  .rotulo-lista{font-weight:600;color:var(--terracota);margin:0 0 8px !important;}
-  ul.marcadores{list-style:none;padding:0;margin:0 0 14px;}
-  ul.marcadores li{position:relative;padding:8px 0 8px 30px;border-bottom:1px solid var(--rose-claro);}
-  ul.marcadores li::before{content:"";position:absolute;left:6px;top:17px;width:9px;height:9px;border-radius:50%;background:var(--rose);}
-  ul.marcadores.checks li::before{content:"✓";width:auto;height:auto;background:none;top:7px;left:4px;color:var(--terracota);font-weight:700;}
-  .destaque-numerado{display:flex;gap:16px;align-items:flex-start;margin:18px 0;}
-  .destaque-numerado > span{flex:none;width:40px;height:40px;border-radius:50%;background:var(--marrom);color:var(--creme);font-family:'Arsenal',serif;font-weight:700;font-size:1.2rem;display:flex;align-items:center;justify-content:center;}
-  h4.subtitulo-leitura{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--terracota);margin:22px 0 8px;}
-  blockquote.frase-pronta{margin:0 0 16px;padding:18px 22px;background:var(--marrom);color:var(--creme);border-radius:12px;font-family:'Arsenal',serif;font-style:italic;font-size:1.6rem;line-height:1.4;padding:26px 30px;}
-  .carta-leitura{background:#FFFDF8;border:1px solid var(--rose-claro);border-radius:14px;padding:26px 28px 12px;}
-  .carta-leitura p{font-size:1.05rem;line-height:1.65;color:var(--marrom);}
-  @media (max-width:860px){ .cartoes-leitura{grid-template-columns:1fr;} .carta-leitura{padding:20px 18px 6px;} }
-  .lista-etapas summary{cursor:pointer;color:var(--terracota);font-weight:600;}
-  @media (max-width:860px){
-    .painel{grid-template-columns:1fr;}
-    .selo-produto img{width:130px;}
-    .selo-produto .assinatura{font-size:1.7rem;margin-left:-22px;}
-    .painel-esq{position:static;height:auto;padding:40px 26px;}
-    .painel-dir{padding:28px 14px 60px;}
-    .grade-blocos{grid-template-columns:1fr;}
-    .ola{font-size:2rem;} .leitura-bloco h2{font-size:1.9rem;} .secao-leitura h3{font-size:1.5rem;} blockquote.frase-pronta{font-size:1.3rem;padding:20px 20px;}
-  }
-  .boas-vindas{background:var(--marrom);color:var(--creme);border-radius:16px;padding:44px 56px;max-width:752px;margin:0 auto 28px;box-sizing:border-box;}
-  .boas-vindas h1{color:var(--creme);margin:4px 0 8px;font-size:2.2rem;}
-  .boas-vindas p{margin:0;}
-  .boas-vindas .rotulo{color:var(--rose);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:600;}
-  .leitura details{border-top:1px solid var(--rose-claro);padding:4px 0;}
-  .leitura details:last-of-type{border-bottom:1px solid var(--rose-claro);}
-  .leitura summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;padding:12px 0;font-family:'Arsenal',serif;font-style:italic;font-size:1.15rem;color:var(--marrom);}
-  .leitura summary::-webkit-details-marker{display:none;}
-  .leitura summary strong{font-weight:700;flex:1;}
-  .leitura summary::after{content:"+";font-family:'Montserrat',sans-serif;font-style:normal;font-size:1.3rem;color:var(--terracota);width:30px;height:30px;line-height:28px;text-align:center;border-radius:50%;background:var(--rose-claro);flex:none;}
-  .leitura details[open] summary::after{content:"–";background:var(--terracota);color:#fff;}
-  .leitura details[open]{padding-bottom:14px;}
-  .leitura hr, .card hr{border:none;border-top:1px solid var(--rose-claro);margin:28px 0 8px;}
-  button.secundario{background:#fff;color:var(--terracota);border:1px solid var(--rose);margin-right:10px;}
-  button.secundario:hover{background:var(--rose-claro);color:var(--marrom);}
-  @media (max-width:560px){ .boas-vindas{padding:32px 26px;} }
-  .etapa-agente{border:1px solid var(--rose-claro);border-left:5px solid var(--rose);background:#fff;border-radius:12px;padding:16px 20px;margin-top:12px;}
-  .etapa-agente:hover{border-color:var(--rose);}
-  .etapa-agente h3{margin:0 0 6px;font-family:'Arsenal',serif;font-style:italic;font-size:1.15rem;color:var(--marrom);}
-  .etapa-agente .situacao{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:3px 10px;margin:0 0 8px;color:var(--terracota);background:var(--rose-claro);}
-  .etapa-agente .situacao.s-concluida{background:var(--marrom);color:var(--creme);}
-  .etapa-agente .situacao.s-bloqueada{background:transparent;color:var(--cafe);padding-left:0;text-transform:none;letter-spacing:0;font-weight:400;}
-  .etapa-agente p{margin:0;}
-  .etapa-agente.bloqueada{opacity:.6;border-left-color:var(--bege);background:transparent;}
-  .conversa{margin-top:16px;}
-  .fala{border-radius:10px;padding:10px 14px;margin:10px 0;}
-  .fala.aluna{background:#f0e4da;margin-left:15%;}
-  .fala.assistente{background:#faf6f2;border:1px solid #eee2d8;margin-right:5%;}
-  .fala p{margin:6px 0;}
-  .contador{font-size:.85rem;color:#6b5a4e;margin-top:8px;}
-  .construtor h3{margin:22px 0 4px;color:#A9552F;}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
-  .chip{background:#fff;color:#3A2A20;border:1px solid #d9c9bd;border-radius:18px;padding:8px 14px;margin:0;font-size:.95rem;text-align:left;}
-  .chip.sel{background:#A9552F;color:#fff;border-color:#A9552F;}
-  button.mini{padding:6px 12px;font-size:.9rem;margin:8px 0 0;}
-  button.tirar{background:#fff;color:#A9552F;border:1px solid #d9c9bd;margin:0 0 0 6px;}
-  button:disabled{opacity:.45;cursor:not-allowed;}
-  .linha-nova{display:flex;gap:8px;align-items:flex-start;}
-  .linha-nova input{margin-top:8px;}
-  .dica{font-size:.9rem;color:#6b5a4e;margin:6px 0 0;}
-  .opcional{font-weight:normal;color:#6b5a4e;font-size:.9rem;}
-  .espelho{background:#f6ede4;border-left:4px solid #A9552F;border-radius:8px;padding:12px 16px;margin:16px 0;}
-  .espelho p{margin:4px 0;}
-  .raso{margin:12px 0;}
-  .raso summary{cursor:pointer;color:#A9552F;}
-  .frase-viva{background:#f3e9df;border-radius:10px;padding:14px 16px;margin-top:22px;font-size:1.05rem;}
-  .frase-viva p{margin:4px 0;}
-  ul.avisos{background:#fff4d6;border-radius:8px;padding:10px 12px 10px 28px;margin:12px 0 0;font-size:.95rem;}
-  .teste-espelho{border:1px dashed #c9a892;border-radius:10px;padding:12px 16px;margin-top:20px;}
-  .pergunta-espelho{margin:8px 0 0;font-style:italic;}
-  .simnao{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;}
-  .simnao span{flex:1 1 240px;}
-  .ideia{border:1px solid #e6d8cc;border-radius:10px;padding:10px 14px;margin-top:10px;}
-  .ideia.marcada{border-color:#A9552F;background:#fbf6f1;}
-  .ideia p{margin:4px 0;}
-  .selo{background:#A9552F;color:#fff;font-size:.75rem;border-radius:4px;padding:2px 6px;}
-  .moldura{font-size:.8rem;letter-spacing:.06em;color:#A9552F;margin:12px 0 4px;}
-  ol.linhas{padding-left:22px;margin:4px 0;}
-  ol.linhas li{margin-bottom:6px;}
-  ol.linhas li input{width:calc(100% - 50px);margin-top:0;}
-  .navegar{display:flex;gap:10px;margin-top:20px;}
-  .navegar button{flex:1;margin-top:0;}
-  .salvo{font-size:.85rem;color:#4b6b3e;text-align:center;}
-  .trilha{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;}
-  /* construtor no painel (17/12) */
-  .topo-construtor{margin-bottom:22px;}
-  .topo-construtor .progresso span{display:none;}
-  .lista-linhas{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
-  button.linha-etapa{display:flex;align-items:center;gap:14px;width:100%;margin:0;background:#fff;color:var(--ink);border:1px solid var(--rose-claro);border-radius:12px;padding:12px 16px;text-align:left;font-weight:500;}
-  button.linha-etapa:hover{background:var(--rose-claro);color:var(--ink);}
-  button.linha-etapa.atual{border-color:var(--terracota);border-width:2px;}
-  button.linha-etapa:disabled{opacity:.55;}
-  .num-etapa{flex:none;width:30px;height:30px;border-radius:50%;background:var(--marrom);color:var(--creme);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;}
-  .nome-etapa{flex:1;}
-  .linha-etapa .situacao{margin:0;font-size:.75rem;}
-  h1.titulo-etapa{font-size:2.4rem;margin:0 0 18px;}
-  .pra-comecar{background:var(--rose-claro);border-radius:12px;padding:18px 22px;margin:0 0 18px;}
-  .pra-comecar p{margin:0;}
-  .pra-comecar ul{margin:6px 0 0;}
-  .rotulo-caixa{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:700;color:var(--terracota);margin:0 0 8px !important;}
-  .construtor .campos{counter-reset:campo;}
-  .construtor .campos > label:not(.semana){counter-increment:campo;display:flex;align-items:baseline;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--rose-claro);font-size:1.02rem;color:var(--marrom);}
-  .construtor .campos > label:not(.semana)::before{content:counter(campo, decimal-leading-zero);font-size:.78rem;font-weight:700;color:var(--terracota);letter-spacing:.08em;}
-  .construtor .campos > label:first-child{border-top:none;padding-top:0;margin-top:8px;}
-  .construtor h3{font-family:'Arsenal',serif;font-style:italic;font-size:1.5rem;color:var(--marrom);margin:38px 0 4px;}
-  .construtor .frase-viva{background:var(--marrom);color:var(--creme);border-radius:14px;padding:22px 26px;margin-top:30px;}
-  .construtor .frase-viva .rotulo-caixa{color:var(--rose);}
-  .construtor .frase-viva p.rotulo-caixa{font-family:'Montserrat',sans-serif;font-style:normal;font-size:.72rem;}
-  .construtor .frase-viva p{font-family:'Arsenal',serif;font-style:italic;font-size:1.4rem;line-height:1.4;}
-  .construtor .frase-viva .ciclo .fase, .construtor .frase-viva .semana-cron{color:var(--ink);}
-  .construtor .frase-viva .ciclo p, .construtor .frase-viva .semana-cron p{font-family:'Montserrat',sans-serif;font-style:normal;font-size:.9rem;}
-  .construtor .teste-espelho{border:none;background:var(--creme);border-left:5px solid var(--terracota);border-radius:12px;padding:18px 22px;margin-top:30px;}
-  .construtor .espelho{background:var(--creme);border-left:5px solid var(--terracota);border-radius:12px;padding:16px 20px;}
-  .construtor .ideia{background:#fff;border:1px solid var(--rose-claro);border-left:5px solid var(--rose);border-radius:12px;padding:16px 20px;}
-  .construtor .ideia.marcada{border-left-color:var(--terracota);background:#fff;}
-  .construtor .navegar{margin-top:28px;}
-  .cartoes-ficha{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;}
-  .cartao-ficha{background:#fff;border:1px solid var(--rose-claro);border-top:4px solid var(--terracota);border-radius:12px;padding:18px 22px;}
-  .cartao-ficha.largo{margin-top:14px;}
-  .ficha .cartao-ficha h2{font-family:'Arsenal',serif;font-style:italic;font-size:1.45rem;color:var(--marrom);margin:0 0 10px;}
-  .rotulo-item{text-transform:uppercase;letter-spacing:.1em;font-size:.7rem;font-weight:700;color:var(--terracota);margin:14px 0 2px !important;}
-  .cartao-ficha h2 + .rotulo-item{margin-top:0 !important;}
-  .valor-item{margin:0;}
-  ol.partes-ficha{margin:4px 0 0;padding-left:20px;}
-  .posts-ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px;}
-  .post-ficha{background:var(--papel);border-radius:10px;padding:12px 16px;font-size:.93rem;}
-  .ficha > h1{font-size:2.4rem;margin:26px 0 4px;}
-  @media (max-width:860px){ .cartoes-ficha{grid-template-columns:1fr;} h1.titulo-etapa, .ficha > h1{font-size:1.9rem;} }
-  @media print{ .cartoes-ficha{grid-template-columns:1fr 1fr;} .cartao-ficha{break-inside:avoid;} }
-  .trilha .passo{background:#fff;color:#A9552F;border:1px solid #d9c9bd;border-radius:6px;padding:5px 9px;font-size:.8rem;margin:0;}
-  .trilha .passo.feita{background:#efe4da;}
-  .trilha .passo.atual{background:#A9552F;color:#fff;border-color:#A9552F;}
-  .ciclo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;}
-  .ciclo .fase{background:#fff;border:1px solid #e6d8cc;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;font-size:.9rem;}
-  @media (max-width:760px){ .ciclo{grid-template-columns:1fr 1fr;} }
-  .semanas{display:flex;flex-wrap:wrap;gap:10px;}
-  label.semana{font-weight:normal;display:flex;align-items:center;gap:6px;}
-  label.semana input{width:64px;margin:0;}
-  .contador.passou{color:#a12a2a;font-weight:bold;}
-  .acoes-aviso{margin:6px 0 14px}
-.cronograma{display:flex;flex-direction:column;gap:6px;margin:10px 0;}
-  .cronograma .semana-cron{background:#fff;border:1px solid #e6d8cc;border-radius:8px;padding:8px 12px;font-size:.9rem;}
-  .cronograma .semana-cron.passou{border-color:#a12a2a;}
-  .cronograma ul{margin:4px 0 0;padding-left:18px;}
-  .post{border:1px solid #e6d8cc;border-radius:10px;padding:10px 14px;margin-top:10px;}
-  .post textarea{margin-top:6px;}
-  a.botao{display:inline-block;background:#A9552F;color:#fff;text-decoration:none;border-radius:8px;padding:12px 20px;font-size:1rem;margin-top:8px;}
-  .portas{margin-top:40px;}
-  .portas > h2, #cartao-conheca .titulo-sec{font-family:"Arsenal",serif;font-style:normal;font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:2.4rem;line-height:1.1;color:var(--marrom);}
-  .portas > h2{margin:0 0 10px;}
-  @media (max-width:760px){ .portas > h2, #cartao-conheca .titulo-sec{font-size:1.8rem;} }
-  .portas > p{margin:0 0 20px;}
-  .portas-grade{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
-  .porta{background:#fbf6f1;border:1px solid #e6d8cc;border-radius:14px;padding:26px 24px;display:flex;flex-direction:column;}
-  .porta .rotulo-porta{color:var(--terracota);text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:600;margin:0 0 6px;}
-  .porta h3{font-family:"Arsenal",serif;font-style:italic;font-weight:700;font-size:1.5rem;line-height:1.2;color:var(--marrom);margin:0 0 12px;}
-  .porta p{margin:0 0 12px;}
-  .porta blockquote{font-family:"Arsenal",serif;font-style:italic;font-size:1.1rem;color:var(--marrom);border-left:3px solid var(--rose);margin:4px 0 14px;padding:2px 0 2px 14px;}
-  .porta blockquote span{display:block;font-family:"Montserrat",sans-serif;font-style:normal;font-size:.8rem;color:var(--terracota);margin-top:6px;}
-  .porta .inclui{font-size:.92rem;color:var(--terracota);font-weight:500;}
-  .porta a.botao{margin-top:auto;align-self:flex-start;border-radius:99px;padding:13px 26px;font-weight:600;}
-  .so-celular{display:none;}
-  @media (max-width:860px){ .so-celular{display:block;margin-top:24px;} .so-celular button{width:100%;} }
-  .portas-grade{gap:14px;}
-  .porta p.nome-produto{font-family:"Arsenal",serif;font-style:normal;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:1.45rem;line-height:1.25;color:var(--marrom);margin:14px 0 16px;padding-bottom:16px;border-bottom:1px solid var(--rose);min-height:3.75em;}
-  .portas-escuras .porta p.nome-produto{color:var(--creme);}
-  .porta{padding:18px 18px;border-radius:12px;}
-  .porta h3{font-size:1.2rem !important;margin-bottom:8px !important;}
-  .porta p{font-size:.78rem;line-height:1.5;margin:0 0 8px;}
-  .porta p.inclui{font-size:.72rem;}
-  .porta .rotulo-porta{font-size:.6rem;margin-bottom:4px;}
-  .porta a.botao{font-size:.8rem;padding:8px 18px;}
-  @media (max-width:760px){ .portas-grade{grid-template-columns:1fr;} }
-  .portas-escuras .porta{background:var(--marrom);border-color:var(--marrom);color:var(--creme);}
-  .portas-escuras .porta h3{color:var(--creme);}
-  .portas-escuras .porta strong{color:var(--creme);}
-  .portas-escuras .porta .rotulo-porta, .portas-escuras .porta .inclui{color:var(--rose);}
-  .portas-escuras .porta a.botao{background:var(--rose);color:var(--marrom);}
-  .portas-escuras .porta a.botao:hover{background:var(--creme);}
-  .carta{background:#faf6f2;border:1px solid #eee2d8;border-radius:10px;padding:14px 18px;margin:16px 0;}
-  pre.pedido{white-space:pre-wrap;background:#f6ede4;border-radius:8px;padding:12px;font-family:inherit;font-size:.95rem;}
-  .ficha h2{font-size:1.15rem;color:#A9552F;margin:22px 0 6px;}
-  @media print{
-    body{background:#fff;padding:0;max-width:none;}
-    .card{box-shadow:none;max-width:none;padding:0;}
-    .nao-imprimir{display:none !important;}
-    .painel{display:block;}
-    .painel-dir{padding:0;max-width:none;}
-    .so-no-pdf{display:block;}
-    details{break-inside:auto;margin-bottom:12px;}
-    summary{list-style:none;font-size:1.15rem;margin:18px 0 6px;}
-    summary::-webkit-details-marker{display:none;}
-    .leitura summary::after{display:none;}
-    .leitura details{border:none;}
-  }
+/* Botão */
+.botao{display:inline-block;background:var(--terracota);color:#fff;text-decoration:none;font-family:var(--sans);font-weight:600;font-size:16px;letter-spacing:.02em;padding:18px 34px;border-radius:999px;transition:background .2s, transform .2s}
+.botao:hover{background:var(--marrom);transform:translateY(-1px)}
+.botao:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.botao-claro{background:var(--creme);color:var(--marrom)}
+.botao-claro:hover{background:#fff}
+.sob-botao{font-size:13px;color:var(--cafe);margin:14px 0 0}
+
+/* Topo */
+.topo{background:var(--marrom);color:var(--creme)}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.marca{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.marca img{width:38px;height:38px;object-fit:contain}
+.entrar{font-size:14px;color:var(--rose);text-decoration:none;border-bottom:1px solid transparent}
+.entrar:hover{border-bottom-color:var(--rose)}
+
+/* 1. Abertura */
+.abertura{padding:64px 0 80px}
+.abertura .wrap{display:grid;gap:48px;align-items:center}
+.abertura h1{font-size:clamp(40px,6.4vw,68px);font-style:italic;margin-bottom:28px}
+.abertura h1 em{font-style:normal;color:var(--terracota);display:block}
+.abertura .apoio{font-size:18px;max-width:34em;margin-bottom:34px}
+.retrato{position:relative;justify-self:center;width:min(420px,100%)}
+.retrato img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:220px 220px 14px 14px}
+.retrato::before{content:"";position:absolute;inset:-14px -14px 14px 14px;border:1.5px solid var(--rose);border-radius:230px 230px 18px 18px;z-index:-1}
+.retrato .assina{position:absolute;right:-6px;bottom:-34px;font-family:var(--mao);font-size:52px;color:var(--terracota);line-height:1}
+
+/* 2. Espelho da dor */
+.espelho{background:var(--marrom);color:var(--creme);padding:88px 0}
+.espelho h2{color:var(--creme)}
+.espelho .rotulo{color:var(--rose)}
+.dores{list-style:none;padding:0;margin:0 0 48px;display:grid;gap:0}
+.dores li{font-family:var(--serif);font-size:clamp(21px,2.6vw,26px);line-height:1.45;padding:26px 0 26px 56px;border-top:1px solid rgba(216,163,155,.35);position:relative}
+.dores li:last-child{border-bottom:1px solid rgba(216,163,155,.35)}
+.dores li::before{content:attr(data-n);position:absolute;left:0;top:30px;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--rose)}
+.espelho .fecho{font-size:18px;max-width:38em;color:var(--creme)}
+.espelho .fecho strong{color:#fff;font-weight:600}
+
+/* 3. O que você recebe */
+.recebe{padding:96px 0;background:var(--papel)}
+.recebe .intro{font-size:18px;max-width:36em;margin-bottom:56px}
+.mockup{position:relative;max-width:900px;margin:0 auto 72px;padding-right:110px}
+.notebook{background:#2b211b;border-radius:18px 18px 6px 6px;padding:14px 14px 18px;box-shadow:0 30px 60px -30px rgba(58,42,32,.45)}
+.notebook img{width:100%;border-radius:6px;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.notebook-base{height:16px;margin:0 -46px;background:var(--bege);border-radius:0 0 22px 22px;position:relative}
+.notebook-base::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:120px;height:6px;background:#c8b298;border-radius:0 0 8px 8px}
+.celular{position:absolute;right:0;bottom:-40px;width:210px;background:#2b211b;border-radius:34px;padding:10px;box-shadow:0 30px 60px -20px rgba(58,42,32,.5)}
+.celular img{width:100%;border-radius:26px;aspect-ratio:1/2;object-fit:cover;object-position:top}
+.itens{list-style:none;padding:0;margin:0 0 48px;display:grid;gap:18px;counter-reset:item}
+.itens li{background:var(--creme);border-radius:14px;padding:28px 28px 26px 84px;position:relative;counter-increment:item}
+.itens li::before{content:"0" counter(item);position:absolute;left:28px;top:24px;font-family:var(--serif);font-style:italic;font-weight:700;font-size:30px;color:var(--terracota);line-height:1}
+.itens h3{font-size:22px;margin-bottom:8px}
+.itens p{margin:0}
+.centro{text-align:center}
+
+/* 4. Pedaço da leitura */
+.trecho{background:var(--creme);padding:96px 0}
+.trecho .intro{max-width:36em;margin-bottom:44px}
+.folha{background:var(--papel);max-width:760px;margin:0 auto;padding:56px 56px 48px;border-radius:4px;box-shadow:0 1px 0 var(--bege),0 24px 50px -28px rgba(58,42,32,.35);position:relative}
+.folha::before{content:"";position:absolute;left:0;top:56px;bottom:48px;width:3px;background:var(--rose)}
+.folha .marca-folha{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--terracota);margin-bottom:22px}
+.folha h3{font-size:26px;margin-bottom:18px}
+.folha p{margin:0}
+.destaque{max-width:760px;margin:56px auto 0;text-align:center}
+.destaque blockquote{margin:0 0 16px;font-family:var(--serif);font-style:italic;font-size:clamp(24px,3.2vw,32px);line-height:1.35;color:var(--marrom)}
+.destaque .legenda{font-size:14px;color:var(--cafe);margin:0}
+
+/* 5. Como funciona */
+.como{padding:96px 0}
+.passos{list-style:none;padding:0;margin:0;display:grid;gap:40px}
+.passos li{border-top:2px solid var(--marrom);padding-top:24px}
+.passos .num{font-family:var(--serif);font-style:italic;font-size:54px;line-height:1;color:var(--rose);margin-bottom:14px;display:block}
+.passos h3{font-size:24px;margin-bottom:10px}
+.passos p{margin:0}
+
+/* 6. Depoimentos */
+.depos{background:var(--rose-claro);padding:96px 0}
+.depos .sub{font-size:14px;color:var(--cafe);margin:-12px 0 44px}
+.cartoes{display:grid;gap:24px;margin-bottom:56px;align-items:start}
+.cartao{background:var(--papel);border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:18px}
+.cartao img{border-radius:10px;border:1px solid var(--bege);width:100%;max-width:380px;align-self:flex-start}
+.cartao blockquote{margin:0;font-family:var(--serif);font-size:21px;line-height:1.45;color:var(--ink)}
+.cartao blockquote + blockquote{padding-top:16px;border-top:1px solid var(--bege)}
+.cartao .quem{font-size:14px;font-weight:600;color:var(--terracota);margin:auto 0 0;letter-spacing:.02em}
+.cartao .quem span{font-weight:400;color:var(--cafe)}
+
+/* 7. Quem está por trás */
+.sobre{padding:104px 0;background:var(--papel)}
+.sobre .wrap{display:grid;gap:56px;align-items:center}
+.sobre-foto{position:relative;width:min(380px,100%);justify-self:center}
+.sobre-foto img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;border-radius:14px}
+.sobre-foto::after{content:"";position:absolute;inset:18px -18px -18px 18px;background:var(--creme);border-radius:14px;z-index:-1}
+.sobre .assinatura{font-family:var(--mao);font-size:58px;color:var(--terracota);line-height:1;margin:8px 0 0}
+
+/* 8. Oferta */
+.oferta{background:var(--marrom);color:var(--creme);padding:96px 0}
+.oferta-caixa{max-width:640px;margin:0 auto;text-align:center}
+.oferta h2{color:var(--creme);font-style:italic;font-size:clamp(34px,5vw,48px);margin-bottom:36px}
+.oferta ul{list-style:none;padding:0;margin:0 0 40px;text-align:left;display:grid;gap:14px}
+.oferta li{padding-left:34px;position:relative}
+.oferta li::before{content:"";position:absolute;left:4px;top:.55em;width:14px;height:8px;border-left:2px solid var(--rose);border-bottom:2px solid var(--rose);transform:rotate(-45deg)}
+.preco{font-family:var(--serif);font-weight:700;font-size:72px;line-height:1;color:#fff;margin:0 0 8px}
+.preco small{font-size:28px;vertical-align:.9em;margin-right:4px;color:var(--rose)}
+.oferta .sob-botao{color:var(--rose)}
+.garantia{margin:44px auto 0;max-width:480px;padding:22px 26px;border:1px solid rgba(216,163,155,.45);border-radius:14px;font-size:15px}
+.garantia strong{color:#fff;font-weight:600}
+
+/* 9. Perguntas */
+.faq{padding:96px 0}
+.faq .lista{max-width:800px}
+.faq details{border-bottom:1px solid var(--bege)}
+.faq details:first-of-type{border-top:1px solid var(--bege)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 0;font-family:var(--serif);font-size:22px;font-weight:700;color:var(--marrom)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:focus-visible{outline:2px solid var(--rose);outline-offset:4px;border-radius:4px}
+.seta{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--rose);display:grid;place-items:center;transition:transform .35s ease, background .25s}
+.seta::before{content:"";width:9px;height:9px;border-right:2px solid var(--terracota);border-bottom:2px solid var(--terracota);transform:translateY(-2px) rotate(45deg)}
+.faq details[open] .seta{transform:rotate(180deg);background:var(--rose-claro)}
+.faq .resposta{overflow:hidden}
+.faq .resposta p{padding:0 64px 26px 0;margin:0}
+
+/* Rodapé */
+.rodape{background:var(--ink);color:var(--bege);padding:48px 0;font-size:14px}
+.rodape .wrap{display:grid;gap:14px}
+.rodape a{color:var(--creme)}
+.rodape .ja{font-size:16px;color:var(--creme)}
+
+/* Aparecer suave ao rolar */
+.js .surge{opacity:0;transform:translateY(18px);transition:opacity .8s ease, transform .8s ease}
+.js .surge.visivel{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .surge{opacity:1;transform:none;transition:none}.seta{transition:none}html{scroll-behavior:auto}}
+
+/* Telas maiores */
+@media (min-width:860px){
+  .abertura{padding:88px 0 112px}
+  .abertura .wrap{grid-template-columns:1.15fr .85fr}
+  .itens{grid-template-columns:1fr 1fr}
+  .itens li:last-child{grid-column:1 / -1}
+  .passos{grid-template-columns:repeat(3,1fr)}
+  .cartoes{grid-template-columns:1fr 1fr}
+  .sobre .wrap{grid-template-columns:.8fr 1.2fr}
+  .rodape .wrap{grid-template-columns:1fr auto;align-items:end}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .mockup{padding-right:64px}
+  .celular{width:128px;border-radius:22px;padding:6px;bottom:-30px}
+  .celular img{border-radius:17px}
+  .notebook{padding:8px 8px 10px;border-radius:12px 12px 4px 4px}
+  .notebook-base{margin:0 -18px;height:10px}
+  .folha{padding:40px 26px 34px}
+  .folha::before{top:40px;bottom:34px}
+  .itens li{padding:24px 22px 22px 70px}
+  .itens li::before{left:22px}
+  .faq .resposta p{padding-right:0}
+  .retrato .assina{font-size:42px;bottom:-28px}
+  .botao{width:100%;text-align:center;padding:18px 20px}
+}
 </style>
 </head>
 <body>
-<div id="app">Carregando…</div>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="#inicio"><img src="imagens/carimbo-produto.png" alt="">Assinatura Magnética</a>
+    <a class="entrar" href="minha-area/">Já comprei, entrar</a>
+  </div>
+</header>
+
+<main id="inicio">
+
+<!-- 1. ABERTURA -->
+<section class="abertura">
+  <div class="wrap">
+    <div>
+      <p class="rotulo">Assinatura Magnética · Patrícia Lamirrer</p>
+      <h1>O seu jeito de trabalhar tem uma assinatura. <em>Está na hora de ela&nbsp;aparecer.</em></h1>
+      <p class="apoio">Você responde perguntas sobre o seu trabalho e recebe uma leitura escrita só pra você: o que brilha no seu jeito, o que pesa na sua rotina, dois formatos de produto com nome e a direção da sua comunicação. Depois, monta o seu produto passo a&nbsp;passo.</p>
+      <a class="botao" href="https://pay.kiwify.com.br/fJD50tB">Quero a minha Assinatura · R$47</a>
+      <p class="sob-botao">Cartão ou Pix · acesso logo depois da compra</p>
+    </div>
+    <figure class="retrato" style="margin:0">
+      <img src="imagens/patricia-abertura.jpg" alt="Patrícia Lamirrer, de blusa terracota e brincos dourados em forma de folha" width="900" height="1125">
+      <span class="assina" aria-hidden="true">Paty Lamirrer</span>
+    </figure>
+  </div>
+</section>
+
+<!-- 2. ESPELHO DA DOR -->
+<section class="espelho">
+  <div class="wrap">
+    <p class="rotulo">Antes de tudo</p>
+    <h2 class="titulo-secao">Talvez você se reconheça&nbsp;aqui</h2>
+    <ul class="dores">
+      <li class="surge" data-n="01">Você já tentou se posicionar seguindo o que deu certo pra outra pessoa, e o resultado saiu sem a sua&nbsp;cara.</li>
+      <li class="surge" data-n="02">As clientes elogiam o seu trabalho. Mesmo assim, na hora de aparecer, você vai pro&nbsp;cantinho.</li>
+      <li class="surge" data-n="03">Na hora de dizer o preço, a voz diminui. Às vezes o desconto sai antes de alguém&nbsp;pedir.</li>
+      <li class="surge" data-n="04">Você tem muitas ideias de produto, de post e de curso, e não sabe qual delas é a&nbsp;sua.</li>
+    </ul>
+    <p class="fecho">Isso acontece quando você tenta caber num molde feito pra outra pessoa. <strong>O caminho de volta começa pelo seu jeito de trabalhar.</strong> É por ele que a Assinatura Magnética&nbsp;começa.</p>
+  </div>
+</section>
+
+<!-- 3. O QUE VOCÊ RECEBE -->
+<section class="recebe">
+  <div class="wrap">
+    <p class="rotulo">A Assinatura Magnética</p>
+    <h2 class="titulo-secao">O que você&nbsp;recebe</h2>
+    <p class="intro">Tudo fica numa área só sua, que você acessa com e-mail e senha, pelo celular ou pelo&nbsp;computador.</p>
+
+    <div class="mockup surge" aria-label="Telas da plataforma: a Minha área com a leitura e uma pergunta do quiz no celular">
+      <div class="notebook"><img src="imagens/mockup-notebook.jpg" alt="Minha área da Assinatura Magnética, com a leitura pronta e os botões Ler a minha leitura e Baixar em PDF" loading="lazy" width="1280" height="800"></div>
+      <div class="notebook-base"></div>
+      <div class="celular"><img src="imagens/mockup-celular.jpg" alt="Pergunta do quiz no celular, com as opções de resposta" loading="lazy" width="500" height="1000"></div>
+    </div>
+
+    <ol class="itens">
+      <li class="surge"><h3>Uma leitura escrita só pra você</h3><p>São cerca de 3 mil palavras sobre como você conduz o seu trabalho, o que as clientes sentem com você e onde o seu jeito trava. Os exemplos são da sua área, com a sua&nbsp;realidade.</p></li>
+      <li class="surge"><h3>O que brilha e o que pesa</h3><p>Os traços que deixam você difícil de confundir com outra profissional. E o que está pesando na sua rotina hoje, com o jeito certo de&nbsp;ajustar.</p></li>
+      <li class="surge"><h3>Dois formatos de produto com nome</h3><p>Escolhidos pelo seu jeito de trabalhar, pela sua energia e pelo tempo que você tem de verdade. Se você já vende alguma coisa, a leitura mostra como remodelar o que já&nbsp;existe.</p></li>
+      <li class="surge"><h3>A direção da sua comunicação</h3><p>O tom, o clima que o seu trabalho cria e exemplos de bio e de abertura de&nbsp;post.</p></li>
+      <li class="surge"><h3>O construtor “Monte o seu produto”</h3><p>Etapa por etapa, com sugestões prontas pra você escolher e ajustar. No fim, você baixa a ficha do seu produto em&nbsp;PDF.</p></li>
+    </ol>
+    <div class="centro">
+      <a class="botao" href="https://pay.kiwify.com.br/fJD50tB">Quero a minha Assinatura · R$47</a>
+    </div>
+  </div>
+</section>
+
+<!-- 4. UM PEDAÇO DA LEITURA -->
+<section class="trecho">
+  <div class="wrap">
+    <p class="rotulo">Por dentro</p>
+    <h2 class="titulo-secao">Veja um pedaço de uma&nbsp;leitura</h2>
+    <p class="intro">Este trecho é de uma leitura de exemplo, feita para uma nutricionista fictícia que cuida de saúde hormonal. A sua vai falar do seu trabalho, a partir das suas&nbsp;respostas.</p>
+    <article class="folha surge">
+      <p class="marca-folha">Trecho da leitura de exemplo</p>
+      <h3>Você aparece melhor quando chegou&nbsp;preparada.</h3>
+      <p>Por dentro, a sua presença rende quando você se organizou para aquele momento. Por fora, você transmite comando quando tem roteiro. Um vídeo curto sobre por que o café da manhã muda a resposta do corpo à insulina, com texto escrito antes e gravado com calma, sai com a firmeza que você tem na consulta. A mesma ideia dita de improviso tende a sair mais hesitante, porque o improviso tira de você o controle que o seu jeito pede. Você reconhece esse traço quando, com o roteiro pronto, a voz sai firme, e sem ele você percebe que está se explicando&nbsp;demais.</p>
+    </article>
+    <div class="destaque surge">
+      <blockquote>“Eu explico o seu corpo por etapas, com plano individual e sem culpa, para que cada ciclo faça&nbsp;sentido.”</blockquote>
+      <p class="legenda">Cada leitura termina com uma frase assim, que resume o seu trabalho, pronta pra você&nbsp;usar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. COMO FUNCIONA -->
+<section class="como">
+  <div class="wrap">
+    <p class="rotulo">Simples assim</p>
+    <h2 class="titulo-secao">Como&nbsp;funciona</h2>
+    <ol class="passos">
+      <li class="surge"><span class="num">1</span><h3>Você garante o seu acesso</h3><p>Paga com cartão ou Pix e, logo depois, cria a sua&nbsp;senha.</p></li>
+      <li class="surge"><span class="num">2</span><h3>Você responde com calma</h3><p>As perguntas são sobre o seu trabalho e a sua rotina. Reserve uns 40 minutos&nbsp;tranquilos.</p></li>
+      <li class="surge"><span class="num">3</span><h3>Você recebe e monta</h3><p>A leitura começa a chegar em poucos minutos. Depois, você monta o seu produto no construtor, no seu&nbsp;ritmo.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6. DEPOIMENTOS -->
+<section class="depos">
+  <div class="wrap">
+    <p class="rotulo">Quem já passou por aqui</p>
+    <h2 class="titulo-secao">O que as minhas alunas&nbsp;contam</h2>
+    <p class="sub">Depoimentos de alunas e mentoradas da Patrícia.</p>
+    <div class="cartoes">
+      <figure class="cartao surge" style="margin:0">
+        <img src="imagens/depo-gabi.jpg" alt="Print de WhatsApp da Gabriela Brito contando que vendeu uma imersão de 1870 reais" loading="lazy">
+        <blockquote>“Eu vendi uma imersão de 1870. Sem questionamento. Sem pedido de desconto. Com uma reunião de 30 minutos. Eu tô&nbsp;chorando.”</blockquote>
+        <figcaption class="quem">Gabriela Brito</figcaption>
+      </figure>
+      <figure class="cartao surge" style="margin:0">
+        <img src="imagens/depo-jaque.jpg" alt="Print de WhatsApp da Jaque Moraes contando que fechou 3 clientes com o primeiro vídeo depois de mudar o posicionamento" loading="lazy">
+        <blockquote>“Depois que mudamos o posicionamento na página, os resultados têm sido super positivos. Com apenas o primeiro vídeo consegui fechar 3&nbsp;clientes.”</blockquote>
+        <blockquote>“O medo de se mostrar para o mundo vem sumindo, e cada vez mais tenho vontade de mostrar quem é a Jaque Moraes sem&nbsp;filtros.”</blockquote>
+        <figcaption class="quem">Jaque Moraes</figcaption>
+      </figure>
+      <figure class="cartao surge" style="margin:0">
+        <blockquote>“Ouso dizer que são poucos profissionais que têm esse olhar neste ramo. […] Nenhuma estratégia apresentada é fora da realidade que&nbsp;vivo.”</blockquote>
+        <figcaption class="quem">Juliana Ribeiro</figcaption>
+      </figure>
+      <figure class="cartao surge" style="margin:0">
+        <blockquote>“De todos os cursos que eu já comprei, a Pat entregava do início ao fim. Ela entregava o valor assim, o alto valor o tempo&nbsp;inteiro.”</blockquote>
+        <figcaption class="quem">Eli Santos <span>· no podcast A Jogada Delas</span></figcaption>
+      </figure>
+    </div>
+    <div class="centro">
+      <a class="botao" href="https://pay.kiwify.com.br/fJD50tB">Quero a minha Assinatura · R$47</a>
+    </div>
+  </div>
+</section>
+
+<!-- 7. QUEM ESTÁ POR TRÁS -->
+<section class="sobre">
+  <div class="wrap">
+    <figure class="sobre-foto" style="margin:0">
+      <img src="imagens/patricia-sobre.jpg" alt="Patrícia Lamirrer com a mão na têmpora, olhando para a câmera" loading="lazy" width="700" height="1244">
+    </figure>
+    <div>
+      <p class="rotulo">Quem está por trás</p>
+      <h2 class="titulo-secao">Prazer, eu sou a Patrícia&nbsp;Lamirrer</h2>
+      <p>Sou estrategista de marca e posicionamento. São mais de 10 anos em marketing e 8 de consultoria própria, com pós-graduação em Branding e Comunicação Estratégica. Também sou terapeuta holística e professora na Rede&nbsp;ETEC.</p>
+      <p>Atendo empreendedoras de todos os perfis e de muitas áreas. E escolhi me especializar em marketing&nbsp;afrocentrado.</p>
+      <p>Escolhi porque vivi na pele o que é tentar crescer num mercado que não foi pensado pra mim. Quase tudo que eu aprendia sobre posicionamento partia de uma realidade diferente da minha e da realidade de muitas mulheres que eu atendia. Fui estudar o que&nbsp;faltava.</p>
+      <p>Esse estudo afinou o meu olhar pra todas as minhas clientes. Quem aprende a enxergar o que o mercado deixa de fora passa a enxergar cada mulher com mais&nbsp;precisão.</p>
+      <p>A Assinatura Magnética nasceu daí. Ela coloca nas suas mãos uma parte do que eu faço nas minhas consultorias, pra você começar pelo lugar certo:&nbsp;você.</p>
+      <p class="assinatura" aria-label="Assinatura: Patrícia Lamirrer">Patrícia Lamirrer</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. OFERTA FINAL -->
+<section class="oferta" id="oferta">
+  <div class="wrap">
+    <div class="oferta-caixa">
+      <p class="rotulo" style="color:var(--rose)">Pra começar pelo lugar certo</p>
+      <h2>A sua Assinatura&nbsp;Magnética</h2>
+      <ul>
+        <li>A leitura escrita só pra você, também em PDF</li>
+        <li>O que brilha e o que pesa no seu jeito de trabalhar</li>
+        <li>Dois formatos de produto com nome</li>
+        <li>A direção da sua comunicação, com exemplos de bio e de post</li>
+        <li>O construtor “Monte o seu produto”, com a ficha em PDF</li>
+      </ul>
+      <p class="preco"><small>R$</small>47</p>
+      <p class="sob-botao" style="margin:0 0 28px">Cartão ou Pix · acesso logo depois da compra</p>
+      <a class="botao botao-claro" href="https://pay.kiwify.com.br/fJD50tB">Quero a minha Assinatura · R$47</a>
+      <p class="garantia"><strong>Você tem 7 dias de garantia.</strong> Se não fizer sentido pra você, é só pedir e o valor volta&nbsp;inteiro.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. PERGUNTAS FREQUENTES -->
+<section class="faq">
+  <div class="wrap">
+    <p class="rotulo">Ficou alguma dúvida?</p>
+    <h2 class="titulo-secao">Perguntas&nbsp;frequentes</h2>
+    <div class="lista">
+      <details>
+        <summary>Pra quem é a Assinatura Magnética?<span class="seta" aria-hidden="true"></span></summary>
+        <div class="resposta"><p>Pra empreendedoras de todos os perfis que vendem o próprio trabalho: prestadoras de serviço, terapeutas, consultoras, mentoras, profissionais liberais e quem cria produtos. Serve tanto pra quem está começando quanto pra quem já vende e sente que o posicionamento ainda não tem a sua&nbsp;cara.</p></div>
+      </details>
+      <details>
+        <summary>Quanto tempo leva?<span class="seta" aria-hidden="true"></span></summary>
+        <div class="resposta"><p>Responder leva uns 30 a 40 minutos. A leitura começa a chegar em poucos minutos, por partes. O construtor você faz no seu&nbsp;ritmo.</p></div>
+      </details>
+      <details>
+        <summary>Serve pra quem ainda não tem produto?<span class="seta" aria-hidden="true"></span></summary>
+        <div class="resposta"><p>Serve. A leitura sugere dois formatos a partir do seu jeito de trabalhar. Se você já tem ou já vendeu algo, ela mostra como remodelar o que você já&nbsp;criou.</p></div>
+      </details>
+      <details>
+        <summary>Preciso saber de tecnologia?<span class="seta" aria-hidden="true"></span></summary>
+        <div class="resposta"><p>Não precisa. Funciona no celular e no computador. Você entra com e-mail e senha, responde clicando e lê na tela ou baixa em&nbsp;PDF.</p></div>
+      </details>
+      <details>
+        <summary>Como eu recebo o acesso?<span class="seta" aria-hidden="true"></span></summary>
+        <div class="resposta"><p>Assim que o pagamento é aprovado, você vai direto pra sua área, cria a sua senha e já começa. Se travar em qualquer passo, o suporte responde pelo&nbsp;WhatsApp.</p></div>
+      </details>
+      <details>
+        <summary>E se eu não gostar?<span class="seta" aria-hidden="true"></span></summary>
+        <div class="resposta"><p>Você tem 7 dias de garantia. Se não fizer sentido pra você, é só pedir e o valor volta&nbsp;inteiro.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div>
+      <p class="ja" style="margin:0 0 6px">Já comprou? <a href="minha-area/">Entrar na Minha área</a></p>
+      <p style="margin:0">Suporte: <a href="https://wa.me/5511991801930" target="_blank" rel="noopener">WhatsApp (11) 99180-1930</a></p>
+    </div>
+    <p style="margin:0">Patrícia Lamirrer · Assinatura Magnética</p>
+  </div>
+</footer>
+
 <script>
-const SUPABASE_URL = "https://dofnfgozwqrtsdwclkbk.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Ka_Sb_8nsyzmlCjY5ijTDw_hk50lX0T";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-function escapeHtml(s){
-  return String(s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-}
-
-const AUTORAL_QUESTIONS = [
-  { q: "O que você faz no seu trabalho que, quando você vê gente do seu nicho fazendo “parecido”, sabe que não é igual?", options: [
-    { t: "Um jeito de processo/método que eu mesma criei, do meu jeito.", a: "a" },
-    { t: "Uma combinação de habilidades que ninguém mais tem junto.", a: "b" },
-    { t: "Um formato de entrega que é só meu (como eu estruturo, como eu acompanho).", a: "c" },
-    { t: "Um olhar, uma forma de ver o problema, que é diferente de todo mundo.", a: "d" }
-  ]},
-  { q: "Se alguém tentasse copiar o seu trabalho, o que ficaria impossível de copiar?", options: [
-    { t: "A forma como eu conduzo — não dá pra copiar o jeito, só o passo a passo.", a: "a" },
-    { t: "A bagagem que eu trago de outras áreas, que ninguém mais soma assim.", a: "b" },
-    { t: "O resultado final que eu entrego, que tem a minha marca por dentro.", a: "c" },
-    { t: "A forma como eu penso e conecto as coisas, que vem de mim.", a: "d" }
-  ]}
-];
-
-const ANCESTRAL_QUESTIONS = [
-  { q: "De onde vem o que você sabe hoje, na raiz?", options: [
-    { t: "De uma vivência pessoal muito específica que mudou o meu olhar pra sempre.", a: "a" },
-    { t: "De uma trajetória longa — anos de prática que me deram propriedade.", a: "b" },
-    { t: "De uma herança — família, cultura, comunidade — que eu carrego e traduzo no meu trabalho.", a: "c" },
-    { t: "De uma dor ou desafio que eu atravessei e virei em método.", a: "d" }
-  ]},
-  { q: "Quando você fala do que faz, o que te dá mais segurança pra defender o seu preço?", options: [
-    { t: "Eu vivi isso na pele, sei exatamente a dor de quem me procura.", a: "a" },
-    { t: "Eu já fiz isso tantas vezes que domino cada detalhe.", a: "b" },
-    { t: "Eu trago um legado que vem de antes de mim.", a: "c" },
-    { t: "Eu já atravessei o que a minha cliente está atravessando agora.", a: "d" }
-  ]}
-];
-
-const AFETIVA_QUESTIONS = [
-  { q: "Quando alguém sai de um contato com você (uma call, um atendimento, um conteúdo seu), o que ela sente no corpo?", options: [
-    { t: "Acolhida e segura.", a: "a" },
-    { t: "Impactada, emocionada, tocada de verdade.", a: "b" },
-    { t: "Estimulada, com energia, com vontade de agir.", a: "c" },
-    { t: "Clara, leve, em paz.", a: "d" }
-  ]},
-  { q: "Qual dessas palavras mais te representa quando você está falando do que ama, no seu auge?", options: [
-    { t: "Calorosa.", a: "a" }, { t: "Intensa.", a: "b" }, { t: "Vibrante.", a: "c" }, { t: "Serena.", a: "d" }
-  ]},
-  { q: "Se a sua presença fosse um ambiente, qual seria?", options: [
-    { t: "Uma sala de estar aconchegante, onde todo mundo se sente em casa.", a: "a" },
-    { t: "Um palco, onde a emoção toma conta de quem assiste.", a: "b" },
-    { t: "Uma oficina cheia de movimento, coisas acontecendo.", a: "c" },
-    { t: "Um jardim quieto, onde dá pra respirar.", a: "d" }
-  ]}
-];
-
-const ARTIFICIAL_QUESTIONS = [
-  { q: "Depois do resultado, no que você quer ajuda pra aplicar isso no seu negócio agora?", options: [
-    { t: "Criar ou organizar um produto/oferta.", a: "produto" },
-    { t: "Melhorar minha comunicação (textos, bio, roteiros).", a: "comunicacao" },
-    { t: "Pensar estratégia (preço, funil, posicionamento).", a: "estrategia" },
-    { t: "Um pouco de tudo — ainda não sei por onde começar.", a: "geral" }
-  ]}
-];
-
-const QUIZ_VERSAO = "assinatura-magnetica-2026-12-13";
-
-function estadoInicial(){ return {
-  step: "entrada",
-  user: null,
-  modoEntrada: "criar",
-  msgEntrada: "",
-  msgEntradaTipo: "erro",
-  camada0: { nome: "", whatsapp: new URLSearchParams(location.search).get("whatsapp") || "", area: "", oQueFaz: "" },
-  forcaMiniEspelho: null,
-  soulAnswers: new Array(PERGUNTAS_FUNCIONA.length).fill(null),
-  externalAnswers: new Array(PERGUNTAS_MENSAGEM.length).fill(null),
-  limites: { divulgacao: [], entrega: [], tempo: [], ja_tem: [] },
-  limitesTexto: "",
-  limitesIdx: 0,
-  ordens: {},
-  autoralAnswers: new Array(AUTORAL_QUESTIONS.length).fill(null),
-  autoralTexto: "",
-  ancestralAnswers: new Array(ANCESTRAL_QUESTIONS.length).fill(null),
-  ancestralTexto: "",
-  afetivaAnswers: new Array(AFETIVA_QUESTIONS.length).fill(null),
-  artificialAnswer: null,
-  soulIdx: 0,
-  externalIdx: 0,
-  autoralIdx: 0,
-  ancestralIdx: 0,
-  afetivaIdx: 0,
-  desempatePerguntas: [],
-  desempateIdx: 0,
-  respostasDesempate: [],
-  ultimaLinha: null,
-  erroSalvar: null,
-  tentativas: [],
-  progressoSalvo: null,
-  correcao: null
-}; }
-const state = estadoInicial();
-
-function render(){
-  const el = document.getElementById("app");
-  const passos = {
-    entrada: renderEntrada,
-    camada0: renderCamada0,
-    soulIntro: renderSoulIntro,
-    soul: renderSoul,
-    externalIntro: renderExternalIntro,
-    external: renderExternal,
-    desempate: renderDesempate,
-    autoral: renderAutoral,
-    ancestral: renderAncestral,
-    afetiva: renderAfetiva,
-    limites: renderLimites,
-    limitesTexto: renderLimitesTexto,
-    artificial: renderArtificial,
-    processando: renderProcessando,
-    concluido: renderConcluido,
-    falhaSalvar: renderFalhaSalvar,
-    retomar: renderRetomar,
-    minhaArea: renderMinhaArea,
-    corrigirDados: renderCorrigirDados,
-    semCompra: renderSemCompra,
-    novaSenha: renderNovaSenha,
-    construtor: renderConstrutor
-  };
-  document.body.classList.toggle("modo-painel", state.step === "minhaArea" || state.step === "construtor");
-  el.innerHTML = passos[state.step]();
-  arrumarLinhas(el);
-  agendarSalvarProgresso();
-  agendarAtualizarResultado();
-}
-
-// Regra de tipografia da Patrícia (16/12): nenhuma palavra curta (de, a, o, com, pra...) sozinha no fim da linha,
-// e a primeira palavra depois do ponto final desce junto com a seguinte. Cola com espaço que não quebra.
-const PALAVRAS_CURTAS = "a|o|as|os|e|é|à|ao|aos|de|da|do|das|dos|em|no|na|nos|nas|um|uma|com|pra|pro|para|pela|pelo|por|que|se|sem|seu|sua|te|me|eu|ou|só|já|nem|mas";
-const RE_CURTAS = new RegExp("(^|[ \t\n\u00A0(“\"])(" + PALAVRAS_CURTAS + ") +(?=[^ \t\n ])", "giu");
-const RE_DEPOIS_DO_PONTO = /([.!?…]["”]?[ \t\n ]+)([^ \t\n ]+) +(?=[^ \t\n ])/gu;
-function colarPalavras(t){
-  let s = t.replace(RE_DEPOIS_DO_PONTO, "$1$2 ");
-  s = s.replace(RE_CURTAS, "$1$2 ");
-  return s.replace(RE_CURTAS, "$1$2 ");
-}
-function arrumarLinhas(raiz){
-  if(!raiz) return;
-  const andar = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, { acceptNode(n){
-    return n.parentElement && n.parentElement.closest("textarea, pre, script, style, input, [contenteditable]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
-  } });
-  const nos = []; while(andar.nextNode()) nos.push(andar.currentNode);
-  nos.forEach((n) => { const novo = colarPalavras(n.nodeValue); if(novo !== n.nodeValue) n.nodeValue = novo; });
-}
-// Ao copiar qualquer texto da página, o espaço que não quebra volta a ser espaço comum (bio, posts e convite colam limpos).
-document.addEventListener("copy", (e) => {
-  const sel = window.getSelection ? String(window.getSelection()) : "";
-  if(!sel || !e.clipboardData || !/ /.test(sel)) return;
-  e.clipboardData.setData("text/plain", sel.replace(/ /g, " "));
-  e.preventDefault();
-});
-// Pedaços que entram depois do render (avisos, frase ao vivo) também passam pela regra.
-new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
-  if(n.nodeType === 1) arrumarLinhas(n);
-  else if(n.nodeType === 3 && n.parentElement && !n.parentElement.closest("textarea, pre")){ const novo = colarPalavras(n.nodeValue); if(novo !== n.nodeValue) n.nodeValue = novo; }
-}))).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
-
-// Ícone do produto (carimbo) com a assinatura da Paty à mão, 16/12.
-function seloAssinatura(){
-  return `<div class="selo-produto"><img src="imagens/carimbo-produto.png" alt=""><span class="assinatura">Paty Lamirrer</span></div>`;
-}
-
-function renderEntrada(){
-  const criar = state.modoEntrada === "criar";
-  const recuperar = state.modoEntrada === "recuperar";
-  const msg = state.msgEntrada
-    ? `<p class="${state.msgEntradaTipo === "aviso" ? "aviso" : "erro"}">${escapeHtml(state.msgEntrada)}</p>` : "";
-  return `
-  <div class="entrada">
-    <div class="lado proposta">
-      ${seloAssinatura()}
-      <h1>Assinatura Magnética</h1>
-      <p>Descubra como se apresentar e se comunicar do seu jeito, sem imitar ninguém e sem gastar a energia que você não tem. Você sai com o seu produto, a sua forma de vender e a sua forma de falar do trabalho.</p>
-    </div>
-    <div class="lado acesso">
-      <h2>${criar ? "Criar minha conta" : recuperar ? "Esqueci minha senha" : "Entrar"}</h2>
-      <div class="abas">
-        <button class="${criar ? "ativa" : ""}" onclick="trocarModoEntrada('criar')">Criar conta</button>
-        <button class="${criar ? "" : "ativa"}" onclick="trocarModoEntrada('entrar')">Já tenho conta</button>
-      </div>
-      ${criar ? `<label>Nome</label><input id="e-nome" autocomplete="name">` : ""}
-      <label>E-mail</label>
-      <input id="e-email" type="email" autocomplete="email">
-      ${recuperar ? "" : `<label>Senha</label>
-      <input id="e-senha" type="password" autocomplete="${criar ? "new-password" : "current-password"}" ${criar ? 'placeholder="mínimo 6 caracteres"' : ""}>`}
-      ${msg}
-      ${recuperar
-        ? `<p>Digite o e-mail da sua conta. Enviamos um link para você criar uma senha nova.</p>
-           <button onclick="pedirNovaSenha()">Enviar link</button>
-           <button class="opcao" onclick="trocarModoEntrada('entrar')">Voltar para entrar</button>`
-        : `<button onclick="${criar ? "criarConta()" : "entrarNaConta()"}">${criar ? "Criar conta e começar" : "Entrar"}</button>` +
-          (criar ? "" : `<button class="opcao" onclick="trocarModoEntrada('recuperar')">Esqueci minha senha</button>`)}
-    </div>
-  </div>`;
-}
-
-function trocarModoEntrada(modo){
-  state.modoEntrada = modo;
-  state.msgEntrada = "";
-  render();
-}
-
-function traduzErroAuth(error){
-  const m = (error && error.message || "").toLowerCase();
-  if(m.includes("already registered") || m.includes("already been registered")) return "Esse e-mail já tem conta. Clique em “Já tenho conta” para entrar.";
-  if(m.includes("invalid login")) return "E-mail ou senha incorretos.";
-  if(m.includes("password") && m.includes("6")) return "A senha precisa ter pelo menos 6 caracteres.";
-  if(m.includes("email not confirmed")) return "Confirme o seu e-mail pelo link que enviamos e depois entre.";
-  if(m.includes("rate limit")) return "Muitas tentativas. Espere um pouco e tente de novo.";
-  return "Não foi possível concluir agora. Tente de novo em instantes.";
-}
-
-async function aposAcesso(user){
-  state.user = user;
-  const meta = user.user_metadata || {};
-  state.camada0.nome = (meta.nome || meta.full_name || meta.name || state.camada0.nome || "").trim();
-  state.msgEntrada = "";
-  if(!(await conferirCompra())){ state.step = "semCompra"; render(); return; }
-  await carregarMinhaArea();
-  if(state.progressoSalvo) state.step = "retomar";
-  else if(state.tentativas.length) state.step = "minhaArea";
-  else state.step = "camada0";
-  render();
-}
-
-async function criarConta(){
-  const nome = document.getElementById("e-nome").value.trim();
-  const email = document.getElementById("e-email").value.trim();
-  const senha = document.getElementById("e-senha").value;
-  if(!nome || !email || !senha){ state.msgEntrada = "Preencha nome, e-mail e senha."; state.msgEntradaTipo = "erro"; render(); return; }
-  const { data, error } = await supabaseClient.auth.signUp({ email, password: senha, options: { data: { nome }, emailRedirectTo: location.origin + location.pathname } });
-  if(error){ state.msgEntrada = traduzErroAuth(error); state.msgEntradaTipo = "erro"; render(); return; }
-  if(data.session){ aposAcesso(data.user); return; }
-  state.modoEntrada = "entrar";
-  state.msgEntrada = "Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre aqui.";
-  state.msgEntradaTipo = "aviso";
-  render();
-}
-
-async function pedirNovaSenha(){
-  const email = document.getElementById("e-email").value.trim();
-  if(!email){ state.msgEntrada = "Digite o seu e-mail."; state.msgEntradaTipo = "erro"; render(); return; }
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-  if(error && (error.message || "").toLowerCase().includes("rate limit")){
-    state.msgEntrada = traduzErroAuth(error); state.msgEntradaTipo = "erro"; render(); return;
-  }
-  if(error) console.warn("Pedido de senha nova", error);
-  // Mesma resposta com ou sem conta, para ninguém descobrir quais e-mails estão cadastrados.
-  state.msgEntrada = "Se esse e-mail tiver conta, chega um link em alguns minutos. Confira também a caixa de spam.";
-  state.msgEntradaTipo = "aviso";
-  render();
-}
-
-function renderNovaSenha(){
-  const msg = state.msgEntrada ? `<p class="erro">${escapeHtml(state.msgEntrada)}</p>` : "";
-  return `<div class="card"><h1>Crie uma senha nova</h1>
-    <label>Senha nova</label><input id="ns-senha" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">
-    <label>Repita a senha nova</label><input id="ns-confirma" type="password" autocomplete="new-password">
-    ${msg}
-    <button onclick="salvarNovaSenha()">Salvar e entrar</button></div>`;
-}
-
-async function salvarNovaSenha(){
-  const senha = document.getElementById("ns-senha").value;
-  const confirma = document.getElementById("ns-confirma").value;
-  const problema = validarNovaSenha(senha, confirma);
-  if(problema){ state.msgEntrada = problema; render(); return; }
-  const { data, error } = await supabaseClient.auth.updateUser({ password: senha });
-  if(error){ state.msgEntrada = traduzErroAuth(error); render(); return; }
-  history.replaceState(null, "", location.pathname);
-  aposAcesso(data.user);
-}
-
-async function entrarNaConta(){
-  const email = document.getElementById("e-email").value.trim();
-  const senha = document.getElementById("e-senha").value;
-  if(!email || !senha){ state.msgEntrada = "Preencha e-mail e senha."; state.msgEntradaTipo = "erro"; render(); return; }
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: senha });
-  if(error){ state.msgEntrada = traduzErroAuth(error); state.msgEntradaTipo = "erro"; render(); return; }
-  aposAcesso(data.user);
-}
-
-function renderCamada0(){
-  return `
-  <div class="card">
-    <h1>Antes de começar</h1>
-    <label>Como você gosta de ser chamada?</label>
-    <input id="c0-nome" value="${escapeHtml(state.camada0.nome)}" autocomplete="given-name">
-    <label>Número de WhatsApp</label>
-    <input id="c0-whatsapp" value="${escapeHtml(state.camada0.whatsapp)}">
-    <label>Em que área você atua?</label>
-    <input id="c0-area" value="${escapeHtml(state.camada0.area)}" placeholder="ex: nutrição, advocacia, estética...">
-    <label>O que você faz, especificamente, dentro dessa área? O que você entrega pra quem te procura?</label>
-    <textarea id="c0-oquefaz" rows="3">${escapeHtml(state.camada0.oQueFaz)}</textarea>
-    <button onclick="salvarCamada0()">Continuar</button>
-  </div>`;
-}
-
-async function salvarCamada0(){
-  const nome = document.getElementById("c0-nome").value.trim();
-  const whatsapp = document.getElementById("c0-whatsapp").value.trim();
-  const area = document.getElementById("c0-area").value.trim();
-  const oQueFaz = document.getElementById("c0-oquefaz").value.trim();
-  if(!nome || !whatsapp || !area || !oQueFaz){ mostrarErro("Preenche todos os campos pra continuar."); return; }
-  state.camada0 = { nome, whatsapp, area, oQueFaz };
-  // Guarda o nome na conta, pra quem entrou sem cadastro (conta da casa) não ficar sem nome na próxima vez.
-  const meta = (state.user && state.user.user_metadata) || {};
-  if(meta.nome !== nome){
-    try{ await supabaseClient.auth.updateUser({ data: { nome } }); }catch(e){ console.warn("Guardar nome na conta", e); }
-  }
-
-  try{
-    const { data } = await supabaseClient.rpc("forca_mini_espelho_por_whatsapp", { p_whatsapp: whatsapp });
-    state.forcaMiniEspelho = data || null;
-  }catch(e){ state.forcaMiniEspelho = null; }
-
-  state.step = "soulIntro";
-  render();
-}
-
-function renderSoulIntro(){
-  return `<div class="card"><p class="etapa">Primeira parte</p><h1>Como você funciona</h1>
-    <p>Seu ritmo, sua força, o que te esgota e o jeito que você gosta de entregar.</p>
-    <p><em>Responda pensando em como você é hoje, no trabalho. Não tem resposta certa.</em></p>
-    <button onclick="irPara('soul')">Continuar</button></div>`;
-}
-function renderExternalIntro(){
-  return `<div class="card"><p class="etapa">Segunda parte</p><h1>Como sua mensagem sai</h1>
-    <p>Agora o jeito que você fala, aparece e oferece o que faz.</p>
-    <p><em>Marque o que é mais natural para você, mesmo que ainda não faça sempre.</em></p>
-    <button onclick="irPara('external')">Continuar</button></div>`;
-}
-function irPara(passo){ state.step = passo; render(); }
-function barraProgresso(atual, total){
-  const pct = Math.round(100 * atual / total);
-  return `<div class="progresso"><span>${atual} de ${total}</span><div class="barra"><i style="width:${pct}%"></i></div></div>`;
-}
-/* Aviso dentro da tela, no lugar do alert(). Some sozinho na próxima tela e não apaga o que ela escreveu. */
-function mostrarErro(msg){
-  let p = document.getElementById("erro-campo");
-  if(!p){
-    p = document.createElement("p"); p.id = "erro-campo"; p.className = "erro"; p.setAttribute("role", "alert");
-    (document.querySelector("#app .card") || document.getElementById("app")).appendChild(p);
-  }
-  p.textContent = msg;
-}
-
-function renderOpcoes(etapa, lista, idx, aoResponder, misturar){
-  const q = lista[idx];
-  // a ordem fica guardada para não mudar se a tela for desenhada de novo
-  const chave = etapa + idx;
-  if(!state.ordens[chave]) state.ordens[chave] = misturar ? embaralhar(q.options.length) : [...q.options.keys()];
-  return `<p class="etapa">${etapa}</p>${barraProgresso(idx+1, lista.length)}<h2>${q.q}</h2>` +
-    state.ordens[chave].map((i) => `<button class="opcao" onclick="${aoResponder}(${i})">${q.options[i].t}</button>`).join("");
-}
-
-function renderSoul(){ return `<div class="card">${renderOpcoes("Como você funciona", PERGUNTAS_FUNCIONA, state.soulIdx, "responderSoul", true)}</div>`; }
-function responderSoul(i){
-  state.soulAnswers[state.soulIdx] = i;
-  if(state.soulIdx < PERGUNTAS_FUNCIONA.length - 1){ state.soulIdx++; render(); }
-  else { state.step = "externalIntro"; render(); }
-}
-
-function renderExternal(){ return `<div class="card">${renderOpcoes("Como sua mensagem sai", PERGUNTAS_MENSAGEM, state.externalIdx, "responderExternal", true)}</div>`; }
-function responderExternal(i){
-  state.externalAnswers[state.externalIdx] = i;
-  if(state.externalIdx < PERGUNTAS_MENSAGEM.length - 1){ state.externalIdx++; render(); }
-  else {
-    // Empates no topo ou no corte dos complementares geram até 3 perguntas extras.
-    state.desempatePerguntas = analisarEmpates(
-      scoreOf(state.soulAnswers, PERGUNTAS_FUNCIONA),
-      scoreOf(state.externalAnswers, PERGUNTAS_MENSAGEM)
-    );
-    state.desempateIdx = 0;
-    state.respostasDesempate = [];
-    state.step = state.desempatePerguntas.length ? "desempate" : "autoral";
-    render();
-  }
-}
-
-function renderDesempate(){
-  const p = state.desempatePerguntas[state.desempateIdx];
-  const chave = "desempate" + state.desempateIdx;
-  if(!state.ordens[chave]) state.ordens[chave] = embaralhar(p.candidatas.length);
-  const textos = DESCRICOES_DESEMPATE[p.camada];
-  return `<div class="card"><p class="etapa">Mais um passo</p>${barraProgresso(state.desempateIdx+1, state.desempatePerguntas.length)}` +
-    `<h2>Qual destas descrições se parece mais com você no trabalho?</h2>` +
-    `<p><em>Duas leituras ficaram muito próximas. Escolha a que mais combina com o seu jeito.</em></p>` +
-    state.ordens[chave].map((i) => `<button class="opcao" onclick="responderDesempate(${i})">${textos[p.candidatas[i]]}</button>`).join("") + `</div>`;
-}
-function responderDesempate(i){
-  const p = state.desempatePerguntas[state.desempateIdx];
-  state.respostasDesempate.push({ camada: p.camada, tipo: p.tipo, candidatas: p.candidatas, escolhida: p.candidatas[i] });
-  if(state.desempateIdx < state.desempatePerguntas.length - 1){ state.desempateIdx++; }
-  else { state.step = "autoral"; }
-  render();
-}
-
-function renderAutoral(){
-  if(state.autoralIdx < AUTORAL_QUESTIONS.length){
-    return `<div class="card">${renderOpcoes("O que é só seu", AUTORAL_QUESTIONS, state.autoralIdx, "responderAutoral")}</div>`;
-  }
-  return `<div class="card">
-    <h2>Em uma frase, o que é “só seu” no seu trabalho?</h2>
-    <textarea id="autoral-texto" rows="2">${escapeHtml(state.autoralTexto)}</textarea>
-    <button onclick="salvarAutoralTexto()">Continuar</button>
-  </div>`;
-}
-function responderAutoral(i){ state.autoralAnswers[state.autoralIdx] = i; state.autoralIdx++; render(); }
-function salvarAutoralTexto(){
-  state.autoralTexto = document.getElementById("autoral-texto").value.trim();
-  if(!textoAbertoValido(state.autoralTexto)){ mostrarErro("Esse campo é obrigatório. Escreve com as suas palavras, pelo menos uma frase curta, pra gente conseguir usar no seu resultado."); return; }
-  state.step = "ancestral";
-  render();
-}
-
-function renderAncestral(){
-  if(state.ancestralIdx < ANCESTRAL_QUESTIONS.length){
-    return `<div class="card">${renderOpcoes("De onde vem", ANCESTRAL_QUESTIONS, state.ancestralIdx, "responderAncestral")}</div>`;
-  }
-  return `<div class="card">
-    <h2>Em uma frase, qual é a origem (vivência, trajetória, herança ou travessia) que te trouxe até aqui?</h2>
-    <textarea id="ancestral-texto" rows="2">${escapeHtml(state.ancestralTexto)}</textarea>
-    <button onclick="salvarAncestralTexto()">Continuar</button>
-  </div>`;
-}
-function responderAncestral(i){ state.ancestralAnswers[state.ancestralIdx] = i; state.ancestralIdx++; render(); }
-function salvarAncestralTexto(){
-  state.ancestralTexto = document.getElementById("ancestral-texto").value.trim();
-  if(!textoAbertoValido(state.ancestralTexto)){ mostrarErro("Esse campo é obrigatório. Escreve com as suas palavras, pelo menos uma frase curta, pra gente conseguir usar no seu resultado."); return; }
-  state.step = "afetiva";
-  render();
-}
-
-function renderAfetiva(){ return `<div class="card">${renderOpcoes("O que as pessoas sentem", AFETIVA_QUESTIONS, state.afetivaIdx, "responderAfetiva")}</div>`; }
-function responderAfetiva(i){
-  state.afetivaAnswers[state.afetivaIdx] = i;
-  if(state.afetivaIdx < AFETIVA_QUESTIONS.length - 1){ state.afetivaIdx++; render(); }
-  else { state.step = "limites"; render(); }
-}
-
-function renderLimites(){
-  const p = PERGUNTAS_LIMITES[state.limitesIdx];
-  const marcadas = state.limites[p.chave];
-  return `<div class="card"><p class="etapa">${p.etapa || "O que pesa na sua rotina hoje"}</p>${barraProgresso(state.limitesIdx+1, PERGUNTAS_LIMITES.length)}<h2>${p.q}</h2>` +
-    (p.multipla ? `<p><em>Pode marcar mais de uma.</em></p>` : "") +
-    p.options.map((op,i) => `<button class="opcao${marcadas.includes(op) ? " marcada" : ""}" onclick="responderLimite(${i})">${op}</button>`).join("") +
-    (p.multipla ? `<button onclick="avancarLimite()">Continuar</button>` : "") + `</div>`;
-}
-function responderLimite(i){
-  const p = PERGUNTAS_LIMITES[state.limitesIdx];
-  if(p.multipla){ state.limites[p.chave] = alternarMarcacao(state.limites[p.chave], p.options[i]); render(); }
-  else { state.limites[p.chave] = [p.options[i]]; avancarLimite(); }
-}
-function avancarLimite(){
-  const p = PERGUNTAS_LIMITES[state.limitesIdx];
-  if(!state.limites[p.chave].length){ mostrarErro("Marque pelo menos uma opção pra continuar."); return; }
-  if(state.limitesIdx < PERGUNTAS_LIMITES.length - 1) state.limitesIdx++;
-  else state.step = "limitesTexto";
-  render();
-}
-function renderLimitesTexto(){
-  return `<div class="card"><p class="etapa">O que pesa na sua rotina hoje</p>
-    <h2>${TEXTO_LIVRE_LIMITES.q}</h2>
-    <textarea id="limites-texto" rows="3">${escapeHtml(state.limitesTexto)}</textarea>
-    <button onclick="salvarLimitesTexto()">Continuar</button></div>`;
-}
-function salvarLimitesTexto(){
-  state.limitesTexto = document.getElementById("limites-texto").value.trim();
-  if(!textoAbertoValido(state.limitesTexto)){ mostrarErro("Esse campo é obrigatório. Escreve com as suas palavras, pelo menos uma frase curta, pra gente conseguir usar no seu resultado."); return; }
-  state.step = "artificial";
-  render();
-}
-
-function renderArtificial(){ return `<div class="card">${renderOpcoes("Por onde quer começar", ARTIFICIAL_QUESTIONS, 0, "responderArtificial")}</div>`; }
-function responderArtificial(i){
-  state.artificialAnswer = ARTIFICIAL_QUESTIONS[0].options[i].a;
-  state.step = "processando";
-  render();
-  finalizar();
-}
-
-function renderProcessando(){ return `<div class="card"><h2>Lendo sua essência…</h2><p>Só um instante enquanto cruzamos suas respostas.</p></div>`; }
-function renderConcluido(){ return `<div class="card"><h1>Pronto, ${escapeHtml(state.camada0.nome)}.</h1><p>Suas respostas foram registradas. O seu resultado completo chega em breve.</p><button onclick="irParaMinhaArea()">Ir para a minha área</button></div>`; }
-
-function baldes(inteligencia, lista, respostas){
-  return respostas.map((escolha, i) => escolha === null ? null : nomeDoTipo(inteligencia, lista[i].options[escolha].a));
-}
-
-async function finalizar(){
-  const soulScores = scoreOf(state.soulAnswers, PERGUNTAS_FUNCIONA);
-  const externalScores = scoreOf(state.externalAnswers, PERGUNTAS_MENSAGEM);
-
-  // Sem trava (decisão de 13/12): a força do Mini Espelho NÃO restringe o núcleo.
-  // Ela só é guardada (forca_mini_espelho) para comparar as duas leituras depois.
-  const nucleos = resolverNucleo(soulScores, externalScores, state.respostasDesempate, state.user.id);
-  const almaNucleo = nucleos.dentro.nucleo;
-  const almaComplementares = nucleos.dentro.complementares;
-
-  const externalNucleo = nucleos.fora.nucleo;
-  const externalComplementares = nucleos.fora.complementares.map((a) => displayName(a));
-
-  const row = {
-    user_id: state.user.id,
-    email: state.user.email,
-    nome: state.camada0.nome,
-    whatsapp: state.camada0.whatsapp,
-    area_atuacao: state.camada0.area,
-    o_que_faz: state.camada0.oQueFaz,
-    respostas_arquetipicas: { soul: state.soulAnswers, external: state.externalAnswers },
-    nucleo_alma: almaNucleo,
-    complementares_alma: almaComplementares,
-    nucleo_persona: displayName(externalNucleo),
-    complementares_persona: externalComplementares,
-    balde_autoral: baldes("autoral", AUTORAL_QUESTIONS, state.autoralAnswers),
-    texto_autoral: state.autoralTexto,
-    balde_ancestral: baldes("ancestral", ANCESTRAL_QUESTIONS, state.ancestralAnswers),
-    texto_ancestral: state.ancestralTexto,
-    balde_afetiva: baldes("afetiva", AFETIVA_QUESTIONS, state.afetivaAnswers),
-    limites_hoje: { ...state.limites, texto_livre: state.limitesTexto },
-    modo_artificial: state.artificialAnswer,
-    respostas_desempate: state.respostasDesempate,
-    forca_mini_espelho: state.forcaMiniEspelho
-  };
-
-  row.quiz_versao = QUIZ_VERSAO;
-  state.ultimaLinha = row;
-  await tentarSalvar();
-}
-
-// Só chega em "concluído" se o banco realmente guardou. Senão a cliente vê o aviso e pode tentar de novo.
-async function tentarSalvar(){
-  state.step = "processando";
-  render();
-  const r = await salvarResposta(supabaseClient, state.ultimaLinha);
-  if(r.ok){ clearTimeout(temporizadorProgresso); await apagarProgresso(); state.step = "concluido"; }
-  else {
-    console.warn("Falha ao salvar no Supabase", r.detalhe || r.tipo);
-    state.erroSalvar = r;
-    if(r.tipo === "limite") await apagarProgresso();
-    state.step = "falhaSalvar";
-  }
-  render();
-}
-function renderFalhaSalvar(){
-  const r = state.erroSalvar;
-  return `<div class="card"><h2>${r.tipo === "limite" ? "Você já fez o quiz algumas vezes" : "Quase lá"}</h2><p>${r.mensagem}</p>` +
-    (r.tipo === "falha" ? `<button onclick="tentarSalvar()">Tentar de novo</button>` : `<button onclick="verMeuResultado()">Ver o meu resultado</button>`) + `</div>`;
-}
-
-// ---------------------------------------------------------------------------
-// Minha área, retomada e refazer
-// ---------------------------------------------------------------------------
-const PASSOS_COM_PROGRESSO = ["camada0","soulIntro","soul","externalIntro","external","desempate","autoral","ancestral","afetiva","limites","limitesTexto","artificial"];
-let temporizadorProgresso = null;
-
-function agendarSalvarProgresso(){
-  clearTimeout(temporizadorProgresso);
-  // "camada0" só tem o formulário ainda vazio: salvar ali criaria um "parou no meio" falso.
-  if(!state.user || !PASSOS_COM_PROGRESSO.includes(state.step) || state.step === "camada0") return;
-  temporizadorProgresso = setTimeout(async () => {
-    const p = serializarProgresso(state);
-    try{
-      const { error } = await supabaseClient.from("quiz_pago_progresso").upsert({
-        user_id: state.user.id, quiz_versao: QUIZ_VERSAO, passo: p.passo, estado: p.estado, atualizado_em: new Date().toISOString()
-      });
-      if(error) console.warn("Progresso não salvo", error);
-    }catch(e){ console.warn("Progresso não salvo", e); }
-  }, 500);
-}
-
-async function apagarProgresso(){
-  try{ await supabaseClient.from("quiz_pago_progresso").delete().eq("user_id", state.user.id); }
-  catch(e){ console.warn("Progresso não apagado", e); }
-}
-
-async function carregarMinhaArea(){
-  state.tentativas = [];
-  state.progressoSalvo = null;
-  try{
-    const resp = await supabaseClient.from("quiz_pago_respostas")
-      .select("id, created_at, tentativa, atual, nome, whatsapp, area_atuacao, o_que_faz, nucleo_alma, nucleo_persona, resultado_status, resultado_texto, limites_hoje")
-      .eq("user_id", state.user.id).order("created_at", { ascending: false });
-    if(!resp.error && resp.data) state.tentativas = resp.data;
-    await carregarConstrutor();
-    const prog = await supabaseClient.from("quiz_pago_progresso")
-      .select("quiz_versao, passo, estado").eq("user_id", state.user.id).maybeSingle();
-    if(!prog.error && prog.data && prog.data.quiz_versao === QUIZ_VERSAO && PASSOS_COM_PROGRESSO.includes(prog.data.passo)){
-      state.progressoSalvo = prog.data;
-    }
-  }catch(e){ console.warn("Não foi possível carregar a Minha área", e); }
-}
-
-// Na Minha área, enquanto a leitura não fica pronta, busca de novo a cada 30 segundos.
-let temporizadorResultado;
-function agendarAtualizarResultado(){
-  clearTimeout(temporizadorResultado);
-  if(state.step !== "minhaArea" || !state.tentativas.length) return;
-  const atual = state.tentativas.find((t) => t.atual) || state.tentativas[0];
-  if(!aguardandoResultado(atual.resultado_status)) return;
-  temporizadorResultado = setTimeout(async () => {
-    if(state.step !== "minhaArea") return;
-    const antes = JSON.stringify(state.tentativas.map((t) => [t.resultado_status, t.resultado_texto]));
-    await carregarMinhaArea();
-    if(state.step !== "minhaArea") return;
-    const depois = JSON.stringify(state.tentativas.map((t) => [t.resultado_status, t.resultado_texto]));
-    if(antes === depois){ agendarAtualizarResultado(); return; }
-    const rolagem = window.scrollY;
-    render();
-    window.scrollTo(0, rolagem);
-  }, INTERVALO_ATUALIZAR_MS);
-}
-
-async function irParaMinhaArea(){
-  await carregarMinhaArea();
-  state.step = state.tentativas.length ? "minhaArea" : "camada0";
-  render();
-}
-
-// Porteiro: só quem comprou entra no quiz (a função do banco responde sim ou não pelo e-mail da própria sessão).
-// As contas da casa (acesso_dados_internos) também entram, pra testar, igual à regra do banco no SQL 10.
-async function conferirCompra(){
-  try{
-    const { data, error } = await supabaseClient.rpc("comprou_assinatura_magnetica");
-    if(error) throw error;
-    if(data === true) return true;
-    const casa = await supabaseClient.rpc("e_da_casa");
-    return !casa.error && casa.data === true;
-  }catch(e){
-    console.warn("Não foi possível conferir a compra", e);
-    return false;
-  }
-}
-function renderSemCompra(){
-  return `<div class="card"><h1>Não encontramos a sua compra</h1>
-    <p>Para entrar no quiz, use o mesmo e-mail que você usou para comprar a Assinatura Magnética. Se acabou de comprar, a confirmação pode levar alguns minutos.</p>
-    <p><a href="https://pay.kiwify.com.br/fJD50tB">Quero a Assinatura Magnética</a></p>
-    <button class="opcao" onclick="sairDaConta()">Entrar com outro e-mail</button></div>`;
-}
-async function sairDaConta(){
-  try{ await supabaseClient.auth.signOut(); }catch(e){}
-  state.user = null;
-  state.step = "entrada";
-  render();
-}
-
-function renderRetomar(){
-  return `<div class="card"><h1>Você parou no meio</h1>
-    <p>Guardamos as suas respostas até aqui. Quer continuar de onde parou?</p>
-    <button onclick="continuarDeOndeParou()">Continuar de onde parei</button>
-    <button class="opcao" onclick="recomecarDoZero()">Recomeçar do zero</button>
-    ${state.tentativas.length ? `<button class="opcao" onclick="verMeuResultado()">Ver o meu resultado</button>` : ""}</div>`;
-}
-async function verMeuResultado(){
-  await irParaMinhaArea();
-}
-function continuarDeOndeParou(){
-  Object.assign(state, restaurarProgresso({}, state.progressoSalvo));
-  state.progressoSalvo = null;
-  render();
-}
-async function recomecarDoZero(){
-  await apagarProgresso();
-  state.progressoSalvo = null;
-  reiniciarRespostas();
-  state.step = "camada0";
-  render();
-}
-
-function reiniciarRespostas(){
-  const { user } = state;
-  const ultima = (state.tentativas || [])[0];
-  const camada0 = {
-    nome: state.camada0.nome,
-    whatsapp: ultima ? ultima.whatsapp : state.camada0.whatsapp,
-    area: ultima ? ultima.area_atuacao : "",
-    oQueFaz: ultima ? ultima.o_que_faz : ""
-  };
-  const tentativas = state.tentativas;
-  Object.assign(state, estadoInicial(), { user, camada0, tentativas });
-}
-
-function refazerQuiz(){
-  state.blocoAberto = null;
-  reiniciarRespostas();
-  state.step = "camada0";
-  render();
-}
-
-// Conversão mínima de Markdown para a tela (o desenho final fica para a etapa de layout).
-function markdownBasico(texto){
-  return String(texto || "").split(/\n{2,}/).map((bloco) => {
-    const linhas = bloco.split("\n");
-    if(linhas.every((l) => /^\s*[-•]\s+/.test(l))){
-      return "<ul>" + linhas.map((l) => "<li>" + inline(l.replace(/^\s*[-•]\s+/, "")) + "</li>").join("") + "</ul>";
-    }
-    return "<p>" + inline(bloco).replace(/\n/g, "<br>") + "</p>";
-  }).join("");
-}
-function inline(t){
-  return escapeHtml(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
-}
-
-function renderMinhaArea(){
-  const atual = state.tentativas.find((t) => t.atual) || state.tentativas[0];
-  const status = atual.resultado_status;
-  const titulo = tituloDoNucleo(atual.nucleo_alma, atual.nucleo_persona);
-  const secoes = dividirResultado(atual.resultado_texto, { tituloSecao2: titulo });
-  const escrevendo = aguardandoResultado(status);
-  const inteira = status === "pronto" && secoes.length > 0;
-  const comErro = status === "erro" || (status === "pronto" && !secoes.length);
-  const blocos = agruparEmBlocos(secoes);
-  const aberto = Number.isInteger(state.blocoAberto) ? blocos[state.blocoAberto] : null;
-
-  // Coluna da esquerda (17/12, decisão da Patrícia: duas colunas, frase em maiúscula).
-  const esquerda = `<aside class="painel-esq nao-imprimir">
-    ${seloAssinatura()}
-    <p class="rotulo">Assinatura Magnética</p>
-    <h1>AQUI MORA<br>O QUE JÁ&nbsp;É&nbsp;SEU</h1>
-    <div class="traco"></div>
-    <p>O que a sua leitura mostrou e o produto que você está montando.</p><p class="sem-pressa">Sem pressa: cada parte espera o&nbsp;seu&nbsp;tempo.</p>
-    <nav class="atalhos">
-      <button onclick="irParaBloco('cartao-leitura')">A sua leitura</button>
-      <button onclick="irParaBloco('cartao-produto')">Monte o seu produto</button>
-      <button onclick="abrirCorrigirDados()">Corrigir meus dados</button>
-    </nav>
-  </aside>`;
-
-  // Ficha da leitura
-  const r = podeRefazer(state.tentativas.map((t) => t.created_at));
-  const feitaEm = atual.created_at ? new Date(atual.created_at).toLocaleDateString("pt-BR") : "";
-  let ficha;
-  if(comErro){
-    const aviso = avisoLeituraIndisponivel(WHATSAPP_ATENDIMENTO);
-    ficha = `<p>${escapeHtml(aviso.texto)}</p>` +
-      (aviso.link ? `<a class="botao" href="${escapeHtml(aviso.link)}" target="_blank" rel="noopener">Falar com a Patrícia no WhatsApp</a>` : "");
-  } else {
-    ficha = `<h2 class="nome-leitura">${titulo.split(" · ").map(escapeHtml).join("<br>")}</h2>
-      <div class="chips-ficha"><span class="chip-ficha">${inteira ? "14 partes" : escrevendo ? "Sendo escrita" : "Em preparo"}</span>${feitaEm ? `<span class="chip-ficha vazado">Feita em ${feitaEm}</span>` : ""}</div>` +
-      (escrevendo ? htmlAbertura(atual) + `<p class="escrevendo">${escapeHtml(secoes.length ? ESCREVENDO_PROXIMA : ESPERA_RESULTADO)}</p>` : "") +
-      (secoes.length ? `<button class="largo" onclick="abrirBloco(0)">Ler a minha leitura</button>` : "") +
-      `<div class="dois-botoes">` +
-      (inteira ? `<button class="secundario" onclick="baixarPdf()">Baixar em PDF</button>` : "") +
-      (r.pode ? `<button class="secundario" onclick="refazerQuiz()">Refazer o quiz</button>` : "") + `</div>` +
-      (r.pode ? `<p class="dica">Você pode refazer o quiz mais ${r.restantes} ${r.restantes === 1 ? "vez" : "vezes"} neste período de 30 dias.</p>`
-              : `<p class="dica">Você poderá refazer o quiz a partir de ${new Date(r.liberaEm).toLocaleDateString("pt-BR")}.</p>`);
-  }
-  const cartaoFicha = `<section id="cartao-leitura" class="bloco-painel nao-imprimir"><h3 class="titulo-sec"><span>01</span>A sua leitura</h3><div class="card">${ficha}</div></section>`;
-
-  // A leitura em 4 blocos, ou o bloco aberto
-  let cartaoBlocos = "";
-  if(secoes.length && !aberto){
-    cartaoBlocos = `<section id="cartao-blocos" class="bloco-painel nao-imprimir"><h3 class="titulo-sec"><span>02</span>Em 4 blocos, um de cada vez</h3><div class="card">
-      <p class="dica-topo">Leia um bloco de cada vez, no seu tempo.</p><div class="grade-blocos">` +
-      blocos.map((b) => `<div class="bloco-leitura${b.secoes.length ? "" : " vazio"}"><span class="num-bloco">Bloco ${b.i + 1} · ${b.total} partes</span>
-        <h3>${escapeHtml(b.titulo)}</h3>
-        <ul>${BLOCOS_LEITURA[b.i].secoes.map((n) => `<li>${escapeHtml(TITULOS_SECOES[n - 1] || "")}</li>`).join("")}</ul>` +
-        (b.secoes.length ? `<button onclick="abrirBloco(${b.i})">Ler este bloco</button>` : `<p class="dica">Sendo escrito. Aparece aqui sozinho.</p>`) + `</div>`).join("") +
-      `</div></div></section>`;
-  } else if(aberto){
-    const prox = blocos[aberto.i + 1];
-    cartaoBlocos = `<section id="cartao-blocos" class="bloco-painel nao-imprimir"><h3 class="titulo-sec"><span>02</span>Bloco ${aberto.i + 1} de 4</h3><div class="card leitura-bloco">
-      <h2>${escapeHtml(aberto.titulo)}</h2>` +
-      aberto.secoes.map((s) => `<article class="secao-leitura${s.n === 14 ? " carta-leitura" : ""}"><p class="num-secao">Parte ${s.n} de 14</p><h3>${escapeHtml(s.titulo)}</h3>${markdownRico(s.corpo, { abertura: s.n !== 14 })}</article>`).join("") +
-      (aberto.pronto ? "" : `<p class="escrevendo">${escapeHtml(ESCREVENDO_PROXIMA)}</p>`) +
-      `<div class="dois-botoes"><button class="secundario" onclick="fecharBloco()">Voltar aos blocos</button>` +
-      (prox && prox.secoes.length ? `<button onclick="abrirBloco(${prox.i})">Próximo bloco: ${escapeHtml(prox.titulo)}</button>` : "") +
-      `</div></div></section>`;
-  }
-
-  // Versão pro PDF: a leitura inteira, em ordem (só aparece na impressão).
-  const paraPdf = inteira ? `<div class="so-no-pdf"><p><strong>Assinatura Magnética</strong> · leitura de ${escapeHtml(nomeDaCliente())}</p><h1>${escapeHtml(titulo)}</h1>` +
-    secoes.map((s) => `<section class="secao-pdf${s.n === 14 ? " carta-leitura" : ""}"><h2>${escapeHtml(s.titulo)}</h2>${markdownRico(s.corpo, { abertura: s.n !== 14 })}</section>`).join("") + `</div>` : "";
-
-  const cartaoProduto = `<section id="cartao-produto" class="bloco-painel nao-imprimir"><h3 class="titulo-sec"><span>03</span>Monte o seu produto</h3>${renderCartaoProduto(inteira)}</section>`;
-
-  const cartaoConheca = `<section id="cartao-conheca" class="bloco-painel nao-imprimir portas-escuras"><h3 class="titulo-sec"><span>04</span>Conheça também</h3>${htmlPortasGrade()}</section>`;
-
-  const extras = extrasValidos(EXTRAS_MINHA_AREA);
-  const cartaoExtras = extras.length
-    ? `<section class="bloco-painel nao-imprimir"><h3 class="titulo-sec"><span>05</span>Seus extras</h3><div class="card">` + extras.map((e) =>
-        `<div class="extra"><h3>${escapeHtml(e.titulo)}</h3><p>${escapeHtml(e.descricao)}</p>` +
-        (e.rotulo ? `<p><strong>${escapeHtml(e.rotulo)}</strong></p>` : "") +
-        `<a href="${escapeHtml(e.link)}" target="_blank" rel="noopener">Conhecer</a></div>`).join("") + `</div></section>`
-    : "";
-
-  return `<div class="painel">${esquerda}<main class="painel-dir"><h2 class="ola nao-imprimir">${nomeDaCliente() ? `Oi, <span class="nome-ola">${escapeHtml(nomeDaCliente().toLocaleUpperCase("pt-BR"))}</span>.` : "Oi."}</h2>${cartaoFicha}${cartaoBlocos}${cartaoProduto}${cartaoConheca}${cartaoExtras}${paraPdf}</main></div>`;
-}
-function abrirBloco(i){ state.blocoAberto = i; render(); irParaBloco("cartao-blocos"); }
-function fecharBloco(){ state.blocoAberto = null; render(); irParaBloco("cartao-blocos"); }
-function irParaBloco(id){ const el = document.getElementById(id); if(el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
-
-// Abertura imediata: só enquanto a leitura completa está sendo escrita.
-function htmlAbertura(atual){
-  const ab = aberturaImediata(atual.nucleo_alma, atual.nucleo_persona);
-  if(!ab) return "";
-  return `<div class="abertura nao-imprimir"><p><em>${escapeHtml(ab.intro)}</em></p>
-    <p><strong>Por dentro, ${escapeHtml(ab.dentro.nome)}.</strong> ${escapeHtml(ab.dentro.texto)}</p>
-    <p><strong>Por fora, ${escapeHtml(ab.fora.nome)}.</strong> ${escapeHtml(ab.fora.texto)}</p><hr></div>`;
-}
-
-// ---------------------------------------------------------------------------
-// Construtor "Monte o seu produto" (texto v3, 14/12): 6 etapas + fechamento.
-// As regras e os textos ficam em quiz-pago-construtor.js. Aqui é só a tela.
-// O kit (sugestões) é preparado pela função construtor-quiz; as respostas são salvas pela função quiz_pago_construtor_salvar.
-function consVazio(){ return { respostaId: null, r: respostasVazias(), kit: null, kitStatus: "pendente", cartas: [], etapa: 0, ocupado: false, erro: "", salvo: "", kitChegou: false }; }
-
-async function carregarConstrutor(){
-  const atual = (state.tentativas || []).find((t) => t.atual) || (state.tentativas || [])[0];
-  if(!state.cons || !atual || state.cons.respostaId !== atual.id) state.cons = consVazio();
-  if(!atual || !atual.id) return;
-  state.cons.respostaId = atual.id;
-  try{
-    const { data, error } = await supabaseClient.from("quiz_pago_construtor")
-      .select("kit, kit_status, respostas, cartas").eq("resposta_id", atual.id).maybeSingle();
-    if(!error && data){
-      state.cons.r = normalizarRespostas(data.respostas);
-      state.cons.kit = data.kit || null;
-      state.cons.kitStatus = data.kit_status;
-      state.cons.cartas = Array.isArray(data.cartas) ? data.cartas : [];
-    }
-  }catch(e){ console.warn("Construtor não carregou", e); }
-  if(atual.resultado_status === "pronto" && atual.resultado_texto && state.cons.kitStatus !== "pronto" && state.cons.kitStatus !== "erro") pedirKit();
-}
-
-async function chamarConstrutor(corpo){
-  try{
-    const { data, error } = await supabaseClient.functions.invoke("construtor-quiz", { body: corpo });
-    if(error){
-      let msg = "Não consegui agora. Tente de novo em instantes.";
-      try{ const j = await error.context.json(); if(j && j.erro) msg = j.erro; }catch(_){}
-      return { erro: msg };
-    }
-    return data || {};
-  }catch(e){
-    console.warn("Construtor indisponível", e);
-    return { erro: "Não consegui agora. Tente de novo em instantes." };
-  }
-}
-
-// Pede o kit (uma vez por minuto no máximo) e acompanha até ficar pronto.
-let ultimoPedidoKit = 0, temporizadorKit;
-async function pedirKit(){
-  if(Date.now() - ultimoPedidoKit < 60000) { acompanharKit(); return; }
-  ultimoPedidoKit = Date.now();
-  const r = await chamarConstrutor({ acao: "kit" });
-  if(r.kit_status) state.cons.kitStatus = r.kit_status;
-  acompanharKit();
-}
-function acompanharKit(){
-  clearTimeout(temporizadorKit);
-  if(!state.cons || state.cons.kitStatus === "pronto" || state.cons.kitStatus === "erro") return;
-  temporizadorKit = setTimeout(async () => {
-    const { data } = await supabaseClient.from("quiz_pago_construtor").select("kit, kit_status").eq("resposta_id", state.cons.respostaId).maybeSingle();
-    if(data){
-      state.cons.kitStatus = data.kit_status;
-      if(data.kit_status === "pronto"){
-        state.cons.kit = data.kit;
-        if(state.step === "construtor"){ state.cons.kitChegou = true; mostrarAvisoKit(); }
-        return;
-      }
-      if(data.kit_status === "pendente"){ pedirKit(); return; }
-    }
-    acompanharKit();
-  }, 10000);
-}
-function mostrarAvisoKit(){
-  const el = document.getElementById("aviso-kit");
-  if(el) el.innerHTML = `<p class="aviso">As sugestões feitas a partir da sua leitura chegaram. <button class="mini" onclick="usarKit()">Mostrar agora</button></p>`;
-}
-function usarKit(){ state.cons.kitChegou = false; prepararEtapa(state.cons.etapa); renderMantendo(); }
-
-// ---- comunicação das etapas 6 e 7: escrita pela IA a partir do produto montado (16/12) ----
-let temporizadorCom, comPedidaEm = 0;
-async function pedirComunicacao(){
-  const c = state.cons;
-  if(!c || c.kitStatus !== "pronto") return;
-  if(situacaoDaComunicacao(c.r, c.kit) !== "falta") return;
-  if(c.comGerando && Date.now() - comPedidaEm < 240000){ acompanharComunicacao(); return; }
-  comPedidaEm = Date.now();
-  c.comGerando = true; c.comErrosAntes = (c.kit && c.kit.comunicacao_erros) || 0;
-  atualizarAvisoComunicacao();
-  await salvarConstrutorAgora();
-  const r = await chamarConstrutor({ acao: "comunicacao" });
-  if(r.erro || (r.com_status && r.com_status !== "gerando")){ c.comGerando = false; atualizarAvisoComunicacao(); return; }
-  acompanharComunicacao();
-}
-function acompanharComunicacao(){
-  clearTimeout(temporizadorCom);
-  temporizadorCom = setTimeout(async () => {
-    const c = state.cons;
-    const { data } = await supabaseClient.from("quiz_pago_construtor").select("kit").eq("resposta_id", c.respostaId).maybeSingle();
-    if(data && data.kit){
-      c.kit = data.kit;
-      const sit = situacaoDaComunicacao(c.r, c.kit);
-      const errou = (c.kit.comunicacao_erros || 0) > (c.comErrosAntes || 0);
-      if(sit === "pronta" || errou || sit === "erro"){
-        c.comGerando = false;
-        if(sit === "pronta" && (state.cons.etapa === 6 || state.cons.etapa === 7)){ prepararEtapa(state.cons.etapa); state.cons.comChegou = false; renderMantendo(); return; }
-        atualizarAvisoComunicacao();
-        return;
-      }
-    }
-    acompanharComunicacao();
-  }, 8000);
-}
-function htmlAvisoComunicacao(){
-  const c = state.cons;
-  if(c.comGerando) return `<p class="aviso">Estou escrevendo a sua comunicação a partir do produto que você montou. Leva cerca de 1 minuto. Os campos chegam preenchidos pra você só ajustar, então espere um pouquinho antes de escrever.</p>`;
-  if(c.comTrocados && c.comTrocados.length) return `<p class="aviso">Atualizei ${escapeHtml(listaEmFrase(c.comTrocados))} pro seu produto como ele está agora. O que você escreveu com as suas palavras ficou como estava.${c.comChegou ? ` <button class="mini" onclick="mostrarComunicacao()">Mostrar agora</button>` : ""}</p>`;
-  if(c.comChegou) return `<p class="aviso">As sugestões feitas a partir do seu produto chegaram. <button class="mini" onclick="mostrarComunicacao()">Mostrar agora</button></p>`;
-  const sit = situacaoDaComunicacao(c.r, c.kit);
-  if(sit === "erro") return `<p class="aviso">Não consegui preparar as sugestões desta vez. Escreva com as suas palavras, e o resto do construtor segue funcionando.</p>`;
-  if(sit === "desatualizada") return `<p class="aviso">Você mudou o produto depois que as sugestões foram escritas. Confira se os textos ainda falam do produto como ele está agora.</p>`;
-  return "";
-}
-function atualizarAvisoComunicacao(){
-  const el = document.getElementById("aviso-kit");
-  if(el && (state.cons.etapa === 6 || state.cons.etapa === 7)) el.innerHTML = htmlAvisoComunicacao();
-}
-function mostrarComunicacao(){ state.cons.comChegou = false; renderMantendo(); }
-
-// ---- caminhos dentro das respostas ("e4.partes.2") ----
-function lerCaminho(caminho){ return caminho.split(".").reduce((o, k) => (o == null ? undefined : o[k]), state.cons.r); }
-function gravarCaminho(caminho, valor){
-  const partes = caminho.split(".");
-  let o = state.cons.r;
-  for(let i = 0; i < partes.length - 1; i++){ if(o[partes[i]] == null) o[partes[i]] = {}; o = o[partes[i]]; }
-  o[partes[partes.length - 1]] = valor;
-}
-function idDe(caminho){ return "c-" + caminho.replace(/\./g, "-"); }
-
-// ---- salvar (espera 0,8 s depois da última mudança) ----
-let temporizadorSalvarCons;
-function salvarConstrutorDepois(){
-  clearTimeout(temporizadorSalvarCons);
-  marcarSalvo("Salvando...");
-  temporizadorSalvarCons = setTimeout(salvarConstrutorAgora, 800);
-}
-async function salvarConstrutorAgora(){
-  clearTimeout(temporizadorSalvarCons);
-  if(!state.cons || !state.cons.respostaId) return;
-  try{
-    const { error } = await supabaseClient.rpc("quiz_pago_construtor_salvar", { p_resposta: state.cons.respostaId, p_respostas: state.cons.r });
-    if(error) throw error;
-    marcarSalvo("Tudo salvo.");
-  }catch(e){
-    console.warn("Construtor não salvo", e);
-    marcarSalvo("Não consegui salvar agora. Vou tentar de novo na próxima mudança.");
-  }
-}
-function marcarSalvo(t){ state.cons.salvo = t; const el = document.getElementById("salvo"); if(el) el.textContent = t; }
-
-// ---- mudanças vindas da tela ----
-function atualizarCampo(caminho, valor){ gravarCaminho(caminho, valor); salvarConstrutorDepois(); atualizarAoVivo(); }
-function definir(caminho, valor){ gravarCaminho(caminho, valor); depoisDeEscolher(); salvarConstrutorDepois(); renderMantendo(); }
-function alternarItem(caminho, valor){
-  const lista = (lerCaminho(caminho) || []).slice();
-  const i = lista.indexOf(valor);
-  if(i >= 0) lista.splice(i, 1); else lista.push(valor);
-  gravarCaminho(caminho, lista); depoisDeEscolher(); salvarConstrutorDepois(); renderMantendo();
-}
-function alternarChip(caminho, indice){ alternarItem(caminho, (state.cons.chips[caminho] || [])[indice]); }
-function escolherChip(caminho, indice){ definir(caminho, (state.cons.chips[caminho] || [])[indice]); }
-function acrescentarItem(caminho){
-  const campo = document.getElementById(idDe(caminho) + "-novo");
-  const t = campo ? campo.value.trim() : "";
-  if(!t) return;
-  const lista = (lerCaminho(caminho) || []).slice();
-  if(!lista.includes(t)) lista.push(t);
-  gravarCaminho(caminho, lista); salvarConstrutorDepois(); renderMantendo();
-}
-function maisLinha(caminho){ const l = (lerCaminho(caminho) || []).slice(); l.push(""); gravarCaminho(caminho, l); salvarConstrutorDepois(); renderMantendo(); }
-function tirarLinha(caminho, i){ const l = (lerCaminho(caminho) || []).slice(); l.splice(i, 1); gravarCaminho(caminho, l); salvarConstrutorDepois(); renderMantendo(); }
-// Se a ideia "de começar amanhã" foi desmarcada, a escolha volta a ficar em aberto.
-function depoisDeEscolher(){
-  const e2 = state.cons.r.e2;
-  if(e2.primeira && e2.primeira !== "propria" && !e2.marcadas.includes(e2.primeira)) e2.primeira = "";
-  if(e2.primeira === "propria" && !e2.propria.trim()) e2.primeira = "";
-}
-function renderMantendo(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
-
-// ---- peças da tela ----
-function htmlChipsVarios(caminho, sugestoes, rotuloNovo){
-  const escolhidos = lerCaminho(caminho) || [];
-  const todos = [...new Set([...(sugestoes || []), ...escolhidos])];
-  state.cons.chips[caminho] = todos;
-  return `<div class="chips">${todos.map((s, i) => `<button class="chip${escolhidos.includes(s) ? " sel" : ""}" onclick="alternarChip('${caminho}', ${i})">${escapeHtml(s)}</button>`).join("")}</div>
-    <div class="linha-nova"><input id="${idDe(caminho)}-novo" placeholder="${escapeHtml(rotuloNovo || "Escreva com as suas palavras")}" onkeydown="if(event.key==='Enter')acrescentarItem('${caminho}')"><button class="mini" onclick="acrescentarItem('${caminho}')">Acrescentar</button></div>`;
-}
-function htmlChipsUm(caminho, sugestoes, linhas, placeholder){
-  const valor = lerCaminho(caminho) || "";
-  state.cons.chips[caminho] = (sugestoes || []).slice();
-  const chips = (sugestoes || []).length
-    ? `<div class="chips">${sugestoes.map((s, i) => `<button class="chip${valor === s ? " sel" : ""}" onclick="escolherChip('${caminho}', ${i})">${escapeHtml(s)}</button>`).join("")}</div><p class="dica">Toque numa sugestão e ajuste com as suas palavras.</p>`
-    : "";
-  return chips + campoLivre(caminho, linhas, placeholder);
-}
-function campoLivre(caminho, linhas, placeholder){
-  const valor = lerCaminho(caminho) || "";
-  return linhas > 1
-    ? `<textarea id="${idDe(caminho)}" rows="${linhas}" placeholder="${escapeHtml(placeholder || "")}" oninput="atualizarCampo('${caminho}', this.value)">${escapeHtml(valor)}</textarea>`
-    : `<input id="${idDe(caminho)}" value="${escapeHtml(valor)}" placeholder="${escapeHtml(placeholder || "")}" oninput="atualizarCampo('${caminho}', this.value)">`;
-}
-function htmlSimNao(caminho, pergunta){
-  const v = lerCaminho(caminho);
-  return `<div class="simnao"><span>${escapeHtml(pergunta)}</span>
-    <button class="chip${v === "sim" ? " sel" : ""}" onclick="definir('${caminho}', 'sim')">Sim</button>
-    <button class="chip${v === "nao" ? " sel" : ""}" onclick="definir('${caminho}', 'nao')">Não</button></div>`;
-}
-function htmlOpcoes(caminho, espelho){
-  const v = lerCaminho(caminho);
-  return `<p class="pergunta-espelho">${escapeHtml(espelho.pergunta)}</p><div class="chips">${espelho.opcoes.map((o) =>
-    `<button class="chip${v === o.valor ? " sel" : ""}" onclick="definir('${caminho}', '${o.valor}')">${escapeHtml(o.texto)}</button>`).join("")}</div>`;
-}
-function htmlLinhas(caminho, placeholder, rotuloMais){
-  const lista = lerCaminho(caminho) || [];
-  return `<ol class="linhas">${lista.map((t, i) => `<li><input value="${escapeHtml(t)}" placeholder="${escapeHtml(placeholder)}" oninput="atualizarCampo('${caminho}.${i}', this.value)"><button class="mini tirar" title="Tirar" onclick="tirarLinha('${caminho}', ${i})">×</button></li>`).join("")}</ol>
-    <button class="mini" onclick="maisLinha('${caminho}')">${escapeHtml(rotuloMais)}</button>`;
-}
-function rotulo(t, extra){ return `<label>${escapeHtml(t)}${extra ? ` <span class="opcional">${escapeHtml(extra)}</span>` : ""}</label>`; }
-
-// Preenche, na primeira vez, os campos que já vêm prontos do kit (a aluna ajusta depois).
-function prepararEtapa(n){
-  const r = state.cons.r, kit = state.cons.kit || {}, com = comunicacaoDoKit(kit) || {};
-  const ideia = ideiaEscolhida(r, kit);
-  let mudou = false;
-  if(n === 4 && ideia && !r.e4.partes.length && (ideia.partes || []).length){ r.e4.partes = ideia.partes.slice(); mudou = true; }
-  if(n === 5 && ideia && !r.e5.incluido.length && (ideia.incluido || []).length){ r.e5.incluido = ideia.incluido.slice(); mudou = true; }
-  // 16/12: nenhum campo começa vazio. Tom e história chegam com as sugestões da leitura, pra ela ajustar.
-  if(n === 6){
-    if(!r.e6.tom.length && (kit.tom || []).length){ r.e6.tom = kit.tom.slice(0, 3); mudou = true; }
-    if(!preenchido(r.e6.historia) && (kit.historias || [])[0]){ r.e6.historia = kit.historias[0]; mudou = true; }
-  }
-  // 16/12: os rascunhos da IA entram nos campos vazios e nos que a aluna não mexeu (troca automática).
-  if((n === 6 || n === 7) && comunicacaoDoKit(kit)){
-    const res = aplicarComunicacao(r, comunicacaoDoKit(kit));
-    if(res){ mudou = true; if(res.trocados.length) state.cons.comTrocados = res.trocados; }
-  }
-  if(n === 7){
-    // 16/12: nenhum campo começa vazio. A colheita chega com a 1ª opção, que já tem descanso.
-    if(!preenchido(r.e7.colheita)){ r.e7.colheita = OPCOES_COLHEITA[0]; mudou = true; }
-    // Semanas e tarefas por semana nascem do tempo que ela marcou no quiz; depois ela ajusta.
-    if(!(Number(r.e7.por_semana) > 0)){
-      const sug = sugestaoPorTempo(limitesDaLeitura());
-      r.e7.por_semana = sug.tarefas;
-      FASES_CICLO.forEach((f) => { if(!r.e7.semanas[f.chave]) r.e7.semanas[f.chave] = sug.semanas; });
-      mudou = true;
-    }
-    // 16/12: se as tarefas não cabem, as semanas crescem até caber (nunca diminuem).
-    if(ajustarSemanas(r)) mudou = true;
-  }
-  if(mudou) salvarConstrutorDepois();
-}
-function limitesDaLeitura(){
-  const atual = (state.tentativas || []).find((t) => t.atual) || (state.tentativas || [])[0];
-  return (atual && atual.limites_hoje) || {};
-}
-
-// ---- navegação ----
-async function abrirConstrutor(){
-  if(!state.cons) await carregarConstrutor();
-  const n = proximaEtapa(state.cons.r, state.cons.kit);
-  const comecou = state.cons.r.e1.buscam.length || state.cons.r.e1.naturalidade.length;
-  irParaEtapa(comecou ? n : 0);
-}
-function irParaEtapa(n){
-  if(n >= 1 && n <= ETAPA_FECHAMENTO && situacaoDaEtapaConstrutor(n, state.cons.r, state.cons.kit) === "bloqueada") return;
-  state.cons.etapa = n; state.cons.erro = ""; state.cons.chips = {};
-  state.cons.comTrocados = null;
-  if(n >= 1 && n <= TOTAL_ETAPAS) prepararEtapa(n);
-  if(n === 6 || n === 7) pedirComunicacao();
-  state.step = "construtor";
-  render();
-  window.scrollTo(0, 0);
-}
-async function sairDoConstrutor(){
-  await salvarConstrutorAgora();
-  state.step = "minhaArea";
-  render();
-  window.scrollTo(0, 0);
-}
-
-// ---- telas ----
-function renderConstrutor(){
-  state.cons.chips = state.cons.chips || {};
-  const n = state.cons.etapa;
-  const miolo = n === 0 ? renderAberturaConstrutor() : n === ETAPA_FECHAMENTO ? renderFechamento() : renderEtapaConstrutor(n);
-  // Mesmo painel da Minha área (17/12): esquerda fixa, sem lista de etapas (decisão da Patrícia: nada de abas).
-  return `<div class="painel"><aside class="painel-esq nao-imprimir">
-    ${seloAssinatura()}
-    <p class="rotulo">Assinatura Magnética</p>
-    <h1>O QUE LEVA<br>A SUA&nbsp;ASSINATURA</h1>
-    <div class="traco"></div>
-    <p>Sete etapas pra transformar a sua leitura em produto, uma de cada vez.</p><p class="sem-pressa">Tudo o que você escreve fica salvo. Pode parar e voltar quando&nbsp;quiser.</p>
-    <nav class="atalhos"><button onclick="sairDoConstrutor()">Voltar pra Minha área</button></nav>
-  </aside><main class="painel-dir">${miolo}<p class="so-celular nao-imprimir"><button class="secundario" onclick="sairDoConstrutor()">Voltar pra Minha área</button></p></main></div>`;
-}
-
-function htmlTrilha(atual){
-  const r = state.cons.r, kit = state.cons.kit;
-  const itens = [...ETAPAS_CONSTRUTOR.map((e) => ({ n: e.n, t: e.titulo })), { n: ETAPA_FECHAMENTO, t: "Fechamento" }];
-  const rotulos = { concluida: "Feita", disponivel: "Disponível", bloqueada: "Ainda fechada" };
-  const lista = itens.map((i) => {
-    const s = situacaoDaEtapaConstrutor(i.n, r, kit);
-    const marca = i.n === atual ? " atual" : "";
-    return `<button class="linha-etapa s-${s}${marca}" ${s === "bloqueada" ? "disabled" : `onclick="irParaEtapa(${i.n})"`}>
-      <span class="num-etapa">${i.n === ETAPA_FECHAMENTO ? "✦" : i.n}</span><span class="nome-etapa">${escapeHtml(i.t)}</span><span class="situacao s-${s}">${i.n === atual ? "Você está aqui" : rotulos[s]}</span></button>`;
-  }).join("");
-  const qual = atual === ETAPA_FECHAMENTO ? "Fechamento" : `Etapa ${atual} de ${TOTAL_ETAPAS}`;
-  return `<div class="topo-construtor nao-imprimir"><p class="etapa">${qual}</p>${barraProgresso(Math.min(atual, TOTAL_ETAPAS), TOTAL_ETAPAS)}
-    <details class="lista-etapas"><summary>Ver as 7 etapas</summary><div class="lista-linhas">${lista}</div></details></div>`;
-}
-
-function renderAberturaConstrutor(){
-  const a = ABERTURA_CONSTRUTOR;
-  return `<div class="card construtor"><h1 class="titulo-etapa">${escapeHtml(a.titulo)}</h1><p>${escapeHtml(a.texto)}</p>
-    <div class="pra-comecar"><p class="rotulo-caixa">No fim, você tem</p><ul class="marcadores checks">${a.noFim.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
-    <p class="dica">${escapeHtml(a.tempo)}</p>
-    <button class="largo" onclick="irParaEtapa(${proximaEtapa(state.cons.r, state.cons.kit)})">Começar</button></div>`;
-}
-
-function renderEtapaConstrutor(n){
-  const e = ETAPAS_CONSTRUTOR.find((x) => x.n === n);
-  const kit = state.cons.kit || {};
-  const esperando = state.cons.kitStatus !== "pronto" && state.cons.kitStatus !== "erro";
-  const espelho = kit.espelhos && kit.espelhos[n];
-  const completa = etapaCompleta(n, state.cons.r, kit);
-  return `<div class="card construtor">${htmlTrilha(n)}
-    <h1 class="titulo-etapa">${escapeHtml(e.titulo)}</h1>
-    <div id="aviso-kit">${n >= 6 ? htmlAvisoComunicacao() : esperando ? `<p class="aviso">Estou preparando sugestões feitas a partir da sua leitura. Elas aparecem aqui em instantes, e você já pode ir escrevendo com as suas palavras.</p>` : ""}</div>
-    ${espelho ? `<div class="espelho"><p class="etapa">A sua leitura já sabe</p><p>${escapeHtml(espelho)}</p></div>` : ""}
-    <div class="pra-comecar"><p class="rotulo-caixa">Pra começar</p><p>${escapeHtml(e.ensino)}</p></div>
-    <details class="raso"><summary>Onde costuma ficar raso</summary><ul>${e.raso.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul></details>
-    <div class="campos">${camposDaEtapa(n)}</div>
-    <div class="frase-viva"><p class="rotulo-caixa">Assim está ficando</p><div id="frase">${htmlFrase(n)}</div></div>
-    <div id="avisos">${htmlAvisos(n)}</div>
-    <div class="navegar">
-      <button class="secundario" onclick="irParaEtapa(${n - 1})">Voltar</button>
-      <button id="seguir" ${completa ? "" : "disabled"} onclick="irParaEtapa(${n + 1})">${n === TOTAL_ETAPAS ? "Ir para o fechamento" : "Continuar"}</button>
-    </div>
-    <p class="dica" id="falta">${completa ? "" : "Pra seguir, falta: " + listaEmFrase(oQueFalta(n, state.cons.r, state.cons.kit)) + "."}</p>
-    <p class="salvo" id="salvo">${escapeHtml(state.cons.salvo || "")}</p>
-  </div>`;
-}
-
-function htmlCiclo(r){
-  return `<div class="ciclo">${cicloEmTexto(r).map((f) =>
-    `<div class="fase"><strong>${escapeHtml(f.titulo)}</strong><span>${escapeHtml(f.periodo)}</span><span>${escapeHtml(f.texto)}</span></div>`).join("")}</div>`;
-}
-function htmlCronograma(r){
-  return `<div class="cronograma">${cronograma(r).map((s) =>
-    `<div class="semana-cron${s.passou ? " passou" : ""}"><strong>Semana ${s.numero}</strong> · ${escapeHtml(s.periodo)} · ${escapeHtml(s.fase)}
-      ${s.tarefas.length ? `<ul>${s.tarefas.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : `<p class="dica">Sem tarefa nesta semana.</p>`}</div>`).join("")}</div>`;
-}
-function htmlFrase(n){
-  if(n === 7) return htmlCiclo(state.cons.r) + `<p class="etapa">Semana a semana</p>` + htmlCronograma(state.cons.r);
-  return `<p>${escapeHtml(fraseDaEtapa(n, state.cons.r, state.cons.kit))}</p>`;
-}
-function htmlAvisos(n){
-  const r = state.cons.r;
-  const a = avisosDaEtapa(n, r, limitesDaLeitura());
-  if(!a.length) return "";
-  const botoes = [];
-  // Os textos do produto atual existem e algum campo ainda não fala dele: oferece a troca.
-  const com = comunicacaoDoKit(state.cons.kit);
-  if((n === 6 || n === 7) && textosSemONome(n, r).length && com && situacaoDaComunicacao(r, state.cons.kit) === "pronta")
-    botoes.push(`<button class="mini" onclick="usarTextosNovos(${n})">Usar os textos do produto novo</button>`);
-  if(n === 7 && cronograma(r).some((s) => s.passou))
-    botoes.push(`<button class="mini" onclick="aumentarSemanas()">Aumentar as semanas</button>`);
-  return `<ul class="avisos">${a.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` + (botoes.length ? `<p class="acoes-aviso">${botoes.join(" ")}</p>` : "");
-}
-// Troca os textos da etapa pelos que a IA escreveu pro produto como ele está agora.
-function usarTextosNovos(n){
-  const r = state.cons.r, com = comunicacaoDoKit(state.cons.kit);
-  if(!com) return;
-  if(!confirm("Os textos desta etapa vão ser trocados pelos que foram escritos pro seu produto atual. O que você escreveu nesses campos sai. Quer trocar?")) return;
-  if(n === 6){
-    if(com.apresentacao) r.e6.apresentacao = com.apresentacao;
-    if((com.bios || [])[0]) r.e6.bio = com.bios[0];
-    const posts = (com.posts || []).slice(0, MAX_POSTS);
-    if(posts.length) r.e6.posts = posts.map((p, i) => ({ do_kit: i, tema: p.tema, texto: textoDoPostDoKit(p) }));
-  }
-  if(n === 7){
-    if(com.caminho && com.caminho.tipo) r.e7.caminho = com.caminho.tipo;
-    if(com.canais && (com.canais.lista || []).length) r.e7.canais = com.canais.lista.slice(0, MAX_CANAIS);
-    if(com.convite) r.e7.convite = com.convite;
-    FASES_CICLO.forEach((f) => { const t = (com.tarefas && com.tarefas[f.chave]) || []; if(t.length) r.e7.tarefas[f.chave] = t.slice(); });
-    ajustarSemanas(r);
-  }
-  salvarConstrutorDepois();
-  renderMantendo();
-}
-function aumentarSemanas(){
-  if(ajustarSemanas(state.cons.r)){ salvarConstrutorDepois(); renderMantendo(); }
-}
-function atualizarAoVivo(){
-  const n = state.cons.etapa;
-  if(n < 1 || n > TOTAL_ETAPAS) return;
-  const f = document.getElementById("frase"); if(f) f.innerHTML = htmlFrase(n);
-  const a = document.getElementById("avisos"); if(a) a.innerHTML = htmlAvisos(n);
-  const completa = etapaCompleta(n, state.cons.r, state.cons.kit);
-  const s = document.getElementById("seguir"); if(s) s.disabled = !completa;
-  const fa = document.getElementById("falta"); if(fa) fa.textContent = completa ? "" : "Pra seguir, falta: " + listaEmFrase(oQueFalta(n, state.cons.r, state.cons.kit)) + ".";
-  const b = document.getElementById("bio-cont");
-  if(b){ const t = (state.cons.r.e6.bio || "").length; b.textContent = t + " de " + LIMITE_BIO + " caracteres"; b.className = "contador" + (t > LIMITE_BIO ? " passou" : ""); }
-  const ap = document.getElementById("apresentacao-cont");
-  if(ap){ const p = contarPalavrasSimples(state.cons.r.e6.apresentacao); ap.textContent = p + " palavras"; ap.className = "contador" + (p > 200 ? " passou" : ""); }
-}
-
-// ---- posts da etapa 6: ela marca até 3 do kit ou escreve os dela ----
-function textoDoPostDoKit(p){ return [p.abertura, p.desenvolvimento, p.fechamento].filter(Boolean).join("\n\n"); }
-function alternarPostDoKit(i){
-  const p = ((comunicacaoDoKit(state.cons.kit) || {}).posts || [])[i];
-  if(!p) return;
-  const posts = state.cons.r.e6.posts;
-  const k = posts.findIndex((x) => x.do_kit === i);
-  if(k >= 0) posts.splice(k, 1); else posts.push({ do_kit: i, tema: p.tema, texto: textoDoPostDoKit(p) });
-  salvarConstrutorDepois(); renderMantendo();
-}
-function usarApresentacaoSugerida(){
-  const com = comunicacaoDoKit(state.cons.kit) || {};
-  if(!com.apresentacao) return;
-  const atual = (state.cons.r.e6.apresentacao || "").trim();
-  if(atual && atual !== com.apresentacao && !confirm("Isso troca o texto que está no campo pela sugestão. Quer trocar?")) return;
-  state.cons.r.e6.apresentacao = com.apresentacao; salvarConstrutorDepois(); renderMantendo();
-}
-function escreverPostProprio(){ state.cons.r.e6.posts.push({ do_kit: null, tema: "", texto: "" }); salvarConstrutorDepois(); renderMantendo(); }
-function tirarPost(k){ state.cons.r.e6.posts.splice(k, 1); salvarConstrutorDepois(); renderMantendo(); }
-
-function camposDaEtapa(n){
-  const r = state.cons.r, kit = state.cons.kit || {};
-  const ideia = ideiaEscolhida(r, kit);
-  if(n === 1){
-    return rotulo("O que as suas clientes vêm buscar com você") + htmlChipsVarios("e1.buscam", kit.buscam, "Escreva outra coisa que elas vêm buscar") +
-      rotulo("O que você faz com naturalidade e as pessoas acham difícil") + htmlChipsVarios("e1.naturalidade", kit.naturalidade, "Escreva outra coisa que você faz com naturalidade") +
-      rotulo("Uma frase que alguma cliente já disse sobre você", "(opcional)") + `<p class="dica">Procure nos prints de WhatsApp, nos depoimentos, nos comentários e nos áudios que você já recebeu. Vale uma frase curta, do jeito que ela falou, mesmo que pareça simples: “você explica de um jeito que eu entendo”, “depois de falar com você fiquei mais leve”.</p>` + campoLivre("e1.frase_cliente", 2, "Ex.: “Com você eu finalmente entendi”");
-  }
-  if(n === 2){
-    const ideias = kit.ideias || [];
-    const cartao = (i, k) => {
-      const id = "k" + k, marcada = r.e2.marcadas.includes(id);
-      return `<div class="ideia${marcada ? " marcada" : ""}"><p><strong>${escapeHtml(i.nome)}</strong> · ${escapeHtml(i.formato)}${i.da_leitura ? ` <span class="selo">da sua leitura</span>` : ""}</p>
-        ${i.resumo ? `<p>${escapeHtml(i.resumo)}</p>` : ""}
-        <button class="chip${marcada ? " sel" : ""}" onclick="alternarItem('e2.marcadas', '${id}')">${marcada ? "Quero criar" : "Marcar: quero criar"}</button></div>`;
-    };
-    const daLeitura = ideias.map((i, k) => (i.da_leitura ? cartao(i, k) : "")).join("");
-    const outros = ideias.map((i, k) => (i.da_leitura ? "" : cartao(i, k))).join("");
-    const opcoesAmanha = [...r.e2.marcadas.filter((id) => id !== "propria").map((id) => ({ id, nome: (ideias[Number(id.slice(1))] || {}).nome })).filter((x) => x.nome),
-      ...(r.e2.propria.trim() ? [{ id: "propria", nome: r.e2.propria.trim() }] : [])];
-    return (daLeitura ? rotulo("Da sua leitura") + daLeitura : "") +
-      (outros ? rotulo("Outros caminhos que combinam com o seu jeito") + outros : "") +
-      rotulo("Uma ideia sua", "(opcional)") + `<textarea rows="2" placeholder="Escreva aqui uma ideia de produto que já mora em você" onchange="definir('e2.propria', this.value)">${escapeHtml(r.e2.propria)}</textarea>` +
-      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p><p class="pergunta-espelho">${escapeHtml(ESPELHO_IDEIA)}</p>` +
-      (opcoesAmanha.length ? `<div class="chips">${opcoesAmanha.map((o) => `<button class="chip${r.e2.primeira === o.id ? " sel" : ""}" onclick="definir('e2.primeira', '${o.id}')">${escapeHtml(o.nome)}</button>`).join("")}</div>`
-        : `<p class="dica">Marque pelo menos uma ideia, ou escreva a sua, pra escolher aqui.</p>`) + `</div>`;
-  }
-  if(n === 3){
-    return rotulo("Dores que a sua cliente vive") + htmlChipsVarios("e3.dores", kit.dores, "Escreva outra dor, do jeito que ela fala") +
-      rotulo("Escolha uma") + (r.e3.dores.length ? htmlChipsUm("e3.dor", r.e3.dores, 2, "A dor escolhida, nas palavras dela") : `<p class="dica">Marque as dores acima pra escolher uma.</p>` + campoLivre("e3.dor", 2, "Ou escreva aqui a dor, nas palavras dela")) +
-      rotulo("O que ela fica repetindo na cabeça sobre isso?") + htmlChipsUm("e3.repete", kit.repete, 2, "Como um pensamento dela") +
-      rotulo("O que ela tem medo que aconteça se não resolver?") + htmlChipsUm("e3.medo", kit.medos, 2, "O que ela imagina de pior") +
-      `<div class="teste-espelho"><p class="etapa">Confira a sua escolha</p>${CONFERENCIA_DOR.map((c) => htmlSimNao("e3.conf." + c.chave, c.pergunta)).join("")}</div>`;
-  }
-  if(n === 4){
-    return (ideia ? `<div class="espelho"><p class="etapa">A ideia que você escolheu</p><p><strong>${escapeHtml(ideia.nome)}</strong> · ${escapeHtml(ideia.formato)}</p></div>` : "") +
-      rotulo("Nome do produto") + htmlChipsUm("e4.nome", ideia && ideia.nomes, 1, "O nome do seu produto") +
-      rotulo("Pra quem é") + htmlChipsUm("e4.para_quem", kit.para_quem, 2, "Ex.: mulheres que já tentaram de tudo e querem um caminho que caiba na rotina") +
-      rotulo(perguntaDuracao(ideia)) + htmlChipsUm("e4.duracao", ideia && ideia.duracoes, 1, ideia && !eFormatoComEncontros(ideia) ? "Ex.: entrega em até 5 dias úteis depois do formulário" : "Ex.: 4 semanas, um encontro por semana") +
-      rotulo("As partes, na ordem em que a cliente vai usar") +
-      `<p class="moldura">DA DOR · ${escapeHtml(r.e3.dor || "...")}</p>` + htmlLinhas("e4.partes", "O que a cliente encontra nesta parte", "+ Mais uma parte") +
-      `<p class="moldura">AO RESULTADO · ${escapeHtml(r.e5.promessa || "você escreve na etapa 5")}</p>` +
-      rotulo("O que você guarda pra um próximo produto") + htmlChipsUm("e4.guardar", ideia && ideia.guardar, 2, "Ex.: o módulo de receitas, que pode virar outro produto") +
-      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e4.espelho", ESPELHO_ENTREGA)}</div>`;
-  }
-  if(n === 5){
-    return rotulo("Depois do seu produto, a cliente consegue...") + htmlChipsUm("e5.promessa", ideia && ideia.promessas, 2, "Ex.: montar o cardápio da semana sem culpa") +
-      rotulo("O que está incluído") + htmlLinhas("e5.incluido", "Um item incluído", "+ Mais um item") +
-      rotulo("Condições", "(vagas, janela de resposta, datas)") + htmlChipsUm("e5.condicoes", ideia && ideia.condicoes, 2, "Ex.: 10 vagas, respostas de segunda a quinta") +
-      rotulo("Preço") + (ideia && (ideia.precos || []).length
-        ? `<p class="dica">${escapeHtml(ideia.preco_porque || "Três faixas pensadas pro seu formato, da mais acessível à mais completa.")}</p>` + htmlChipsUm("e5.preco", ideia.precos, 1, "Ex.: R$ 297 ou 3 x R$ 99")
-        : `<p class="dica">Pense no tempo e na energia que a entrega pede, no valor que o resultado tem pra cliente e na realidade do seu público. A decisão é sua.</p>` + campoLivre("e5.preco", 1, "Ex.: R$ 297 ou 3 x R$ 99")) +
-      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e5.espelho_promessa", ESPELHO_PROMESSA)}${htmlOpcoes("e5.espelho_preco", ESPELHO_PRECO)}</div>`;
-  }
-  if(n === 6){
-    const t = (r.e6.bio || "").length;
-    const palavras = contarPalavrasSimples(r.e6.apresentacao);
-    const com = comunicacaoDoKit(kit) || {};
-    const doKit = com.posts || [];
-    const cartoesKit = doKit.map((p, i) => {
-      const marcado = r.e6.posts.some((x) => x.do_kit === i);
-      return `<div class="ideia${marcado ? " marcada" : ""}"><p><strong>${escapeHtml(p.tema)}</strong></p><p>${escapeHtml(p.abertura)}</p>
-        <button class="chip${marcado ? " sel" : ""}" onclick="alternarPostDoKit(${i})">${marcado ? "Escolhido" : "Escolher este"}</button></div>`;
-    }).join("");
-    const escolhidos = r.e6.posts.map((p, k) => `<div class="post"><p class="etapa">Post ${k + 1}</p>
-      <input value="${escapeHtml(p.tema || "")}" placeholder="Tema do post" oninput="atualizarCampo('e6.posts.${k}.tema', this.value)">
-      <textarea rows="8" placeholder="Abertura, desenvolvimento e um convite pra conversa" oninput="atualizarCampo('e6.posts.${k}.texto', this.value)">${escapeHtml(p.texto || "")}</textarea>
-      <button class="mini tirar" onclick="tirarPost(${k})">Tirar este post</button></div>`).join("");
-    return rotulo("O seu tom", "(marque de 3 a 5 frases que soam como você)") + htmlChipsVarios("e6.tom", kit.tom, "Escreva outra frase sobre o seu jeito de falar") +
-      rotulo("A sua história", "(3 a 5 frases)") + `<p class="dica">O momento ou o motivo que explica por que você faz o que faz.</p>` +
-      htmlChipsUm("e6.historia", kit.historias, 5, "Eu faço o que faço porque...") +
-      rotulo("A sua bio") + htmlChipsUm("e6.bio", com.bios, 2, "O que você faz, pra quem e como se aproximar") +
-      `<p id="bio-cont" class="contador${t > LIMITE_BIO ? " passou" : ""}">${t} de ${LIMITE_BIO} caracteres</p>` +
-      rotulo("O seu texto de apresentação", "(de 80 a 150 palavras)") + `<p class="dica">Quem você é, pra quem é o seu trabalho e como você conduz. Serve como post fixado ou primeira legenda do ciclo.</p>` +
-      (com.apresentacao ? `<div class="ideia${r.e6.apresentacao === com.apresentacao ? " marcada" : ""}"><p class="etapa">Sugestão escrita a partir do seu produto</p><p>${escapeHtml(com.apresentacao)}</p><button class="chip${r.e6.apresentacao === com.apresentacao ? " sel" : ""}" onclick="usarApresentacaoSugerida()">${r.e6.apresentacao === com.apresentacao ? "Usando esta" : "Usar esta e ajustar"}</button></div>` : "") +
-      campoLivre("e6.apresentacao", 8, "Eu sou...") + `<p id="apresentacao-cont" class="contador${palavras > 200 ? " passou" : ""}">${palavras} palavras</p>` +
-      rotulo("Os seus 3 posts") + (doKit.length ? `<p class="dica">Escolha 3 temas. Cada post chega inteiro pra você ajustar com as suas palavras.</p>` + cartoesKit : "") +
-      escolhidos + `<button class="mini" onclick="escreverPostProprio()">+ Escrever um post meu</button>` +
-      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e6.espelho", ESPELHO_COMUNICACAO)}</div>`;
-  }
-  if(n === 7){
-    const com = comunicacaoDoKit(kit) || {};
-    const combina = com.caminho && com.caminho.tipo;
-    state.cons.chips["e7.caminho"] = CAMINHOS.slice();
-    const caminhos = `<div class="chips">${CAMINHOS.map((c, i) => `<button class="chip${r.e7.caminho === c ? " sel" : ""}" onclick="escolherChip('e7.caminho', ${i})">${escapeHtml(c)}${c === combina ? " · combina com a sua leitura" : ""}</button>`).join("")}</div>` +
-      (combina && com.caminho.porque ? `<p class="dica">${escapeHtml(com.caminho.porque)}</p>` : "") + campoLivre("e7.caminho", 1, "Ou escreva outro caminho");
-    const sugCanais = (com.canais && com.canais.lista) || [];
-    const todosCanais = [...new Set([...CANAIS, ...r.e7.canais])];
-    state.cons.chips["e7.canais"] = todosCanais;
-    const canais = `<div class="chips">${todosCanais.map((c, i) => `<button class="chip${r.e7.canais.includes(c) ? " sel" : ""}" onclick="alternarChip('e7.canais', ${i})">${escapeHtml(c)}${sugCanais.includes(c) ? " · combina com você" : ""}</button>`).join("")}</div>` +
-      (com.canais && com.canais.porque ? `<p class="dica">${escapeHtml(com.canais.porque)}</p>` : "") +
-      `<div class="linha-nova"><input id="${idDe("e7.canais")}-novo" placeholder="Ou escreva outro canal" onkeydown="if(event.key==='Enter')acrescentarItem('e7.canais')"><button class="mini" onclick="acrescentarItem('e7.canais')">Acrescentar</button></div>`;
-    const tarefas = (chave) => htmlLinhas("e7.tarefas." + chave, "Uma tarefa", "+ Mais uma tarefa");
-    const semanas = FASES_CICLO.map((f) => `<label class="semana">${escapeHtml(f.titulo)} <input type="number" min="1" max="8" value="${escapeHtml(String(r.e7.semanas[f.chave] || 1))}" oninput="atualizarCampo('e7.semanas.${f.chave}', Number(this.value) || 1)"> semana(s)</label>`).join("");
-    const prontos = [preenchido(r.e6.bio) ? "a bio" : "", preenchido(r.e6.apresentacao) ? "o texto de apresentação" : "", postsPreenchidos(r).length ? postsPreenchidos(r).length + " posts" : ""].filter(Boolean);
-    return rotulo("Por onde a cliente chega até você") + caminhos +
-      rotulo("Onde você convida", "(até 2 canais)") + canais +
-      `<h3>Recolhimento</h3><p class="dica">O que você prepara e decide antes de convidar.</p>` + tarefas("recolhimento") +
-      `<h3>Criação</h3>` + (prontos.length ? `<p class="dica">Já está pronto da etapa 6: ${escapeHtml(listaEmFrase(prontos))}. Aqui entra o que ainda falta gravar, escrever ou publicar.</p>` : "") + tarefas("criacao") +
-      `<h3>Expansão</h3>` + rotulo("A mensagem de convite") + ((com.convites || []).length > 1 ? `<p class="dica">Três jeitos de convidar: direto, pela dor e pelo resultado.</p>` : "") +
-        htmlChipsUm("e7.convite", (com.convites || []).length ? com.convites : (com.convite ? [com.convite] : []), 4, "Ex.: Abri a lista de espera do meu produto novo. Quem entrar recebe o convite antes de todo mundo. Me chama aqui que eu te conto como funciona.") + rotulo("Tarefas da expansão") + tarefas("expansao") +
-      `<h3>Colheita</h3>` + rotulo("A regra da sua colheita: quando as vendas fecham e quantos dias você descansa antes de entregar") + `<p class="dica">Vender gasta uma energia e entregar gasta outra. Escolha uma opção ou escreva a sua, com uma pausa no meio.</p>` + htmlChipsUm("e7.colheita", OPCOES_COLHEITA, 2, "Ex.: fecho as vendas no domingo e descanso três dias antes de começar") +
-      rotulo("Tarefas da colheita") + tarefas("colheita") +
-      `<h3>O seu calendário</h3><p class="dica">As semanas de cada fase partem do tempo que você marcou no quiz, com até ${tarefasPorSemana(r)} tarefas por semana. Ajuste se precisar.</p>` +
-      rotulo("Começo do ciclo") + `<input type="date" value="${escapeHtml(r.e7.inicio || "")}" oninput="atualizarCampo('e7.inicio', this.value)">` + `<div class="semanas">${semanas}</div>` +
-      `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e7.espelho", ESPELHO_CRONOGRAMA)}</div>`;
-  }
-  return "";
-}
-
-// ---- fechamento: conferência final, carta, ficha em PDF e pedido pronto ----
-function renderFechamento(){
-  const r = state.cons.r, kit = state.cons.kit || {};
-  const c = state.cons;
-  const ideia = ideiaEscolhida(r, kit);
-  const outras = outrasIdeias(r, kit);
-  const carta = c.cartas.length ? c.cartas[c.cartas.length - 1] : null;
-  const pode = podePedirCarta(r, kit, c.cartas);
-  let blocoCarta;
-  if(c.ocupado) blocoCarta = `<p class="escrevendo">Escrevendo a sua carta. Leva cerca de 1 minuto.</p>`;
-  else if(pode.pode) blocoCarta = `<button onclick="pedirCarta()">${c.cartas.length ? "Pedir uma nova carta" : "Receber a carta da assistente"}</button>`;
-  else if(pode.motivo === "incompleto") blocoCarta = `<p class="dica">Responda a conferência acima pra receber a carta da assistente.</p>`;
-  else if(pode.motivo === "sem_mudanca") blocoCarta = `<p class="dica">Se você mudar alguma coisa no seu produto, pode pedir uma nova carta, uma vez.</p>`;
-  else blocoCarta = "";
-  const partes = listaPreenchida(r.e4.partes);
-  const item = (t, v) => v ? `<p class="rotulo-item">${escapeHtml(t)}</p><p class="valor-item">${escapeHtml(v)}</p>` : "";
-  const posts = postsPreenchidos(r);
-  return `<div class="card construtor">${htmlTrilha(ETAPA_FECHAMENTO)}
-    <div class="nao-imprimir"><h1 class="titulo-etapa">O seu produto</h1>
-      <div class="teste-espelho"><p class="etapa">Conferência final</p>${CONFERENCIA_FINAL.map((x) => htmlSimNao("final." + x.chave, x.pergunta)).join("")}</div>
-      ${c.erro ? `<p class="erro">${escapeHtml(c.erro)}</p>` : ""}
-      ${blocoCarta}<p class="salvo" id="salvo">${escapeHtml(c.salvo || "")}</p><hr></div>
-    <div class="ficha">
-      <p class="so-no-pdf"><strong>Assinatura Magnética</strong> · ficha do produto de ${escapeHtml(nomeDaCliente())}</p>
-      <h1>${escapeHtml(r.e4.nome || "O seu produto")}</h1>
-      ${ideia ? `<p><em>${escapeHtml(ideia.formato)}</em></p>` : ""}
-      ${carta ? `<div class="carta"><p class="etapa">A carta da assistente</p>${markdownBasico(carta.texto)}</div>` : ""}
-      <div class="cartoes-ficha">
-      <section class="cartao-ficha"><h2>O que já é seu</h2>${item("O que as clientes vêm buscar", listaEmFrase(r.e1.buscam))}${item("O que você faz com naturalidade", listaEmFrase(r.e1.naturalidade))}${item("O que uma cliente já disse", r.e1.frase_cliente)}</section>
-      <section class="cartao-ficha"><h2>A dor que você resolve</h2>${item("A dor", r.e3.dor)}${item("O que ela repete na cabeça", r.e3.repete)}${item("O que ela teme", r.e3.medo)}</section>
-      <section class="cartao-ficha"><h2>O produto</h2>${item("Pra quem é", r.e4.para_quem)}${item("Duração e ritmo", r.e4.duracao)}
-      ${partes.length ? `<p class="rotulo-item">As partes</p><ol class="partes-ficha">${partes.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ol>` : ""}${item("Guardado pro próximo produto", r.e4.guardar)}</section>
-      <section class="cartao-ficha"><h2>Promessa e oferta</h2>${item("Promessa", r.e5.promessa ? "Depois do produto, a cliente consegue " + minuscula(r.e5.promessa) : "")}${item("O que está incluído", listaEmFrase(r.e5.incluido))}${item("Condições", r.e5.condicoes)}${item("Investimento", r.e5.preco)}</section>
-      </div>
-      <section class="cartao-ficha largo"><h2>A sua comunicação</h2>${item("O seu tom", listaPreenchida(r.e6.tom).join(" "))}${item("A sua história", r.e6.historia)}${item("Bio", r.e6.bio)}
-      ${preenchido(r.e6.apresentacao) ? `<p class="rotulo-item">Texto de apresentação</p><div class="texto-ficha">${markdownBasico(r.e6.apresentacao)}</div>` : ""}
-      ${posts.length ? `<div class="posts-ficha">${posts.map((p, i) => `<div class="post-ficha"><p class="rotulo-item">Post ${i + 1}${preenchido(p.tema) ? " · " + escapeHtml(p.tema.trim()) : ""}</p>${markdownBasico(p.texto)}</div>`).join("")}</div>` : ""}</section>
-      <section class="cartao-ficha largo"><h2>A sua venda</h2>${item("Caminho", r.e7.caminho)}${item("Onde você convida", listaEmFrase(r.e7.canais))}
-      ${htmlCiclo(r)}
-      ${item("Convite", r.e7.convite)}${item("Colheita", r.e7.colheita)}
-      <p class="rotulo-item">Semana a semana</p>${htmlCronograma(r)}</section>
-      ${outras.length ? `<section class="cartao-ficha largo"><h2>O que vem depois</h2><ul>${outras.map((o) => `<li><strong>${escapeHtml(o.nome)}</strong> · ${escapeHtml(o.formato)}</li>`).join("")}</ul></section>` : ""}
-    </div>
-    <div class="nao-imprimir"><hr><p class="etapa">Leve o seu produto pra sua IA</p>
-      <p>Copie o pedido abaixo e cole no ChatGPT ou no Claude pra escrever o conteúdo das partes com você.</p>
-      <pre class="pedido" id="pedido">${escapeHtml(montarPedidoPronto(r, kit))}</pre>
-      <button class="opcao" onclick="copiarPedido(this)">Copiar o pedido</button>
-      <button onclick="baixarFicha()">Baixar a ficha em PDF</button>
-      <section class="portas portas-escuras"><h2>O seu próximo passo</h2>
-        <p>Quando quiser ir mais fundo, tem dois caminhos com a&nbsp;Patrícia.</p>
-        ${htmlPortasGrade()}</section>
-      </div></div>`;
-}
-// Os dois blocos de oferta (MPM e Diagnóstico de marca): fim do construtor e Minha área.
-function htmlPortasGrade(){
-  return `<div class="portas-grade">
-          <div class="porta"><p class="rotulo-porta">Pra você</p><p class="nome-produto">Mapa<br>de Posicionamento<br>Magnético</p><h3>Por que você funciona desse&nbsp;jeito?</h3>
-            <p>O <strong>MPM, Mapa de Posicionamento Magnético</strong>, mostra a raiz do seu jeito: o&nbsp;que acende a sua presença e o&nbsp;que&nbsp;apaga.</p>
-            <p class="inclui">Mapa em documento + 2&nbsp;horas de consultoria online com a&nbsp;Patrícia analisando você e a&nbsp;sua&nbsp;marca.</p>
-            <a class="botao" href="${escapeHtml(linkPorta("mpm"))}" target="_blank" rel="noopener">Quero o meu MPM</a></div>
-          <div class="porta"><p class="rotulo-porta">Pra sua marca</p><p class="nome-produto">Diagnóstico<br>de Marca</p><h3>A sua marca mostra quem você&nbsp;é?</h3>
-            <p>No <strong>Diagnóstico de marca</strong>, a Patrícia olha o&nbsp;seu perfil e a&nbsp;sua oferta e mostra por&nbsp;onde&nbsp;começar.</p>
-            <p class="inclui">Diagnóstico em documento + 2&nbsp;horas de consultoria online com a&nbsp;Patrícia, que analisa a sua marca e te entrega a&nbsp;rota&nbsp;estratégica.</p>
-            <a class="botao" href="${escapeHtml(linkPorta("diagnostico"))}" target="_blank" rel="noopener">Quero o diagnóstico</a></div>
-        </div>`;
-}
-// As duas portas do fim (MPM e Diagnóstico de marca) abrem o WhatsApp da Patrícia com a mensagem já escrita.
-function linkPorta(qual){
-  const msg = qual === "mpm"
-    ? "Oi, Patrícia! Montei o meu produto na Assinatura Magnética e quero o meu MPM."
-    : "Oi, Patrícia! Montei o meu produto na Assinatura Magnética e quero o Diagnóstico de marca.";
-  return "https://wa.me/" + WHATSAPP_ATENDIMENTO + "?text=" + encodeURIComponent(msg);
-}
-
-async function pedirCarta(){
-  await salvarConstrutorAgora();
-  state.cons.ocupado = true; state.cons.erro = ""; renderMantendo();
-  const r = await chamarConstrutor({ acao: "carta" });
-  state.cons.ocupado = false;
-  if(r.erro) state.cons.erro = r.erro; else state.cons.cartas = r.cartas || state.cons.cartas;
-  renderMantendo();
-}
-async function copiarPedido(botao){
-  try{ await navigator.clipboard.writeText(document.getElementById("pedido").textContent); botao.textContent = "Copiado"; }
-  catch(e){ botao.textContent = "Selecione o texto e copie"; }
-}
-function baixarFicha(){
-  const tituloAntes = document.title;
-  document.title = "Ficha do produto - " + (state.cons.r.e4.nome || nomeDaCliente() || "meu produto");
-  window.print();
-  document.title = tituloAntes;
-}
-
-// Cartão do construtor na Minha área.
-function renderCartaoProduto(leituraInteira){
-  const topo = `<div class="card nao-imprimir">`;
-  if(!leituraInteira) return topo + `<p>Quando a sua leitura estiver completa, aqui você transforma o que ela mostrou em um produto, em 7 etapas, com sugestões feitas pra você.</p></div>`;
-  if(!state.cons) state.cons = consVazio();
-  const r = state.cons.r, kit = state.cons.kit;
-  const rotulos = { concluida: "Feita", disponivel: "Disponível", bloqueada: "Libera quando você terminar a anterior" };
-  const linhas = [...ETAPAS_CONSTRUTOR.map((e) => ({ n: e.n, titulo: e.titulo, chamada: e.chamada })), { n: ETAPA_FECHAMENTO, titulo: "Fechamento", chamada: "A carta da assistente, a ficha em PDF e o pedido pra sua IA." }];
-  const comecou = r.e1.buscam.length || r.e1.naturalidade.length;
-  const feitas = ETAPAS_CONSTRUTOR.filter((e) => etapaCompleta(e.n, r, kit)).length;
-  const prox = proximaEtapa(r, kit);
-  const ondeEsta = !comecou ? "Sete etapas pra transformar a sua leitura em produto, com a comunicação e a venda, e sugestões feitas pra você. Tudo fica salvo enquanto você escreve."
-    : prox === ETAPA_FECHAMENTO ? "As 7 etapas estão feitas. Falta o fechamento: a carta da assistente, a ficha em PDF e o pedido pra sua IA."
-    : "Você está na etapa " + prox + " de " + ETAPAS_CONSTRUTOR.length + ". Tudo o que escreveu até aqui está salvo.";
-  return topo + (preenchido(r.e4.nome) ? `<h2 class="nome-produto">${escapeHtml(r.e4.nome.trim())}</h2>` : `<h2 class="nome-produto">O seu produto</h2>`) +
-    `<p>${escapeHtml(ondeEsta)}</p>
-    <div class="progresso"><div class="barra"><i style="width:${Math.round(100 * feitas / ETAPAS_CONSTRUTOR.length)}%"></i></div></div>
-    <button class="largo" onclick="abrirConstrutor()">${comecou ? "Voltar pro meu produto" : "Começar"}</button>
-    <details class="lista-etapas"><summary>Ver as 7 etapas</summary>` +
-    linhas.map((l) => {
-      const s = situacaoDaEtapaConstrutor(l.n, r, kit);
-      const rot = l.n === ETAPA_FECHAMENTO ? (s === "bloqueada" ? rotulos.bloqueada : (state.cons.cartas.length ? "Carta recebida" : "Disponível")) : rotulos[s];
-      return `<div class="etapa-agente${s === "bloqueada" ? " bloqueada" : ""}"${s === "bloqueada" ? "" : ` onclick="irParaEtapa(${l.n})" style="cursor:pointer"`}>
-        <h3>${l.n === ETAPA_FECHAMENTO ? "" : l.n + ". "}${escapeHtml(l.titulo)}</h3><p class="situacao s-${l.n === ETAPA_FECHAMENTO ? (s === "bloqueada" ? "bloqueada" : "disponivel") : s}">${escapeHtml(rot)}</p><p>${escapeHtml(l.chamada)}</p></div>`;
-    }).join("") + `</details></div>`;
-}
-
-function nomeDaCliente(){
-  const atual = (state.tentativas || []).find((t) => t.atual) || (state.tentativas || [])[0];
-  return (state.camada0.nome || (atual && atual.nome) || "").trim();
-}
-function lembrarSecao(el){
-  const n = Number(el.dataset.sec);
-  if(el.open) state.secoesAbertas.add(n); else state.secoesAbertas.delete(n);
-}
-// PDF: abre todas as seções, usa a impressão do navegador ("Salvar como PDF") e depois volta como estava.
-function baixarPdf(){
-  const fechadas = [...document.querySelectorAll("details:not([open])")];
-  fechadas.forEach((d) => { d.open = true; });
-  const tituloAntes = document.title;
-  document.title = "Assinatura Magnética - " + (nomeDaCliente() || "minha leitura");
-  window.print();
-  document.title = tituloAntes;
-  fechadas.forEach((d) => { d.open = false; });
-}
-
-function abrirCorrigirDados(){
-  const u = state.tentativas.find((t) => t.atual) || state.tentativas[0];
-  state.correcao = { whatsapp: u.whatsapp || "", area: u.area_atuacao || "", oQueFaz: u.o_que_faz || "", erros: [] };
-  state.step = "corrigirDados";
-  render();
-}
-function renderCorrigirDados(){
-  const c = state.correcao;
-  return `<div class="card"><h1>Corrigir meus dados</h1>
-    <p><em>Os dados corrigidos valem para a construção do seu produto e para uma próxima leitura. O resultado que você já recebeu continua como está.</em></p>
-    ${c.erros.length ? `<p class="erro">${c.erros.map(escapeHtml).join("<br>")}</p>` : ""}
-    <label>Número de WhatsApp</label><input id="cd-whatsapp" value="${escapeHtml(c.whatsapp)}">
-    <label>Em que área você atua?</label><input id="cd-area" value="${escapeHtml(c.area)}">
-    <label>O que você faz, especificamente, dentro dessa área?</label><textarea id="cd-oquefaz" rows="3">${escapeHtml(c.oQueFaz)}</textarea>
-    <button onclick="salvarCorrecao()">Salvar</button>
-    <button class="opcao" onclick="voltarMinhaArea()">Cancelar</button></div>`;
-}
-function voltarMinhaArea(){ state.step = "minhaArea"; render(); }
-async function salvarCorrecao(){
-  const dados = {
-    whatsapp: document.getElementById("cd-whatsapp").value.trim(),
-    area: document.getElementById("cd-area").value.trim(),
-    oQueFaz: document.getElementById("cd-oquefaz").value.trim()
-  };
-  const erros = validarCorrecaoDados(dados);
-  if(erros.length){ state.correcao = { ...dados, erros }; render(); return; }
-  try{
-    const { error } = await supabaseClient.rpc("corrigir_dados_quiz", { p_whatsapp: dados.whatsapp, p_area: dados.area, p_o_que_faz: dados.oQueFaz });
-    if(error) throw error;
-  }catch(e){
-    console.warn("Correção não salva", e);
-    state.correcao = { ...dados, erros: ["Não conseguimos salvar agora. Tente de novo em instantes."] };
-    render();
-    return;
-  }
-  const u = state.tentativas.find((t) => t.atual) || state.tentativas[0];
-  u.whatsapp = dados.whatsapp; u.area_atuacao = dados.area; u.o_que_faz = dados.oQueFaz;
-  state.step = "minhaArea";
-  render();
-}
-
-// Se ela já entrou antes neste navegador, pula direto para "Antes de começar".
-(async function iniciar(){
-  const veioDoLinkDeSenha = /type=recovery/.test(location.hash);
-  supabaseClient.auth.onAuthStateChange((evento) => {
-    if(evento === "PASSWORD_RECOVERY"){ state.msgEntrada = ""; state.step = "novaSenha"; render(); }
+/* Regra de tipografia: palavra curta (de, a, o, com, pra...) nunca fica sozinha no fim da linha */
+(function(){
+  var curtas = /(^|[\s “(])(a|o|as|os|e|é|à|ao|aos|de|da|do|das|dos|em|na|no|nas|nos|num|numa|com|pra|pro|para|pela|pelo|por|um|uma|se|que|sem|seu|sua|meu|minha|mais|já|só|eu|ela|você)[ \t\n]+/gi;
+  var alvos = document.querySelectorAll("h1,h2,h3,p,li,blockquote,summary,figcaption");
+  alvos.forEach(function(el){
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { var t = n.nodeValue, antes; do { antes = t; t = t.replace(curtas, "$1$2 "); } while (t !== antes); n.nodeValue = t; }
   });
-  if(veioDoLinkDeSenha){ state.step = "novaSenha"; render(); return; }
-  try{
-    const { data } = await supabaseClient.auth.getSession();
-    if(data && data.session){ aposAcesso(data.session.user); return; }
-  }catch(e){ console.warn("Sessão indisponível", e); }
-  render();
 })();
+/* Aparecer suave ao rolar (sem JavaScript, tudo aparece normal) */
+(function(){
+  var itens = document.querySelectorAll(".surge");
+  if (!("IntersectionObserver" in window) || /[?&]estatico/.test(location.search)) { itens.forEach(function(e){ e.classList.add("visivel"); }); return; }
+  var obs = new IntersectionObserver(function(entradas){
+    entradas.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("visivel"); obs.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  itens.forEach(function(e){ obs.observe(e); });
+})();
+/* Sanfona: abre e fecha a resposta com animação suave */
+document.querySelectorAll(".faq details").forEach(function(d){
+  var s = d.querySelector("summary"), r = d.querySelector(".resposta");
+  s.addEventListener("click", function(ev){
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    ev.preventDefault();
+    if (d.open){
+      r.animate([{height: r.offsetHeight + "px", opacity: 1}, {height: "0px", opacity: 0}], {duration: 300, easing: "ease"}).onfinish = function(){ d.open = false; };
+      d.classList.add("fechando"); setTimeout(function(){ d.classList.remove("fechando"); }, 300);
+      d.querySelector(".seta").style.transform = "rotate(0deg)"; setTimeout(function(){ d.querySelector(".seta").style.transform = ""; }, 320);
+    } else {
+      d.open = true;
+      var h = r.offsetHeight;
+      r.animate([{height: "0px", opacity: 0}, {height: h + "px", opacity: 1}], {duration: 350, easing: "ease"});
+    }
+  });
+});
 </script>
 </body>
 </html>

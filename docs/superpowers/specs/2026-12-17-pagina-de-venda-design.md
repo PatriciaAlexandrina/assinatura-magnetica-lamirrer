@@ -21,7 +21,7 @@ Uma página que vende a Assinatura Magnética (R$47) para quem chega do Instagra
 - **Mockup:** as telas reais da plataforma (quiz, Minha área e construtor), geradas com a prévia (`scripts/previa`) e com dados de exemplo, dentro de molduras de celular e de notebook feitas em CSS. Os prints viram imagens estáticas em `imagens/`.
 - **Depoimentos (com nome, autorizados pela Patrícia):**
   1. **Gabi (Gabriela Brito)**, com o print do WhatsApp "Eu vendi uma imersão de 1870…" (`Desktop/Lamirrer/Feed backs alunas/1- VENDA GABI.jpg`).
-  2. **Jaque Moraes**, num cartão só com duas falas: o print "Com apenas o primeiro vídeo consegui fechar 3 clientes…" (`WhatsApp Image 2024-02-09 at 22.18.07.jpg`) e a fala do Instagram "O medo de se mostrar para o mundo vem sumindo…".
+  2. **Jaque Moraes**, num cartão só com duas falas: o print "Com apenas o primeiro vídeo consegui fechar 3 clientes…" (`JAQUE MORAIS.jpeg`) e a fala do Instagram "O medo de se mostrar para o mundo vem sumindo…".
   3. **Juliana Ribeiro:** "Nenhuma estratégia apresentada é fora da realidade que vivo. […] São poucos profissionais que têm esse olhar neste ramo." (só o texto, sem o print inteiro).
   4. **Eli Santos**, no podcast A Jogada Delas: "A Pat entregava do início ao fim. Ela entregava o alto valor o tempo inteiro."
 - **Público:** a página centra e prioriza a vivência das mulheres negras sem fechar a porta às outras ("prioridade a elas, aberto às outras"). Ela não pode ter cara de produto só para mulheres negras.
