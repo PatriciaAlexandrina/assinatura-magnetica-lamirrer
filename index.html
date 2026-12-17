@@ -25,14 +25,14 @@
 <link rel="icon" href="imagens/icone-p-terracota.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Arsenal:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Arsenal:ital,wght@0,400;0,700;1,400;1,700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Montserrat:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Cores do Brandbook + apoio da Assinatura */
   --vinho:#572417; --terracota:#853d20; --dourado:#e0a468; --creme:#f4ebcc;
   --ink:#3A2A20; --cafe:#6B4A36; --rose:#D8A39B; --bege:#D9C4AC; --papel:#FBF6EE; --areia:#F5EBDC;
-  /* Fontes: Instrument Serif nos títulos grandes, Arsenal nos detalhes serifados, Montserrat nos textos */
-  --display:"Instrument Serif", Georgia, serif; --serif:"Arsenal", Georgia, serif;
+  /* Fontes: Bodoni Moda nos títulos, Arsenal nos rótulos e frases, Montserrat nos textos, Mrs Saint Delafield na assinatura */
+  --display:"Bodoni Moda", Georgia, serif; --serif:"Arsenal", Georgia, serif;
   --sans:"Montserrat", Arial, sans-serif; --mao:"Mrs Saint Delafield", cursive;
   --larg:860px;
 }
@@ -49,8 +49,8 @@ section{padding:72px 0}
 
 /* Tipografia */
 .rotulo{font-family:var(--serif);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--terracota);margin:0 0 12px}
-.titulo{font-family:var(--display);font-size:clamp(34px,4.6vw,46px);line-height:1.05;letter-spacing:-.01em;margin-bottom:18px}
-.titulo em{font-style:italic;color:var(--terracota)}
+.titulo{font-family:var(--display);font-weight:400;font-size:clamp(28px,3.6vw,36px);line-height:1.15;letter-spacing:-.005em;margin-bottom:16px}
+.fio{display:block;width:44px;height:1px;background:var(--dourado);margin:0 auto 18px}
 .lead{font-family:var(--serif);font-size:18px;line-height:1.5;color:var(--cafe);max-width:34em;margin:0 auto 22px}
 .ornamento{display:block;width:16px;height:auto;margin:0 auto 14px;opacity:.9}
 
@@ -67,7 +67,7 @@ section{padding:72px 0}
 .topo{position:absolute;top:0;left:0;right:0;z-index:5}
 .topo .wrap{max-width:1040px;display:flex;align-items:center;justify-content:space-between;height:68px}
 .marca{display:flex;align-items:center;gap:10px;color:var(--creme);font-family:var(--serif);font-size:13px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none}
-.marca img{width:12px}
+.marca img{width:96px}
 .entrar{font-size:12px;letter-spacing:.08em;color:var(--creme);text-decoration:none;border:1px solid rgba(244,235,204,.45);padding:7px 14px;border-radius:999px}
 .entrar:hover{background:rgba(244,235,204,.12)}
 
@@ -77,8 +77,9 @@ section{padding:72px 0}
 .abertura::after{content:"";position:absolute;top:0;bottom:0;right:0;width:min(180px,18vw);background:url("imagens/textura-p-creme.png") left top/700px auto repeat;opacity:.16}
 .abertura .wrap{position:relative;z-index:1}
 .abertura .rotulo{color:var(--dourado)}
-.abertura h1{font-family:var(--display);color:var(--creme);font-size:clamp(40px,6vw,62px);line-height:1.02;letter-spacing:-.015em;margin:0 auto 20px;max-width:13em}
-.abertura h1 em{font-style:italic;color:var(--dourado)}
+.abertura h1{font-family:var(--display);color:var(--creme);font-size:clamp(32px,4.6vw,48px);line-height:1.12;margin:0 auto 18px;max-width:15em}
+.abertura h1 .mao{display:block;font-family:var(--mao);font-size:1.75em;line-height:.9;color:var(--dourado);margin-top:4px}
+.carimbo{width:96px;margin:0 auto 10px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
 .abertura .lead{color:rgba(244,235,204,.88)}
 .abertura .sob-botao{color:rgba(244,235,204,.7)}
 .divisor{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:40px}
@@ -133,34 +134,26 @@ section{padding:72px 0}
 .passos h3{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--creme);margin-bottom:6px}
 .passos p{margin:0;font-size:14px;color:rgba(244,235,204,.82)}
 
-/* 6. Depoimentos: fileira com carrossel horizontal */
-.depos{background:var(--areia);overflow:hidden}
-.depos .sub{font-size:12px;color:var(--cafe);margin:-6px 0 0}
-.carrossel{position:relative;margin-top:30px}
-.trilho{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 18px;scrollbar-width:none}
-.trilho::-webkit-scrollbar{display:none}
-.depo{flex:0 0 min(300px,82%);scroll-snap-align:start;background:var(--papel);border:1px solid var(--bege);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:left;margin:0}
-.depo .print{height:170px;border-radius:10px;border:1px solid var(--bege);background:#fff;overflow:hidden}
-.depo .print img{width:100%;height:100%;object-fit:cover;object-position:top}
-.depo .aspas{font-family:var(--display);font-size:44px;line-height:.6;color:var(--dourado);height:18px}
-.depo blockquote{margin:0;font-family:var(--serif);font-size:15px;line-height:1.5;color:var(--ink)}
-.depo figcaption{margin-top:auto;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--terracota)}
+/* 6. Depoimentos: mural de frases, sem prints */
+.depos{background:var(--areia)}
+.mural{display:grid;gap:14px;margin-top:30px;text-align:left}
+.depo{margin:0;background:var(--papel);border:1px solid var(--bege);border-radius:4px;padding:26px 26px 22px;position:relative}
+.depo::before{content:"";position:absolute;left:26px;top:0;width:36px;height:2px;background:var(--dourado)}
+.depo blockquote{margin:0 0 14px;font-family:var(--serif);font-size:16px;line-height:1.55;color:var(--ink)}
+.depo figcaption{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--terracota)}
 .depo figcaption span{font-weight:400;color:var(--cafe);letter-spacing:0}
-.controles{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
-.seta-car{width:38px;height:38px;border-radius:50%;border:1px solid var(--terracota);background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .2s}
-.seta-car:hover{background:var(--creme)}
-.seta-car:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
-.seta-car::before{content:"";width:8px;height:8px;border-right:1.5px solid var(--vinho);border-bottom:1.5px solid var(--vinho);transform:rotate(-45deg);margin-left:-3px}
-.seta-car.ant::before{transform:rotate(135deg);margin-left:3px}
-.pontos{display:flex;gap:7px}
-.pontos button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:var(--bege);cursor:pointer}
-.pontos button[aria-current="true"]{background:var(--terracota);width:20px;border-radius:4px}
+.inicial{flex:none;width:30px;height:30px;border-radius:50%;background:var(--creme);border:1px solid var(--dourado);display:grid;place-items:center;font-family:var(--display);font-size:14px;color:var(--vinho)}
+.depo.grande{background:var(--vinho);border-color:var(--vinho);text-align:center;padding:34px 30px 28px}
+.depo.grande::before{left:50%;transform:translateX(-50%)}
+.depo.grande blockquote{font-family:var(--display);font-size:clamp(20px,2.6vw,24px);line-height:1.4;color:var(--creme)}
+.depo.grande figcaption{justify-content:center;color:var(--dourado)}
+.depo.grande figcaption span{color:rgba(244,235,204,.75)}
 
 /* 7. Quem está por trás */
 .sobre{background:var(--papel)}
 .sobre-grade{display:grid;gap:30px;align-items:center;text-align:left}
 .sobre-foto{width:min(260px,100%);justify-self:center;position:relative}
-.sobre-foto img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;border-radius:130px 130px 10px 10px}
+.sobre-foto img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 30%;border-radius:130px 130px 10px 10px}
 .sobre-foto::before{content:"";position:absolute;inset:-9px;border:1px solid var(--dourado);border-radius:139px 139px 14px 14px}
 .sobre .titulo{font-size:clamp(30px,4vw,40px)}
 .sobre p{font-size:14px}
@@ -196,11 +189,24 @@ section{padding:72px 0}
 .faq .resposta{overflow:hidden}
 .faq .resposta p{padding:0 46px 18px 0;margin:0;font-size:14px}
 
+/* 10. Veja também */
+.tambem{background:var(--areia)}
+.portas{display:grid;gap:14px;margin-top:30px;text-align:left}
+.porta{background:var(--papel);border:1px solid var(--bege);border-radius:14px;padding:26px 24px;display:flex;flex-direction:column}
+.porta .selo{font-family:var(--serif);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--terracota);margin:0 0 8px}
+.porta h3{font-family:var(--display);font-size:21px;line-height:1.2;margin-bottom:10px}
+.porta p{font-size:14px}
+.porta .botao{margin-top:auto;align-self:flex-start;font-size:11px;padding:12px 14px 12px 20px}
+
 /* Rodapé */
-.rodape{background:#2b1610;color:var(--bege);padding:34px 0;font-size:12px;text-align:center}
+.rodape{background:#2b1610;color:var(--bege);padding:44px 0 30px;font-size:12px;text-align:center}
+.rodape .logo{width:170px;margin:0 auto 22px}
+.rodape .contatos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:0 0 18px}
+.rodape a{color:var(--creme);text-decoration:none}
+.rodape a:hover{text-decoration:underline}
 .rodape p{margin:0 0 6px}
-.rodape a{color:var(--creme)}
-.rodape img{width:12px;margin:0 auto 12px;opacity:.8}
+.rodape .linha{width:60px;height:1px;background:rgba(224,164,104,.4);margin:18px auto}
+.rodape .legal{color:rgba(217,196,172,.7)}
 
 /* Aparecer suave ao rolar */
 .js .surge{opacity:0;transform:translateY(14px);transition:opacity .7s ease, transform .7s ease}
@@ -213,6 +219,9 @@ section{padding:72px 0}
   .itens li:last-child{grid-column:1 / -1}
   .passos{grid-template-columns:repeat(3,1fr)}
   .sobre-grade{grid-template-columns:260px 1fr;gap:48px}
+  .mural{grid-template-columns:1fr 1fr}
+  .depo.grande{grid-column:1 / -1}
+  .portas{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:560px){
   .wrap{padding:0 24px}
@@ -233,7 +242,7 @@ section{padding:72px 0}
 
 <header class="topo">
   <div class="wrap">
-    <a class="marca" href="#inicio"><img src="imagens/icone-p-dourado.png" alt="">Assinatura Magnética</a>
+    <a class="marca" href="#inicio"><img src="imagens/logo-nome-f4ebcc.png" alt="Patrícia Lamirrer" width="420" height="158"></a>
     <a class="entrar" href="minha-area/">Já comprei, entrar</a>
   </div>
 </header>
@@ -243,9 +252,9 @@ section{padding:72px 0}
 <!-- 1. ABERTURA -->
 <section class="abertura">
   <div class="wrap">
-    <img class="ornamento" src="imagens/icone-p-dourado.png" alt="">
-    <p class="rotulo">Assinatura Magnética · Patrícia Lamirrer</p>
-    <h1>O seu jeito de trabalhar tem uma assinatura. Está na hora de ela <em>aparecer.</em></h1>
+    <img class="carimbo" src="imagens/carimbo-produto.png" alt="" width="120" height="120">
+    <p class="rotulo">Assinatura Magnética</p>
+    <h1>O seu jeito de trabalhar tem uma assinatura. Está na hora de ela <span class="mao">aparecer.</span></h1>
     <p class="lead">Você responde perguntas sobre o seu trabalho e recebe uma leitura escrita só pra você: o que brilha no seu jeito, o que pesa na sua rotina, dois formatos de produto com nome e a direção da sua comunicação. Depois, monta o seu produto passo a passo.</p>
     <a class="botao botao-claro" href="https://pay.kiwify.com.br/fJD50tB">Quero a minha Assinatura · R$47</a>
     <p class="sob-botao">Cartão ou Pix · acesso logo depois da compra</p>
@@ -257,7 +266,7 @@ section{padding:72px 0}
 <section class="espelho centro">
   <div class="wrap">
     <p class="rotulo">Antes de tudo</p>
-    <h2 class="titulo">Talvez você se reconheça <em>aqui.</em></h2>
+    <h2 class="titulo">Talvez você se reconheça aqui.</h2>
     <ul class="dores">
       <li class="surge" data-n="1">Você já tentou se posicionar seguindo o que deu certo pra outra pessoa, e o resultado saiu sem a sua cara.</li>
       <li class="surge" data-n="2">As clientes elogiam o seu trabalho. Mesmo assim, na hora de aparecer, você vai pro cantinho.</li>
@@ -272,7 +281,7 @@ section{padding:72px 0}
 <section class="recebe centro">
   <div class="wrap">
     <p class="rotulo">A Assinatura Magnética</p>
-    <h2 class="titulo">O que você <em>recebe.</em></h2>
+    <h2 class="titulo">O que você recebe.</h2>
     <p class="lead">Tudo fica numa área só sua, que você acessa com e-mail e senha, pelo celular ou pelo computador.</p>
 
     <div class="mockup surge" aria-label="Telas da plataforma: a Minha área com a leitura e uma pergunta do quiz no celular">
@@ -296,7 +305,7 @@ section{padding:72px 0}
 <section class="trecho centro">
   <div class="wrap">
     <p class="rotulo">Por dentro</p>
-    <h2 class="titulo">Veja um pedaço de uma <em>leitura.</em></h2>
+    <h2 class="titulo">Veja um pedaço de uma leitura.</h2>
     <p class="lead">Este trecho é de uma leitura de exemplo, feita para uma nutricionista fictícia que cuida de saúde hormonal. A sua vai falar do seu trabalho, a partir das suas respostas.</p>
     <article class="folha surge">
       <p class="marca-folha">Trecho da leitura de exemplo</p>
@@ -314,7 +323,7 @@ section{padding:72px 0}
 <section class="como centro">
   <div class="wrap">
     <p class="rotulo">Simples assim</p>
-    <h2 class="titulo">Como <em>funciona.</em></h2>
+    <h2 class="titulo">Como funciona.</h2>
     <ol class="passos">
       <li class="surge"><span class="num">1</span><h3>Você garante o seu acesso</h3><p>Paga com cartão ou Pix e, logo depois, cria a sua senha.</p></li>
       <li class="surge"><span class="num">2</span><h3>Você responde com calma</h3><p>As perguntas são sobre o seu trabalho e a sua rotina. Reserve uns 40 minutos tranquilos.</p></li>
@@ -327,38 +336,29 @@ section{padding:72px 0}
 <section class="depos centro">
   <div class="wrap">
     <p class="rotulo">Quem já passou por aqui</p>
-    <h2 class="titulo">O que as minhas alunas <em>contam.</em></h2>
-    <p class="sub">Depoimentos de alunas e mentoradas da Patrícia.</p>
-    <div class="carrossel">
-      <div class="trilho" id="trilho" tabindex="0" aria-label="Depoimentos, role para o lado">
-        <figure class="depo">
-          <div class="print"><img src="imagens/depo-gabi.jpg" alt="Print de WhatsApp da Gabriela Brito contando que vendeu uma imersão de 1870 reais" loading="lazy"></div>
-          <blockquote>“Eu vendi uma imersão de 1870. Sem questionamento. Sem pedido de desconto. Com uma reunião de 30 minutos. Eu tô chorando.”</blockquote>
-          <figcaption>Gabriela Brito</figcaption>
-        </figure>
-        <figure class="depo">
-          <div class="print"><img src="imagens/depo-jaque.jpg" alt="Print de WhatsApp da Jaque Moraes contando que fechou 3 clientes com o primeiro vídeo depois de mudar o posicionamento" loading="lazy"></div>
-          <blockquote>“Depois que mudamos o posicionamento na página, os resultados têm sido super positivos. Com apenas o primeiro vídeo consegui fechar 3 clientes.”</blockquote>
-          <figcaption>Jaque Moraes</figcaption>
-        </figure>
-        <figure class="depo">
-          <blockquote>“O medo de se mostrar para o mundo vem sumindo, e cada vez mais tenho vontade de mostrar quem é a Jaque Moraes sem filtros.”</blockquote>
-          <figcaption>Jaque Moraes <span>· no Instagram</span></figcaption>
-        </figure>
-        <figure class="depo">
-          <blockquote>“Ouso dizer que são poucos profissionais que têm esse olhar neste ramo. […] Nenhuma estratégia apresentada é fora da realidade que vivo.”</blockquote>
-          <figcaption>Juliana Ribeiro</figcaption>
-        </figure>
-        <figure class="depo">
-          <blockquote>“De todos os cursos que eu já comprei, a Pat entregava do início ao fim. Ela entregava o valor assim, o alto valor o tempo inteiro.”</blockquote>
-          <figcaption>Eli Santos <span>· no podcast A Jogada Delas</span></figcaption>
-        </figure>
-      </div>
-      <div class="controles">
-        <button class="seta-car ant" type="button" aria-label="Depoimento anterior" data-dir="-1"></button>
-        <div class="pontos" id="pontos"></div>
-        <button class="seta-car" type="button" aria-label="Próximo depoimento" data-dir="1"></button>
-      </div>
+    <h2 class="titulo">O que as minhas alunas contam.</h2>
+    <span class="fio"></span>
+    <div class="mural">
+      <figure class="depo grande surge">
+        <blockquote>“Eu vendi uma imersão de 1870. Sem questionamento. Sem pedido de desconto. Com uma reunião de 30 minutos. Eu tô chorando.”</blockquote>
+        <figcaption>Gabriela Brito <span>· aluna</span></figcaption>
+      </figure>
+      <figure class="depo surge">
+        <blockquote>“Depois que mudamos o posicionamento na página, os resultados têm sido super positivos. Com apenas o primeiro vídeo consegui fechar 3 clientes.”</blockquote>
+        <figcaption><span class="inicial" aria-hidden="true">J</span>Jaque Moraes</figcaption>
+      </figure>
+      <figure class="depo surge">
+        <blockquote>“O medo de se mostrar para o mundo vem sumindo, e cada vez mais tenho vontade de mostrar quem é a Jaque Moraes sem filtros.”</blockquote>
+        <figcaption><span class="inicial" aria-hidden="true">J</span>Jaque Moraes <span>· no Instagram</span></figcaption>
+      </figure>
+      <figure class="depo surge">
+        <blockquote>“Ouso dizer que são poucos profissionais que têm esse olhar neste ramo. […] Nenhuma estratégia apresentada é fora da realidade que vivo.”</blockquote>
+        <figcaption><span class="inicial" aria-hidden="true">J</span>Juliana Ribeiro</figcaption>
+      </figure>
+      <figure class="depo surge">
+        <blockquote>“De todos os cursos que eu já comprei, a Pat entregava do início ao fim. Ela entregava o valor assim, o alto valor o tempo inteiro.”</blockquote>
+        <figcaption><span class="inicial" aria-hidden="true">E</span>Eli Santos <span>· no podcast A Jogada Delas</span></figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -367,11 +367,11 @@ section{padding:72px 0}
 <section class="sobre">
   <div class="wrap sobre-grade">
     <figure class="sobre-foto" style="margin:0">
-      <img src="imagens/patricia-sobre.jpg" alt="Patrícia Lamirrer com a mão na têmpora, olhando para a câmera" loading="lazy" width="700" height="1244">
+      <img src="imagens/patricia-sobre-2.jpg" alt="Patrícia Lamirrer sorrindo, de perfil, com blusa estampada terracota" loading="lazy" width="720" height="900">
     </figure>
     <div>
       <p class="rotulo">Quem está por trás</p>
-      <h2 class="titulo">Prazer, eu sou a Patrícia <em>Lamirrer.</em></h2>
+      <h2 class="titulo">Prazer, eu sou a Patrícia Lamirrer.</h2>
       <p>Sou estrategista de marca e posicionamento. São mais de 10 anos em marketing e 8 de consultoria própria, com pós-graduação em Branding e Comunicação Estratégica. Também sou terapeuta holística e professora na Rede ETEC.</p>
       <p>Atendo empreendedoras de todos os perfis e de muitas áreas. E escolhi me especializar em marketing afrocentrado.</p>
       <p>Escolhi porque vivi na pele o que é tentar crescer num mercado que não foi pensado pra mim. Quase tudo que eu aprendia sobre posicionamento partia de uma realidade diferente da minha e da realidade de muitas mulheres que eu atendia. Fui estudar o que faltava.</p>
@@ -388,7 +388,7 @@ section{padding:72px 0}
     <div class="oferta-caixa">
       <img class="ornamento" src="imagens/icone-p-dourado.png" alt="">
       <p class="rotulo">Pra começar pelo lugar certo</p>
-      <h2 class="titulo">A sua Assinatura <em>Magnética.</em></h2>
+      <h2 class="titulo">A sua Assinatura Magnética.</h2>
       <ul>
         <li>A leitura escrita só pra você, também em PDF</li>
         <li>O que brilha e o que pesa no seu jeito de trabalhar</li>
@@ -408,7 +408,7 @@ section{padding:72px 0}
 <section class="faq centro">
   <div class="wrap">
     <p class="rotulo">Ficou alguma dúvida?</p>
-    <h2 class="titulo">Perguntas <em>frequentes.</em></h2>
+    <h2 class="titulo">Perguntas frequentes.</h2>
     <div class="lista">
       <details>
         <summary>Pra quem é a Assinatura Magnética?<span class="seta" aria-hidden="true"></span></summary>
@@ -438,14 +438,48 @@ section{padding:72px 0}
   </div>
 </section>
 
+<!-- 10. VEJA TAMBÉM -->
+<section class="tambem centro">
+  <div class="wrap">
+    <p class="rotulo">Outros caminhos comigo</p>
+    <h2 class="titulo">Veja também.</h2>
+    <span class="fio"></span>
+    <div class="portas">
+      <article class="porta surge">
+        <p class="selo">Gratuito</p>
+        <h3>Mini Espelho de Presença</h3>
+        <p>Um teste rápido que mostra o seu jeito de marcar presença e o que fica no caminho quando você tenta aparecer.</p>
+        <a class="botao" href="mini-espelho.html">Gerar gratuito</a>
+      </article>
+      <article class="porta surge">
+        <p class="selo">Leitura completa</p>
+        <h3>Mapa de Posicionamento Magnético</h3>
+        <p>Um mapa profundo de quem você é e de como isso aparece na sua marca: linguagem, estética e narrativa, com uma sessão comigo.</p>
+        <a class="botao" href="https://mpm.lamirrer.com.br" target="_blank" rel="noopener">Conhecer aqui</a>
+      </article>
+      <article class="porta surge">
+        <p class="selo">Sessão estratégica</p>
+        <h3>Diagnóstico de Marca</h3>
+        <p>Uma análise do seu posicionamento hoje, com o que está travando e o próximo passo certo, entregue em documento e sessão ao vivo.</p>
+        <a class="botao" href="https://wa.me/5511991801930?text=Oi%2C%20Patr%C3%ADcia!%20Vi%20a%20p%C3%A1gina%20da%20Assinatura%20Magn%C3%A9tica%20e%20quero%20conhecer%20o%20Diagn%C3%B3stico%20de%20Marca." target="_blank" rel="noopener">Conhecer aqui</a>
+      </article>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer class="rodape">
   <div class="wrap">
-    <img src="imagens/icone-p-dourado.png" alt="">
-    <p>Já comprou? <a href="minha-area/">Entrar na Minha área</a></p>
-    <p>Suporte: <a href="https://wa.me/5511991801930" target="_blank" rel="noopener">WhatsApp (11) 99180-1930</a></p>
-    <p style="margin:0">Patrícia Lamirrer · Assinatura Magnética</p>
+    <img class="logo" src="imagens/logo-f4ebcc.png" alt="Patrícia Lamirrer · Branding e Posicionamento de Marcas" width="360" height="157" loading="lazy">
+    <div class="contatos">
+      <a href="https://wa.me/5511991801930" target="_blank" rel="noopener">WhatsApp (11) 99180-1930</a>
+      <a href="mailto:contato@lamirrer.com.br">contato@lamirrer.com.br</a>
+      <a href="minha-area/">Já comprou? Entrar na Minha área</a>
+    </div>
+    <span class="linha" style="display:block"></span>
+    <p class="legal">Patrícia Lamirrer · CNPJ <span id="cnpj">00.000.000/0000-00</span></p>
+    <p class="legal">© 2026 · Todos os direitos reservados</p>
   </div>
 </footer>
 
@@ -467,31 +501,6 @@ section{padding:72px 0}
     entradas.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("visivel"); obs.unobserve(e.target); } });
   }, { rootMargin: "0px 0px -8% 0px" });
   itens.forEach(function(e){ obs.observe(e); });
-})();
-/* Carrossel de depoimentos: setas, bolinhas e arrastar com o dedo (nativo) */
-(function(){
-  var trilho = document.getElementById("trilho"), pontos = document.getElementById("pontos");
-  if (!trilho) return;
-  var cards = trilho.querySelectorAll(".depo");
-  cards.forEach(function(c, i){
-    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Ir para o depoimento " + (i + 1));
-    b.addEventListener("click", function(){ trilho.scrollTo({ left: c.offsetLeft - trilho.offsetLeft, behavior: "smooth" }); });
-    pontos.appendChild(b);
-  });
-  function atual(){
-    var x = trilho.scrollLeft, melhor = 0, menor = Infinity;
-    cards.forEach(function(c, i){ var d = Math.abs(c.offsetLeft - trilho.offsetLeft - x); if (d < menor){ menor = d; melhor = i; } });
-    pontos.querySelectorAll("button").forEach(function(b, i){ b.setAttribute("aria-current", i === melhor ? "true" : "false"); });
-    return melhor;
-  }
-  document.querySelectorAll(".seta-car").forEach(function(b){
-    b.addEventListener("click", function(){
-      var i = Math.max(0, Math.min(cards.length - 1, atual() + Number(b.dataset.dir)));
-      trilho.scrollTo({ left: cards[i].offsetLeft - trilho.offsetLeft, behavior: "smooth" });
-    });
-  });
-  trilho.addEventListener("scroll", function(){ window.requestAnimationFrame(atual); });
-  atual();
 })();
 /* Sanfona: abre e fecha a resposta com animação suave */
 document.querySelectorAll(".faq details").forEach(function(d){
