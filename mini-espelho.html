@@ -28,7 +28,7 @@
 body{margin:0;background:var(--papel);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 img{max-width:100%;height:auto;display:block}
 p{margin:0 0 .7em;text-wrap:pretty}
-h1,h2{margin:0;font-weight:400;overflow-wrap:break-word;text-wrap:balance;color:var(--vinho);font-family:var(--display)}
+h1,h2{margin:0;font-weight:400;overflow-wrap:normal;hyphens:none;text-wrap:balance;color:var(--vinho);font-family:var(--display)}
 #app{flex:1}
 .wrap{max-width:680px;margin:0 auto;padding:0 24px}
 
@@ -188,7 +188,7 @@ function render(){
 
 /* Regra de tipografia: palavra curta nunca fica sozinha no fim da linha */
 function colarPalavrasCurtas(raiz){
-  const curtas = /(^|[\s\u00a0“(])(a|o|as|os|e|é|à|ao|aos|de|da|do|das|dos|em|na|no|nas|nos|num|numa|com|pra|pro|para|pela|pelo|por|um|uma|se|que|sem|seu|sua|meu|minha|mais|já|só|eu|ela|você)[ \t\n]+/gi;
+  const curtas = /(^|[\s\u00a0“(])(a|o|as|os|e|à|ao|aos|de|da|do|das|dos|em|na|no|nas|nos|num|numa|com|pra|pro|para|pela|pelo|por|um|uma|sem)[ \t\n]+/gi;
   raiz.querySelectorAll("h1,h2,h3,p,blockquote,label").forEach(function(el){
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
     while((n = w.nextNode())){ let t = n.nodeValue, antes; do { antes = t; t = t.replace(curtas, "$1$2\u00a0"); } while(t !== antes); n.nodeValue = t; }
