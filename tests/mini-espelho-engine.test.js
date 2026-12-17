@@ -31,9 +31,13 @@ test("em empate, prioriza na ordem N, A, C", () => {
   assert.equal(forcaDominante({ N: 0, A: 2, C: 2 }), "A");
 });
 
-test("todas as 6 perguntas têm exatamente as 3 forças (N, A, C)", () => {
+test("todas as 10 perguntas têm exatamente as 3 forças (N, A, C)", () => {
   MINI_ESPELHO_QUESTIONS.forEach((q) => {
     const letras = q.options.map((o) => o.a).sort();
     assert.deepEqual(letras, ["A", "C", "N"]);
   });
+});
+
+test("o teste tem 10 perguntas", () => {
+  assert.equal(MINI_ESPELHO_QUESTIONS.length, 10);
 });

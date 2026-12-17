@@ -1,5 +1,5 @@
 /* =========================================================================
-   MOTOR DO MINI ESPELHO DE PRESENÇA — 6 perguntas, 3 forças
+   MOTOR DO MINI ESPELHO DE PRESENÇA — 10 perguntas, 3 forças
    N = nutrir e cuidar · A = amadurecer e integrar · C = criar e expandir
    Copia literal de "Mini Espelho de Presença — Qual é a sua Força
    (conteúdo).md" — não alterar o texto sem aprovação da Patrícia.
@@ -35,6 +35,27 @@ const MINI_ESPELHO_QUESTIONS = [
     { t: "Em conteúdo com profundidade: um texto, uma fala pensada, quando eu tenho algo de verdade pra dizer.", a: "A" },
     { t: "No improviso e no movimento: story ao vivo, vídeo, no calor da hora, sem muito roteiro.", a: "C" },
     { t: "Na conversa próxima: DM, grupo pequeno, de perto, construindo confiança aos pouquinhos.", a: "N" }
+  ]},
+  // Perguntas 7 a 10: acrescentadas em 17/12/2026, a pedido da Patrícia (o teste foi de 6 pra 10).
+  { q: "Quando uma cliente te procura de novo, o que ela mais elogia em você?", options: [
+    { t: "O cuidado: ela diz que se sentiu acolhida e que eu lembro de cada detalhe dela.", a: "N" },
+    { t: "A energia: ela diz que saiu cheia de ideias e com vontade de fazer acontecer.", a: "C" },
+    { t: "A clareza: ela diz que eu enxerguei o que ninguém tinha enxergado e que isso mudou a forma dela pensar.", a: "A" }
+  ]},
+  { q: "Como nasce uma oferta nova no seu negócio?", options: [
+    { t: "De um estalo: a ideia vem do nada e eu já quero lançar na mesma semana.", a: "C" },
+    { t: "De muito estudo: eu penso, testo por dentro e só lanço quando sei que está redonda.", a: "A" },
+    { t: "De ouvir as clientes: eu percebo o que elas estão precisando e crio a partir disso.", a: "N" }
+  ]},
+  { q: "Quando você imagina o seu negócio daqui a alguns anos, o que te deixa mais feliz?", options: [
+    { t: "Uma comunidade de clientes que viraram quase família e continuam comigo.", a: "N" },
+    { t: "Ser reconhecida como referência no que eu faço, com um trabalho maduro e respeitado.", a: "A" },
+    { t: "Ter criado coisas novas, aberto caminhos e inspirado outras mulheres a ousar.", a: "C" }
+  ]},
+  { q: "Numa conversa de venda, em que momento você se sente mais segura?", options: [
+    { t: "Quando eu explico o meu processo com calma e a pessoa entende a profundidade do trabalho.", a: "A" },
+    { t: "Quando eu escuto a história dela e mostro que entendi de verdade o que ela vive.", a: "N" },
+    { t: "Quando eu mostro o que é possível e a pessoa se empolga junto comigo.", a: "C" }
   ]}
 ];
 
