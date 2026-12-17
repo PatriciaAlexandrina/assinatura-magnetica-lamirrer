@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Arsenal:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="mini-espelho-engine.js"></script>
+<script src="mini-espelho-resultados.js"></script>
 <style>
 /* Mesmo molde da página de venda (projetos/design/templates/pagina-de-venda-lamirrer) */
 :root{
@@ -91,6 +92,40 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .ponte .acoes{margin-top:26px}
 .ponte .nota{font-size:12px;color:color-mix(in srgb,var(--creme) 70%,transparent);margin-top:16px}
 
+/* Guardar: PDF e e-mail */
+.guardar{padding:10px 0 0}
+.guardar .cartao{text-align:center}
+.guardar h2{font-size:clamp(26px,4vw,34px);margin-bottom:8px}
+.guardar .sub{color:var(--cafe);margin-bottom:4px}
+.guardar .acoes{margin-top:16px}
+.botao-contorno{background:transparent;color:var(--vinho);border:1px solid var(--vinho)}
+.botao-contorno:hover{background:var(--creme)}
+.botao[disabled]{opacity:.6;cursor:default;transform:none}
+.por-email{margin-top:26px;padding-top:22px;border-top:1px solid var(--bege);text-align:left}
+.por-email label{margin-top:0}
+.linha-email{display:flex;gap:10px;align-items:center}
+.linha-email input{flex:1;min-width:0}
+.linha-email .botao{padding:13px 14px 13px 20px;font-size:12px}
+.aviso-email{font-size:13px;margin:10px 0 0;min-height:1em}
+.aviso-email.erro{color:#9b2c1c}
+.aviso-email.ok{color:#2f6b3a}
+
+/* PDF: só o resultado, em papel claro, espelho em marrom */
+@media print{
+  @page{margin:16mm}
+  body{background:#fff;display:block}
+  .topo,.guardar,.ponte,.rodape{display:none !important}
+  .abertura{background:none !important;color:var(--vinho);padding:0 0 10px}
+  .abertura::before,.abertura::after{display:none}
+  .abertura h1{color:var(--vinho);font-size:30px}
+  .abertura .rotulo{color:var(--terracota)}
+  .espelho{stroke:var(--terracota);width:70px}
+  .leitura{padding:10px 0 0}
+  .leitura p{font-size:12pt;line-height:1.5}
+  .frase{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 /* Rodapé */
 .rodape{background:var(--rodape);color:var(--bege);padding:34px 0 26px;font-size:12px;text-align:center}
 .rodape img{width:150px;margin:0 auto 16px}
@@ -99,6 +134,8 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .rodape .legal{color:color-mix(in srgb,var(--bege) 70%,transparent)}
 
 @media (max-width:560px){
+  .linha-email{flex-direction:column;align-items:stretch}
+  .linha-email .botao{justify-content:space-between}
   .botao{font-size:12px;letter-spacing:.08em;padding:14px 14px 14px 22px;max-width:100%;text-align:left}
   .botao::after{flex:none}
   .cartao{padding:26px 20px}
@@ -121,36 +158,16 @@ const SUPABASE_URL = "https://dofnfgozwqrtsdwclkbk.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Ka_Sb_8nsyzmlCjY5ijTDw_hk50lX0T";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const RESULTADOS = {
-  N: {
-    titulo: "Você é das que acolhem e criam pertencimento.",
-    corpo: "Deixa eu te falar uma coisa: você é daquelas que o cliente escreve meses depois só pra agradecer de novo. Porque a sua marca se constrói no vínculo, não no barulho. Você olha pra cada cliente e enxerga uma pessoa inteira. E isso, num mercado onde todo mundo quer vender rápido e seguir pro próximo, é raríssimo, tá?",
-    luz: "O que você faz melhor que ninguém é criar lugar. Um lugar onde quem chega inseguro vai, de perto de você, ganhando coragem no próprio ritmo. Você cuida de verdade, lembra dos detalhes, cria laço — e laço é o que faz a pessoa ficar por anos, te indicar, virar comunidade. Enquanto muita gente corre atrás do lançamento da semana, você constrói a base que segura uma marca a vida inteira. Esse calor é o seu maior ativo.",
-    frase: "“Comigo, quem chega encontra um lugar seguro pra crescer no próprio ritmo.”",
-    porque: "O seu cuidado é real, mas na hora de se apresentar ele sai sempre do mesmo jeito — “sou acolhedora, sou humana, cuido de cada cliente como gente”. E aí mora o problema: o seu nicho inteiro fala exatamente isso. Pra não parecer arrogante, pra não incomodar, você suaviza as bordas, tira o seu tempero, se encolhe um tiquinho — e o que só você tem acaba sumindo no meio de um monte de gente que também jura que acolhe. Repara: não falta valor em você, falta o seu valor aparecer. O que te diferencia existe, forte. Ele só ainda não está na sua comunicação do jeito que já está na sua entrega."
-  },
-  A: {
-    titulo: "Você é das que transformam com profundidade.",
-    corpo: "Você já reparou que não precisa levantar a voz pra ser levada a sério? Quando você entra inteira numa sala, numa call, num texto bem pensado, a sua presença fala antes de você abrir a boca. Você é daquelas que fazem quem passa por elas sair diferente de dentro pra fora, sentindo isso no corpo, mesmo sem saber explicar direito o que mudou. Isso é raro, e é seu.",
-    luz: "O seu diferencial é a profundidade. Você enxerga as camadas que os outros passam batido, conduz com uma firmeza serena, e transforma de verdade, no fundo e não no verniz. Quem passa por você quer mais que resultado, quer você, porque sente que ali tem maturidade, lastro, alguém que já viveu o que fala. Essa autoridade silenciosa é o tipo de coisa que dinheiro nenhum compra e tempo nenhum apressa.",
-    frase: "“Eu transformo de dentro pra fora, e isso leva o tempo que precisa levar.”",
-    porque: "De tão exigente com você mesma, você segura o que é seu esperando estar impecável. Enquanto não está “pronta”, você mostra só a versão polida, prudente, cuidadosa — justamente a mesma versão que toda “especialista séria” do seu nicho mostra. Aí dá o nó: a sua potência é a profundidade, mas é exatamente ela que você guarda, com medo de parecer demais ou de errar na frente dos outros. Resultado: a transformação que você entrega não chega em quem precisava dela, porque não aparece antes da venda. O que te diferencia existe. Ele só está esperando uma hora perfeita que, sozinha, nunca chega."
-  },
-  C: {
-    titulo: "Você é das que criam movimento e abrem portas.",
-    corpo: "Você é daquelas que não espera convite pra nada. Onde ainda não tem caminho, você abre na marra, e nem percebe que já tem gente andando atrás de você. A sua cabeça não para: nasce ideia enquanto você toma banho, no meio da conversa, três da manhã. Essa energia é contagiante — perto de você, as pessoas se sentem capazes de ousar o que não ousavam sozinhas. Isso é poder, viu?",
-    luz: "O que você faz como ninguém é gerar movimento. Você tem coragem de fazer o que os outros acham cedo demais, você provoca, inventa, reposiciona, puxa a fila. Marca que tem você na frente não fica parada, não envelhece, não some. E esse magnetismo não é sorte, é a sua natureza: você acende as coisas e as pessoas ao redor.",
-    frase: "“Eu abro caminho onde ainda não tem, e levo gente comigo.”",
-    porque: "A sua cabeça ferve e você muda de assunto, de oferta, de direção o tempo todo — hoje é uma coisa, semana que vem é outra. De fora, toda essa riqueza vira barulho: muita energia, muita empolgação, igualzinho a todo mundo que vive animado na internet. Falta o fio que amarra tudo e mostra pelo que você existe de verdade. Aí o que só você tem, que é muita coisa, se perde no excesso antes de virar marca na cabeça das pessoas. O que te diferencia existe, e é potente. Ele só precisa de um eixo pra parar de escorrer pelos dedos."
-  }
-};
+const RESULTADOS = MINI_ESPELHO_RESULTADOS;
 
 const state = {
   step: "intro",
   lead: { nome: "", whatsapp: "" },
   answers: new Array(MINI_ESPELHO_QUESTIONS.length).fill(null),
   idx: 0,
-  forca: null
+  forca: null,
+  id: null,
+  email: { status: "", msg: "" }
 };
 
 function escapeHtml(s){
@@ -249,6 +266,7 @@ function responder(i){
 async function finalizar(){
   const scores = scoreMiniEspelho(state.answers);
   state.forca = forcaDominante(scores);
+  state.id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : null;
   const row = {
     nome: state.lead.nome,
     whatsapp: state.lead.whatsapp,
@@ -258,6 +276,7 @@ async function finalizar(){
     forca: FORCA_LABELS[state.forca],
     forca_codigo: state.forca
   };
+  if(state.id) row.id = state.id;
   try{
     const { error } = await supabaseClient.from("mini_espelho_respostas").insert(row);
     if(error) console.warn("Falha ao salvar no Supabase", error);
@@ -288,6 +307,23 @@ function renderResultado(){
         <p>${r.porque}</p>
       </div>
     </section>
+    <section class="guardar">
+      <div class="wrap">
+        <div class="cartao">
+          <h2>Guarde o seu resultado</h2>
+          <p class="sub">Baixe em PDF ou receba no seu e-mail pra reler quando quiser.</p>
+          <div class="acoes"><button class="botao botao-contorno" onclick="baixarPdf()">Baixar em PDF</button></div>
+          ${state.id ? `<div class="por-email">
+            <label for="campo-email">Ou receba no seu e-mail</label>
+            <div class="linha-email">
+              <input id="campo-email" type="email" autocomplete="email" placeholder="seu@email.com" ${state.email.status === "ok" ? "disabled" : ""}>
+              <button class="botao" onclick="enviarEmail()" ${state.email.status === "enviando" || state.email.status === "ok" ? "disabled" : ""}>${state.email.status === "enviando" ? "Enviando…" : "Enviar"}</button>
+            </div>
+            <p class="aviso-email ${state.email.status}" role="status">${escapeHtml(state.email.msg)}</p>
+          </div>` : ""}
+        </div>
+      </div>
+    </section>
     <section class="ponte">
       <div class="wrap">
         <img class="carimbo" src="imagens/carimbo-produto.png" alt="" width="120" height="120">
@@ -300,6 +336,44 @@ function renderResultado(){
       </div>
     </section>
   </div>`;
+}
+
+function baixarPdf(){
+  const antes = document.title;
+  document.title = "Mini Espelho de Presença - " + (state.lead.nome || "resultado");
+  window.print();
+  setTimeout(function(){ document.title = antes; }, 500);
+}
+
+async function enviarEmail(){
+  const campo = document.getElementById("campo-email");
+  const email = (campo.value || "").trim();
+  if(!/^[^s@]+@[^s@]+.[^s@]+$/.test(email)){
+    state.email = { status: "erro", msg: "Confira o e-mail: parece que falta alguma coisa." }; atualizarEmail(email); return;
+  }
+  state.email = { status: "enviando", msg: "" }; atualizarEmail(email);
+  try{
+    const r = await fetch(SUPABASE_URL + "/functions/v1/mini-espelho-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY },
+      body: JSON.stringify({ id: state.id, email: email })
+    });
+    const dados = await r.json().catch(function(){ return {}; });
+    if(r.ok) state.email = { status: "ok", msg: "Pronto! O seu resultado está a caminho do " + email + ". Se não aparecer, olhe também no spam." };
+    else state.email = { status: "erro", msg: dados.erro || "Não consegui enviar agora. Tente de novo em alguns minutos." };
+  }catch(e){
+    state.email = { status: "erro", msg: "Não consegui enviar agora. Confira a internet e tente de novo." };
+  }
+  atualizarEmail(email);
+}
+
+/* Redesenha só o resultado, mantendo o que ela digitou e a posição da tela */
+function atualizarEmail(email){
+  const y = window.scrollY;
+  document.getElementById("app").innerHTML = renderResultado();
+  const campo = document.getElementById("campo-email");
+  if(campo) campo.value = email;
+  window.scrollTo(0, y);
 }
 
 function irParaQuizPago(){
