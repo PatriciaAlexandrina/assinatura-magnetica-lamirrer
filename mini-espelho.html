@@ -46,6 +46,7 @@ h1,h2{margin:0;font-weight:400;overflow-wrap:break-word;text-wrap:balance;color:
 .abertura h1{color:var(--creme);font-size:clamp(38px,6vw,60px);line-height:1.06;margin:0 auto 18px;max-width:13em}
 .abertura .lead{font-family:var(--serif);font-size:18px;line-height:1.4;color:color-mix(in srgb,var(--creme) 88%,transparent);max-width:32em;margin:0 auto 26px}
 .ornamento{width:16px;margin:0 auto 14px}
+.espelho{display:block;width:84px;height:auto;margin:0 auto 18px;opacity:.92}
 .sob{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--creme) 70%,transparent);margin:14px 0 0}
 
 /* Botões */
@@ -181,7 +182,7 @@ function renderIntro(){
   return `
   <section class="abertura">
     <div class="wrap">
-      <img class="ornamento" src="imagens/icone-p-dourado.png" alt="">
+      <svg class="espelho" viewBox="0 0 120 210" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 4l4 5-4 5-4-5z"/><ellipse cx="60" cy="76" rx="44" ry="58"/><ellipse cx="60" cy="76" rx="37" ry="50"/><path d="M36 56c3-12 10-21 20-26"/><path d="M38 70c1-5 3-9 6-13"/><path d="M30 22c-4 2-6 6-5 10M90 22c4 2 6 6 5 10"/><circle cx="60" cy="141" r="4.5"/><path d="M55 146c-1 14-3 30-4 44 0 8 18 8 18 0-1-14-3-30-4-44"/><path d="M56 168h8"/></svg>
       <p class="rotulo">Mini Espelho de Presença · gratuito</p>
       <h1>Por que você soa igual todo mundo do seu nicho?</h1>
       <p class="lead">Você sabe o que faz. Mas na hora de se apresentar, parece todo mundo. Em poucos minutos, este teste mostra de onde isso vem e o que, em você, ninguém consegue copiar. Responda pelo jeito como você já funciona.</p>
@@ -272,7 +273,7 @@ function renderResultado(){
   <div class="resultado">
     <section class="abertura">
       <div class="wrap">
-        <img class="ornamento" src="imagens/icone-p-dourado.png" alt="">
+        <svg class="espelho" viewBox="0 0 120 210" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 4l4 5-4 5-4-5z"/><ellipse cx="60" cy="76" rx="44" ry="58"/><ellipse cx="60" cy="76" rx="37" ry="50"/><path d="M36 56c3-12 10-21 20-26"/><path d="M38 70c1-5 3-9 6-13"/><path d="M30 22c-4 2-6 6-5 10M90 22c4 2 6 6 5 10"/><circle cx="60" cy="141" r="4.5"/><path d="M55 146c-1 14-3 30-4 44 0 8 18 8 18 0-1-14-3-30-4-44"/><path d="M56 168h8"/></svg>
         <p class="rotulo">${escapeHtml(state.lead.nome)}, este é o seu Mini Espelho</p>
         <h1>${r.titulo}</h1>
       </div>
