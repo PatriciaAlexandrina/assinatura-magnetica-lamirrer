@@ -159,7 +159,7 @@ function renderResultado(){
 }
 
 function irParaQuizPago(){
-  window.location.href = "quiz-pago.html?whatsapp=" + encodeURIComponent(state.lead.whatsapp);
+  window.location.href = "./?whatsapp=" + encodeURIComponent(state.lead.whatsapp);
 }
 
 function goTo(step){ state.step = step; render(); }
