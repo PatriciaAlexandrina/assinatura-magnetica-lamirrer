@@ -184,6 +184,131 @@ function validarNovaSenha(senha, confirmacao) {
   return "";
 }
 
+/* 17/12, decisão da Patrícia: na Minha área a leitura aparece em 4 blocos, pra cansar menos.
+   Cada bloco lista as seções que já chegaram; "pronto" só quando todas as dele chegaram. */
+const BLOCOS_LEITURA = [
+  { titulo: "Quem você é", secoes: [1, 2, 3] },
+  { titulo: "Como as pessoas te sentem", secoes: [4, 5, 6, 7] },
+  { titulo: "O seu trabalho", secoes: [8, 9, 10, 11] },
+  { titulo: "Pra levar com você", secoes: [12, 13, 14] }
+];
+function agruparEmBlocos(secoes) {
+  const porN = new Map((secoes || []).map((s) => [s.n, s]));
+  return BLOCOS_LEITURA.map((b, i) => {
+    const lista = b.secoes.map((n) => porN.get(n)).filter(Boolean);
+    return { i, titulo: b.titulo, total: b.secoes.length, secoes: lista, pronto: lista.length === b.secoes.length };
+  });
+}
+
+/* ---------------------------------------------------------------------------
+   17/12, pedido da Patrícia: a leitura não muda de texto, muda a DIAGRAMAÇÃO.
+   O texto já vem com marcas (tabela Luz|Sombra, "Cuidado com:", "Na prática...:", listas com
+   rótulo em negrito, "Versão para a bio"...). Aqui cada marca ganha um visual próprio, pra
+   leitura ter pontos de respiro: caixas, cartões, tabela, citação. Nenhuma palavra é trocada.
+   --------------------------------------------------------------------------- */
+function escMd(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function inlineMd(t) {
+  return escMd(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
+}
+const RE_ITEM = /^\s*(?:[-•]|\d+\.)\s+/;
+const RE_ROTULO = /^\s*(?:\*\*([^*]+?)\*\*|\*([^*]+?)\*)\s*$/;            // linha só com **x** ou *x*
+const RE_ROTULO_INICIO = /^\s*(?:\*\*([^*]+?:)\*\*|\*([^*]+?:)\*)\s*/;       // começa com **x:** ou *x:*
+
+function htmlTabela(linhas) {
+  const celulas = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  const cab = celulas(linhas[0]);
+  const corpo = linhas.slice(1).filter((l) => !/^\s*\|?\s*:?-{2,}/.test(l)).map(celulas);
+  const luzSombra = cab.length === 2 && /luz/i.test(cab[0]) && /sombra/i.test(cab[1]);
+  return '<div class="tabela-leitura' + (luzSombra ? " luz-sombra" : "") + '"><table><thead><tr>' +
+    cab.map((c) => "<th>" + inlineMd(c) + "</th>").join("") + "</tr></thead><tbody>" +
+    corpo.map((r) => "<tr>" + r.map((c) => "<td>" + inlineMd(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+}
+
+function htmlLista(itens, rotulo) {
+  const limpos = itens.map((l) => l.replace(RE_ITEM, ""));
+  // Todos começam com **Rótulo:** ou **Rótulo.** -> cartões
+  const comTitulo = limpos.map((l) => /^\*\*(.+?)\*\*\s*(.*)$/.exec(l));
+  if (limpos.length >= 2 && comTitulo.every(Boolean)) {
+    return '<div class="cartoes-leitura">' + comTitulo.map((m) =>
+      '<div class="cartao-item"><p class="titulo-item">' + inlineMd(m[1].replace(/[:.]\s*$/, "")) + "</p>" +
+      (m[2] ? "<p>" + inlineMd(m[2]) + "</p>" : "") + "</div>").join("") + "</div>";
+  }
+  const checks = rotulo && /funciona|quando tem|funcionam/i.test(rotulo);
+  return '<ul class="marcadores' + (checks ? " checks" : "") + '">' + limpos.map((l) => "<li>" + inlineMd(l) + "</li>").join("") + "</ul>";
+}
+
+function caixa(tipo, rotulo, corpoHtml) {
+  return '<aside class="caixa-leitura ' + tipo + '"><span class="rotulo-caixa">' + escMd(rotulo) + "</span>" + corpoHtml + "</aside>";
+}
+
+function markdownRico(texto, opcoes) {
+  const op = opcoes || {};
+  const blocos = String(texto || "").replace(/\r/g, "").split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  const out = [];
+  let anteriorVersao = false;
+  blocos.forEach((bloco, idx) => {
+    const linhas = bloco.split("\n");
+    // Frase de destaque ("> ..."): a única que muda de letra, grande, na serifada
+    if (linhas.every((l) => /^\s*>\s?/.test(l))) {
+      out.push('<blockquote class="destaque-frase">' + linhas.map((l) => inlineMd(l.replace(/^\s*>\s?/, ""))).join("<br>") + "</blockquote>");
+      return;
+    }
+    // Tabela
+    if (linhas.length >= 2 && linhas.every((l) => /^\s*\|/.test(l))) { out.push(htmlTabela(linhas)); anteriorVersao = false; return; }
+    // Linha só com rótulo em negrito: subtítulo. Se for "Versão..."/"Para a bio"/"Abertura...", o bloco seguinte vira citação.
+    const soRotulo = linhas.length === 1 && RE_ROTULO.exec(linhas[0]);
+    if (soRotulo && /^\*\*/.test(linhas[0].trim())) {
+      const t = soRotulo[1];
+      if (/^\d+\.\s/.test(t)) { out.push('<p class="destaque-numerado"><span>' + escMd(t.match(/^\d+/)[0]) + "</span>" + inlineMd(t.replace(/^\d+\.\s*/, "")) + "</p>"); anteriorVersao = false; return; }
+      out.push('<h4 class="subtitulo-leitura">' + inlineMd(t.replace(/:\s*$/, "")) + "</h4>");
+      anteriorVersao = /vers[aã]o|bio|abertura|abrir|post/i.test(t);
+      return;
+    }
+    if (anteriorVersao) { out.push('<blockquote class="frase-pronta">' + linhas.map(inlineMd).join("<br>") + "</blockquote>"); anteriorVersao = false; return; }
+    // "**1. Título.**" numa linha + texto embaixo: destaque numerado
+    const num = /^\s*\*\*(\d+)\.\s*([^*]+?)\*\*\s*$/.exec(linhas[0]);
+    if (num && linhas.length > 1) {
+      out.push('<div class="destaque-numerado"><span>' + escMd(num[1]) + '</span><div><p class="titulo-item">' + inlineMd(num[2]) + "</p><p>" + linhas.slice(1).map(inlineMd).join("<br>") + "</p></div></div>");
+      return;
+    }
+    // Rótulo numa linha + lista embaixo
+    const rot = RE_ROTULO.exec(linhas[0]);
+    if (rot && linhas.length > 1 && linhas.slice(1).every((l) => RE_ITEM.test(l))) {
+      const r = (rot[1] || rot[2]).replace(/:\s*$/, "");
+      out.push('<div class="lista-rotulada"><p class="rotulo-lista">' + inlineMd(r) + "</p>" + htmlLista(linhas.slice(1), r) + "</div>");
+      return;
+    }
+    // Só lista
+    if (linhas.every((l) => RE_ITEM.test(l))) { out.push(htmlLista(linhas)); return; }
+    // Parágrafo com rótulo no começo: "Cuidado com:", "Diferença pra...:", "No seu conteúdo:" -> caixa
+    const ri = RE_ROTULO_INICIO.exec(bloco);
+    if (ri) {
+      const r = (ri[1] || ri[2]).replace(/:\s*$/, "");
+      const resto = bloco.slice(ri[0].length);
+      const tipo = /cuidado/i.test(r) ? "cuidado" : /diferen/i.test(r) ? "diferenca" : "nota";
+      out.push(caixa(tipo, r, "<p>" + inlineMd(resto).replace(/\n/g, "<br>") + "</p>"));
+      return;
+    }
+    // Exemplo: parágrafo que abre com "Na prática", "Por exemplo" ou "Imagine"
+    if (/^(na prática|por exemplo|imagine)\b/i.test(bloco)) {
+      out.push(caixa("exemplo", "Na prática", "<p>" + inlineMd(bloco).replace(/\n/g, "<br>") + "</p>"));
+      return;
+    }
+    // Parágrafo que abre com o nome em negrito ("**Centro que conduz.** ..."): parágrafo com título
+    const nomeInicio = /^\*\*([^*]{2,60}?[.:])\*\*\s+([\s\S]+)$/.exec(bloco);
+    if (nomeInicio) {
+      out.push('<div class="paragrafo-titulo"><p class="titulo-item">' + inlineMd(nomeInicio[1].replace(/[.:]$/, "")) + "</p><p>" + inlineMd(nomeInicio[2]) + "</p></div>");
+      return;
+    }
+    // Parágrafo comum (o primeiro da seção sai maior, como abertura)
+    const cls = op.abertura !== false && idx === 0 ? ' class="abertura-secao"' : "";
+    out.push("<p" + cls + ">" + inlineMd(bloco).replace(/\n/g, "<br>") + "</p>");
+  });
+  return out.join("");
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { TITULOS_SECOES, ABERTURA_TEXTOS, aberturaImediata, NOMES_DERIVADOS, nomeDerivado, tituloDoNucleo, dividirResultado, podeRefazer, serializarProgresso, restaurarProgresso, validarCorrecaoDados, extrasValidos, avisoLeituraIndisponivel, validarNovaSenha, aguardandoResultado, ESPERA_RESULTADO, ESCREVENDO_PROXIMA, INTERVALO_ATUALIZAR_MS, LIMITE_TENTATIVAS, JANELA_DIAS };
+  module.exports = { markdownRico, BLOCOS_LEITURA, agruparEmBlocos, TITULOS_SECOES, ABERTURA_TEXTOS, aberturaImediata, NOMES_DERIVADOS, nomeDerivado, tituloDoNucleo, dividirResultado, podeRefazer, serializarProgresso, restaurarProgresso, validarCorrecaoDados, extrasValidos, avisoLeituraIndisponivel, validarNovaSenha, aguardandoResultado, ESPERA_RESULTADO, ESCREVENDO_PROXIMA, INTERVALO_ATUALIZAR_MS, LIMITE_TENTATIVAS, JANELA_DIAS };
 }

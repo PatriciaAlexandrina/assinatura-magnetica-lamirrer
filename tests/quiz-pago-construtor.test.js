@@ -218,7 +218,7 @@ test("comunicação: lê, confere e tira post com trecho reprovado", () => {
   assert.deepStrictEqual(com.canais.lista, ["WhatsApp", "stories"]);
   assert.strictEqual(com.posts.length, 3);
   const caminhos = C.textosDaComunicacao(com).map((x) => x.caminho);
-  assert.ok(caminhos.includes("posts.0.desenvolvimento") && caminhos.includes("tarefas.recolhimento.0") && caminhos.includes("convite"));
+  assert.ok(caminhos.includes("posts.0.desenvolvimento") && caminhos.includes("tarefas.recolhimento.0") && caminhos.includes("convites.0"));
   const k = C.removerDaComunicacao(com, ["posts.0.fechamento", "tarefas.recolhimento.0", "apresentacao"]);
   assert.strictEqual(k.posts.length, 2, "post com trecho reprovado sai inteiro");
   assert.deepStrictEqual(k.tarefas.recolhimento, []);
@@ -368,4 +368,43 @@ test("avisos de ritmo das etapas 4 e 6 dizem o porquê com o que ela marcou no q
   const semQuiz = C.avisosDaEtapa(4, r);
   assert.ok(semQuiz.some((x) => x.startsWith("Muitas partes")));
   assert.ok(semQuiz.some((x) => x.startsWith("O seu tempo por semana é limitado.")));
+});
+
+test("carta: trata o 'não' da conferência sem condicional, sem pressa e sem termo interno (17/12)", () => {
+  assert.ok(C.PROMPT_CARTA.includes("CONFERÊNCIA FINAL"));
+  assert.ok(C.PROMPT_CARTA.includes("nunca escreva no condicional"));
+  assert.ok(C.PROMPT_CARTA.includes("nada de \"hoje\""));
+  assert.ok(C.PROMPT_CARTA.includes("\"baixa exposição\""));
+  const r = C.normalizarRespostas({ final: { ritmo: "nao" } });
+  assert.ok(C.produtoEmTexto(r, null).includes("O produto cabe no seu ritmo de entrega? não"));
+});
+
+// 16/12: preço sugerido por ideia e 3 convites, pra ela não travar escrevendo do zero.
+test("kit lê as 3 faixas de preço e o porquê de cada ideia", () => {
+  const C = require("../quiz-pago-construtor.js");
+  const k = C.lerKit(JSON.stringify({ buscam: ["a", "b"], dores: ["x", "y", "z"],
+    ideias: [{ nome: "A", formato: "guia", precos: ["R$ 97", "R$ 197", "R$ 297", "R$ 397"], preco_porque: "o que separa" }, { nome: "B", formato: "oficina" }] }));
+  assert.deepStrictEqual(k.kit.ideias[0].precos, ["R$ 97", "R$ 197", "R$ 297"]);
+  assert.strictEqual(k.kit.ideias[0].preco_porque, "o que separa");
+  assert.deepStrictEqual(k.kit.ideias[1].precos, []);
+  assert.ok(C.textosDoKit(k.kit).some((t) => t.caminho === "ideias.0.precos.0"));
+});
+test("comunicação lê 3 convites, usa o 1º como convite e aceita o formato antigo", () => {
+  const C = require("../quiz-pago-construtor.js");
+  const posts = [1, 2, 3].map((i) => ({ tema: "t" + i, abertura: "a" }));
+  const novo = C.lerComunicacao(JSON.stringify({ posts, apresentacao: "x", convites: ["c1", "c2", "c3"] }));
+  assert.ok(novo.ok);
+  assert.strictEqual(novo.com.convite, "c1");
+  assert.deepStrictEqual(novo.com.convites, ["c1", "c2", "c3"]);
+  const antigo = C.lerComunicacao(JSON.stringify({ posts, apresentacao: "x", convite: "velho" }));
+  assert.strictEqual(antigo.com.convite, "velho");
+  const sem = C.lerComunicacao(JSON.stringify({ posts, apresentacao: "x" }));
+  assert.ok(!sem.ok);
+});
+test("convite reprovado sai e o próximo vira o convite", () => {
+  const C = require("../quiz-pago-construtor.js");
+  const com = { convites: ["c1", "c2", "c3"], convite: "c1", bios: [], posts: [], tarefas: {} };
+  const k = C.removerDaComunicacao(com, ["convites.0"]);
+  assert.deepStrictEqual(k.convites, ["c2", "c3"]);
+  assert.strictEqual(k.convite, "c2");
 });

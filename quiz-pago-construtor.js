@@ -739,8 +739,9 @@ const REGRAS_FIXAS = `REGRAS QUE NUNCA MUDAM
 const PROMPT_CARTA = `Você é a assistente do "Monte o seu produto", dentro da Assinatura Magnética, da Patrícia Lamirrer. A aluna já recebeu a leitura completa, que está em LEITURA, e acabou de montar o produto dela, que está em PRODUTO, junto com as respostas dela ao teste do espelho. Escreva uma carta CURTA E PRÁTICA pra ela, com no máximo 280 palavras no total, nesta ordem:
 1. Abertura: se houver NOME DA ALUNA, comece por ele, como "Ana,"; se o nome vier vazio, comece direto pela primeira frase, sem "Olá, aluna". Depois, 2 a 3 frases sobre o que está forte no produto, ligando ao que a leitura mostrou dela.
 2. Uma linha "O que ajustar:" seguida de uma lista com 1 a 3 itens, só os mais importantes. Cada item começa com o campo, como "Pra quem é" ou "Promessa", diz o porquê em uma frase e traz a sugestão pronta pra ela copiar, entre aspas. Procure partes vagas ou desencontradas entre si: a promessa que não conversa com as partes, um texto que fala de outro produto, um campo vazio ou incompleto, um cronograma que pede mais exposição ou mais horas do que a leitura e o tempo dela indicam.
-3. Se ela marcou que se encolhe, que o texto parece de outra pessoa ou que o cronograma está apertado em algum teste do espelho, uma frase acolhendo isso com base na leitura. Se não marcou, pule esta parte.
-4. Fechamento em 1 a 2 frases, calorosas, com o próximo passo concreto dela no ciclo.
+3. Se ela respondeu "não" em alguma pergunta da CONFERÊNCIA FINAL, ou marcou num teste do espelho que se encolhe, que o texto parece de outra pessoa, que a entrega pesa ou que o cronograma está apertado, diga isso com todas as letras, citando o que ela marcou, como "Você marcou que o produto não cabe no seu ritmo de entrega.", acolha em uma frase com base na leitura e mostre qual dos ajustes resolve isso; se nenhum resolve, esse ponto vira um dos itens de "O que ajustar:", com a sugestão pronta. Ela respondeu, então nunca escreva no condicional sobre isso, como "se alguma parte soou apertada" ou "caso você sinta". Se ela não marcou nada disso, pule esta parte.
+4. Fechamento em 1 a 2 frases, calorosas, com o próximo passo concreto dela no ciclo. O ritmo é dela: não marque dia nem pressa, nada de "hoje", "agora mesmo", "ainda esta semana" ou "o quanto antes".
+Fale com as palavras do dia a dia dela. Os termos internos do método ficam de fora da carta, como "exposição", "baixa exposição", "perfil de energia", "núcleo", "complementar" e "arquétipo". Em vez de "respeita a sua baixa exposição", diga algo como "cabe no quanto você gosta de aparecer".
 Afirme direto, com acolhimento. Português do Brasil, falando com ela no feminino; a clientela dela é tratada de forma neutra. Sem título e sem assinatura de nome. Se o que ela montou for maior do que um primeiro produto comporta, isso entra como um dos itens de ajuste.
 
 ` + REGRAS_FIXAS;
@@ -774,7 +775,7 @@ O QUE ENTRA NO KIT
 - espelhos: para cada etapa, copie da LEITURA, literalmente, um trecho de 1 a 3 frases que ajude naquela etapa, sem marcações de negrito. Etapa 1: o que as clientes levam dela e o jeito como ela conduz. Etapa 2: o jeito dela de criar e de entregar. Etapa 3: quem é a cliente dela e o que pesa pra essa cliente. Etapa 4: o ritmo dela e o que pesa. Etapa 5: o que torna a presença dela única e o valor do que ela entrega. Etapa 6: como ela se comunica e o clima que ela cria. Etapa 7: como ela gosta de se mostrar e o ritmo de energia dela. Use trechos diferentes em cada etapa.
 - buscam: 4 coisas que as clientes vêm buscar com ela, cada uma em até 12 palavras, sem verbo no começo, como "um plano que cabe na rotina".
 - naturalidade: 4 coisas que ela faz com naturalidade e as pessoas acham difícil, cada uma em até 12 palavras, começando por verbo no infinitivo, como "explicar o difícil com exemplos do dia a dia".
-- ideias: exatamente 4 ideias de produto. As 2 primeiras são os 2 formatos que a seção 10 da leitura apresentou, com o mesmo nome, e da_leitura true. As outras 2 vêm do catálogo de formatos e do que ela já tem ou já vendeu, adaptadas ao ritmo e ao que pesa pra ela, diferentes das 2 primeiras, com da_leitura false. Cada ideia tem: nome, curto; formato, como guia, oficina de um dia, encontro em grupo ou acompanhamento curto; resumo, em 2 frases; nomes, 3 nomes possíveis pro produto com a voz dela; partes, de 3 a 6, na ordem em que a cliente usa, cada uma em até 10 palavras; promessas, 3, cada uma completando a frase "Depois do produto, a cliente consegue", começando por verbo no infinitivo, concreta, sem prazo de resultado e sem número de faturamento; incluido, de 3 a 5 itens; duracoes, 3 opções que fazem sentido pro formato da ideia, cada uma em até 14 palavras: se é algo que a cliente recebe pronto, como documento, guia ou kit, diga o prazo de entrega, como "Entrega em até 5 dias úteis depois do formulário"; se é acompanhamento, encontro ou oficina, diga quanto tempo dura e o ritmo, como "4 semanas, um encontro por semana"; as 3 opções vão da mais leve pra mais folgada, respeitando o ritmo dela; guardar, 3 coisas que ficam de fora deste produto pra virar o próximo, cada uma no formato "o que fica, que pode virar o quê", em até 22 palavras, como "Receitas por fase do ciclo, que podem virar um guia complementar"; condicoes, 3 opções de condições, cada uma em até 14 palavras, com vagas, janela de resposta ou datas, como "10 vagas, respostas de segunda a quinta".
+- ideias: exatamente 4 ideias de produto. As 2 primeiras são os 2 formatos que a seção 10 da leitura apresentou, com o mesmo nome, e da_leitura true. As outras 2 vêm do catálogo de formatos e do que ela já tem ou já vendeu, adaptadas ao ritmo e ao que pesa pra ela, diferentes das 2 primeiras, com da_leitura false. Cada ideia tem: nome, curto; formato, como guia, oficina de um dia, encontro em grupo ou acompanhamento curto; resumo, em 2 frases; nomes, 3 nomes possíveis pro produto com a voz dela; partes, de 3 a 6, na ordem em que a cliente usa, cada uma em até 10 palavras; promessas, 3, cada uma completando a frase "Depois do produto, a cliente consegue", começando por verbo no infinitivo, concreta, sem prazo de resultado e sem número de faturamento; incluido, de 3 a 5 itens; duracoes, 3 opções que fazem sentido pro formato da ideia, cada uma em até 14 palavras: se é algo que a cliente recebe pronto, como documento, guia ou kit, diga o prazo de entrega, como "Entrega em até 5 dias úteis depois do formulário"; se é acompanhamento, encontro ou oficina, diga quanto tempo dura e o ritmo, como "4 semanas, um encontro por semana"; as 3 opções vão da mais leve pra mais folgada, respeitando o ritmo dela; guardar, 3 coisas que ficam de fora deste produto pra virar o próximo, cada uma no formato "o que fica, que pode virar o quê", em até 22 palavras, como "Receitas por fase do ciclo, que podem virar um guia complementar"; condicoes, 3 opções de condições, cada uma em até 14 palavras, com vagas, janela de resposta ou datas, como "10 vagas, respostas de segunda a quinta"; precos, 3 sugestões de preço em reais pra esta ideia, da mais acessível à mais completa, cada uma só com o valor e, se fizer sentido, o parcelamento, como "R$ 297 ou 3 x R$ 99", pensando no tempo e na energia que a entrega pede, no valor do resultado pra cliente e na realidade do público dela, sem preço de lançamento, sem desconto e sem urgência; preco_porque, uma frase de até 30 palavras explicando o que separa as 3 faixas, pra ela escolher com segurança.
 - para_quem: 3 jeitos de dizer pra quem é o produto, cada um em até 22 palavras, sem verbo no começo, a partir das dores e do que as clientes buscam, como "mulheres que já tentaram de tudo e querem um caminho que caiba na rotina".
 - dores: 5 dores da cliente dela, como a cliente falaria, cada uma em até 15 palavras, sem verbo no começo, como "a sensação de comer bem e o corpo não responder".
 - repete: 3 frases que a cliente repete na cabeça sobre essa dor, em primeira pessoa.
@@ -786,7 +787,7 @@ O QUE ENTRA NO KIT
 
 FORMATO DA RESPOSTA
 Responda só com um JSON válido, sem texto antes ou depois e sem bloco de código, com exatamente estas chaves:
-{"espelhos":{"1":"","2":"","3":"","4":"","5":"","6":"","7":""},"buscam":[""],"naturalidade":[""],"ideias":[{"nome":"","formato":"","resumo":"","da_leitura":true,"nomes":[""],"partes":[""],"promessas":[""],"incluido":[""],"duracoes":[""],"guardar":[""],"condicoes":[""]}],"para_quem":[""],"dores":[""],"repete":[""],"medos":[""],"tom":[""],"historias":[""]}`;
+{"espelhos":{"1":"","2":"","3":"","4":"","5":"","6":"","7":""},"buscam":[""],"naturalidade":[""],"ideias":[{"nome":"","formato":"","resumo":"","da_leitura":true,"nomes":[""],"partes":[""],"promessas":[""],"incluido":[""],"duracoes":[""],"guardar":[""],"condicoes":[""],"precos":[""],"preco_porque":""}],"para_quem":[""],"dores":[""],"repete":[""],"medos":[""],"tom":[""],"historias":[""]}`;
 
 /* ---------------- a comunicação (a IA escreve quando ela chega na etapa 6, a partir do produto montado) ----------------
    Decisão da Patrícia (16/12): os textos de comunicação e venda seguem exatamente o produto que ela montou
@@ -809,14 +810,14 @@ O QUE ESCREVER
 - bios: 3 bios de Instagram, cada uma com no máximo 150 caracteres contando espaços, dizendo o que ela faz, pra quem e como chegar até o produto pelo caminho escolhido.
 - apresentacao: um texto de apresentação de 80 a 150 palavras, em primeira pessoa, dizendo quem ela é, pra quem é o trabalho dela, como ela conduz e qual é o produto, terminando com o jeito de chegar até ele pelo caminho escolhido. Serve como post fixado.
 - posts: 5 posts. Cada post tem tema, em até 10 palavras, nascido da dor do produto ou do que a cliente vive em volta dela; abertura, uma frase que prende pela dor ou pela cena que a cliente vive; desenvolvimento, de 3 a 5 frases que ensinam ou mostram algo concreto e que conversam com as partes do produto; e fechamento, de 1 a 2 frases que convidam pra conversa e citam o produto pelo nome, pelo caminho escolhido.
-- convite: uma mensagem curta de convite pro produto, de 2 a 4 frases, no tom dela, citando o nome, o que a cliente recebe e as condições que ela definiu, que sirva nos canais escolhidos.
+- convites: 3 mensagens curtas de convite pro produto, de 2 a 4 frases cada, no tom dela, citando o nome, o que a cliente recebe e as condições que ela definiu, que sirvam nos canais escolhidos. As 3 são diferentes entre si: a primeira vai direto ao convite, a segunda parte da dor que a cliente vive e a terceira parte do resultado que ela alcança.
 - tarefas: para cada fase do ciclo de venda, de 3 a 5 tarefas curtas e concretas, cada uma em até 12 palavras, começando por verbo no infinitivo, na ordem em que ela faz. Recolhimento: preparar e decidir o que este produto pede antes de abrir, como datas e número de vagas. Criação: a bio, a apresentação e 3 posts já ficam prontos nesta etapa, então as tarefas são publicar, gravar e complementar. Expansão: convidar pelos canais escolhidos e responder quem demonstrou interesse. Colheita: fechar as vendas, agradecer, organizar a entrega deste produto e descansar. As tarefas cabem no tempo por semana que ela marcou nos DADOS DA ALUNA.
 
 ` + REGRAS_FIXAS + `
 
 FORMATO DA RESPOSTA
 Responda só com um JSON válido, sem texto antes ou depois e sem bloco de código, com exatamente estas chaves:
-{"caminho":{"tipo":"","porque":""},"canais":{"lista":[""],"porque":""},"bios":[""],"apresentacao":"","posts":[{"tema":"","abertura":"","desenvolvimento":"","fechamento":""}],"convite":"","tarefas":{"recolhimento":[""],"criacao":[""],"expansao":[""],"colheita":[""]}}`;
+{"caminho":{"tipo":"","porque":""},"canais":{"lista":[""],"porque":""},"bios":[""],"apresentacao":"","posts":[{"tema":"","abertura":"","desenvolvimento":"","fechamento":""}],"convites":[""],"tarefas":{"recolhimento":[""],"criacao":[""],"expansao":[""],"colheita":[""]}}`;
 
 /* O produto das etapas 1 a 5, como a IA da comunicação precisa ler. */
 function produtoBaseEmTexto(r, kit) {
@@ -907,15 +908,26 @@ function lerComunicacao(texto) {
       desenvolvimento: limparTexto(p && p.desenvolvimento, 1000),
       fechamento: limparTexto(p && p.fechamento, 400)
     })).filter((p) => p.tema && p.abertura),
-    convite: limparTexto(j.convite, 700),
+    convites: limparLista(j.convites, 3, 700).length ? limparLista(j.convites, 3, 700) : limparLista(j.convite ? [j.convite] : [], 1, 700),
+    convite: "",
     tarefas: {}
   };
+  com.convite = com.convites[0] || "";
   for (const f of FASES_CICLO) com.tarefas[f.chave] = limparLista(j.tarefas && j.tarefas[f.chave], 5, 160);
   const problemas = [];
   if (com.posts.length < MAX_POSTS) problemas.push("menos de 3 posts completos");
   if (!com.apresentacao) problemas.push("sem texto de apresentação");
   if (!com.convite) problemas.push("sem convite");
   return { ok: problemas.length === 0, com, problemas };
+}
+
+/* Depois de tirar textos reprovados, a comunicação ainda precisa ter o essencial (16/12, code review). */
+function faltaNaComunicacao(com) {
+  const f = [];
+  if (!preenchido(com && com.convite)) f.push("sem convite");
+  if (!preenchido(com && com.apresentacao)) f.push("sem texto de apresentação");
+  if (((com && com.posts) || []).length < MAX_POSTS) f.push("menos de 3 posts completos");
+  return f;
 }
 
 function textosDaComunicacao(com) {
@@ -927,7 +939,8 @@ function textosDaComunicacao(com) {
   add("caminho.porque", com.caminho && com.caminho.porque);
   add("canais.porque", com.canais && com.canais.porque);
   add("apresentacao", com.apresentacao);
-  add("convite", com.convite);
+  (com.convites || []).forEach((t, i) => add("convites." + i, t));
+  if (!(com.convites || []).length) add("convite", com.convite);
   return out;
 }
 
@@ -941,7 +954,9 @@ function removerDaComunicacao(com, caminhos) {
   if (marcar.has("caminho.porque") && k.caminho) k.caminho.porque = "";
   if (marcar.has("canais.porque") && k.canais) k.canais.porque = "";
   if (marcar.has("apresentacao")) k.apresentacao = "";
+  k.convites = (k.convites || []).filter((_, i) => !marcar.has("convites." + i));
   if (marcar.has("convite")) k.convite = "";
+  if ((k.convites || []).length || caminhos.some((c) => String(c).startsWith("convites."))) k.convite = (k.convites || [])[0] || "";
   return k;
 }
 
@@ -990,7 +1005,9 @@ function lerKit(texto) {
       incluido: limparLista(i && i.incluido, 5, 140),
       duracoes: limparLista(i && i.duracoes, 3, 120),
       guardar: limparLista(i && i.guardar, 3, 200),
-      condicoes: limparLista(i && i.condicoes, 3, 120)
+      condicoes: limparLista(i && i.condicoes, 3, 120),
+      precos: limparLista(i && i.precos, 3, 60),
+      preco_porque: limparTexto(i && i.preco_porque, 300)
     })).filter((i) => i.nome && i.formato),
     para_quem: limparLista(j.para_quem, 3, 200),
     dores: limparLista(j.dores, 6, 200),
@@ -1014,14 +1031,14 @@ function textosDoKit(kit) {
   Object.keys(kit.espelhos || {}).forEach((k) => add("espelhos." + k, kit.espelhos[k]));
   LISTAS_DO_KIT.forEach((c) => (kit[c] || []).forEach((t, i) => add(c + "." + i, t)));
   (kit.ideias || []).forEach((id, i) => {
-    ["nome", "formato", "resumo"].forEach((c) => add("ideias." + i + "." + c, id[c]));
+    ["nome", "formato", "resumo", "preco_porque"].forEach((c) => add("ideias." + i + "." + c, id[c]));
     LISTAS_DA_IDEIA.forEach((c) => (id[c] || []).forEach((t, k) => add("ideias." + i + "." + c + "." + k, t)));
   });
   return out;
 }
 
 const LISTAS_DO_KIT = ["buscam", "naturalidade", "para_quem", "dores", "repete", "medos", "tom", "historias"];
-const LISTAS_DA_IDEIA = ["nomes", "partes", "promessas", "incluido", "duracoes", "guardar", "condicoes"];
+const LISTAS_DA_IDEIA = ["nomes", "partes", "promessas", "incluido", "duracoes", "guardar", "condicoes", "precos"];
 
 /* 16/12: a pergunta da duração muda com o formato. Produto que a cliente recebe pronto tem prazo de entrega;
    acompanhamento, encontro e oficina têm duração e ritmo. */
@@ -1048,6 +1065,7 @@ function removerDoKit(kit, caminhos) {
     const n = Object.assign({}, id);
     for (const c of LISTAS_DA_IDEIA) n[c] = (n[c] || []).filter((_, j) => !marcar.has("ideias." + i + "." + c + "." + j));
     if (marcar.has("ideias." + i + ".resumo")) n.resumo = "";
+    if (marcar.has("ideias." + i + ".preco_porque")) n.preco_porque = "";
     return (marcar.has("ideias." + i + ".nome") || marcar.has("ideias." + i + ".formato")) ? null : n;
   }).filter(Boolean);
   for (const key of Object.keys(k.espelhos || {})) if (marcar.has("espelhos." + key)) k.espelhos[key] = "";
@@ -1068,6 +1086,6 @@ if (typeof module !== "undefined" && module.exports) {
     temPrazoDeResultadoNoPost, eFormatoComEncontros, perguntaDuracao, OPCOES_COLHEITA, LISTAS_DO_KIT, LISTAS_DA_IDEIA,
     semanasNecessarias, ajustarSemanas, textosSemONome, retratoDaComunicacao, aplicarComunicacao,
     MAX_COMUNICACOES, PROMPT_COMUNICACAO, produtoBaseEmTexto, impressaoDoProdutoBase, comunicacaoDoKit, situacaoDaComunicacao,
-    montarPedidoComunicacao, lerComunicacao, textosDaComunicacao, removerDaComunicacao
+    montarPedidoComunicacao, lerComunicacao, faltaNaComunicacao, textosDaComunicacao, removerDaComunicacao
   };
 }

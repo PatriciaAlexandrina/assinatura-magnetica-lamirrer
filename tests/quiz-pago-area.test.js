@@ -164,3 +164,46 @@ test("abertura imediata: todo nome da tabela tem texto, sem parênteses nem pala
   assert.equal(ab.fora.nome, "Ordem que dá direção");
   assert.equal(aberturaImediata("Inexistente", "Governante"), null);
 });
+
+const A = require("../quiz-pago-area.js");
+test("leitura em 4 blocos: cobre as 14 seções, sem repetir, e marca pronto só com todas (17/12)", () => {
+  const todas = A.BLOCOS_LEITURA.flatMap((b) => b.secoes);
+  assert.deepStrictEqual(todas, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  const parciais = [1, 2, 3, 4, 5].map((n) => ({ n, titulo: "t" + n, corpo: "c" }));
+  const b = A.agruparEmBlocos(parciais);
+  assert.strictEqual(b.length, 4);
+  assert.strictEqual(b[0].pronto, true);
+  assert.strictEqual(b[1].pronto, false);
+  assert.strictEqual(b[1].secoes.length, 2);
+  assert.strictEqual(b[3].secoes.length, 0);
+});
+
+test("diagramação da leitura: cada marca vira um bloco visual, sem trocar o texto (17/12)", () => {
+  const t = [
+    "Primeiro parágrafo da seção.",
+    "| Luz | Sombra |\n|---|---|\n| Conduz | Rigidez |",
+    "*Cuidado com:* a exigência virar rigidez.",
+    "*Na prática, o seu formato funciona quando tem:*\n- Data de início\n- Vagas limitadas",
+    "- **Tempo que amadurece:** paciência com o ritmo.\n- **Colo que nutre:** calor humano.",
+    "**1. Você conduz pela clareza.**\nEsse traço vem de dentro.",
+    "**Versão para a bio**",
+    "Nutricionista para mulheres.\nAtendimento online.",
+    "Na prática, imagine a paciente que escapou do plano.",
+    "<script>x</script>"
+  ].join("\n\n");
+  const h = A.markdownRico(t);
+  assert.ok(h.includes('<p class="abertura-secao">Primeiro parágrafo da seção.</p>'));
+  assert.ok(h.includes("tabela-leitura luz-sombra") && h.includes("<td>Rigidez</td>"));
+  assert.ok(h.includes('caixa-leitura cuidado"><span class="rotulo-caixa">Cuidado com</span><p>a exigência virar rigidez.</p>'));
+  assert.ok(h.includes('marcadores checks') && h.includes("<li>Data de início</li>"));
+  assert.ok(h.includes('cartoes-leitura') && h.includes('<p class="titulo-item">Tempo que amadurece</p><p>paciência com o ritmo.</p>'));
+  assert.ok(h.includes('destaque-numerado"><span>1</span>'));
+  assert.ok(h.includes('<blockquote class="frase-pronta">Nutricionista para mulheres.<br>Atendimento online.</blockquote>'));
+  assert.ok(h.includes('caixa-leitura exemplo') && h.includes("Na prática, imagine a paciente"));
+  assert.ok(!h.includes("<script>") && h.includes("&lt;script&gt;"));
+});
+
+test("frase de destaque: linha com '> ' vira bloco próprio (17/12)", () => {
+  const h = A.markdownRico("Parágrafo.\n\n> A sua presença conduz sem pressa.\n\nOutro parágrafo.");
+  assert.ok(h.includes('<blockquote class="destaque-frase">A sua presença conduz sem pressa.</blockquote>'));
+});
