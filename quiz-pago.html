@@ -574,7 +574,7 @@ async function criarConta(){
   const email = document.getElementById("e-email").value.trim();
   const senha = document.getElementById("e-senha").value;
   if(!nome || !email || !senha){ state.msgEntrada = "Preencha nome, e-mail e senha."; state.msgEntradaTipo = "erro"; render(); return; }
-  const { data, error } = await supabaseClient.auth.signUp({ email, password: senha, options: { data: { nome } } });
+  const { data, error } = await supabaseClient.auth.signUp({ email, password: senha, options: { data: { nome }, emailRedirectTo: location.origin + location.pathname } });
   if(error){ state.msgEntrada = traduzErroAuth(error); state.msgEntradaTipo = "erro"; render(); return; }
   if(data.session){ aposAcesso(data.user); return; }
   state.modoEntrada = "entrar";
