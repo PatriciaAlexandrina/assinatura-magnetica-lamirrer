@@ -2,23 +2,119 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Qual é o seu Jeito de Marcar Presença?</title>
+<title>Mini Espelho de Presença · Patrícia Lamirrer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Um teste gratuito e rápido que mostra o seu jeito de marcar presença e o que fica no caminho quando você tenta aparecer.">
+<meta property="og:title" content="Mini Espelho de Presença · Patrícia Lamirrer">
+<meta property="og:image" content="https://assinaturamagnetica.lamirrer.com.br/imagens/coroa-fundo.jpg">
+<meta name="theme-color" content="#572417">
+<link rel="icon" href="imagens/icone-p-terracota.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arsenal:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="mini-espelho-engine.js"></script>
 <style>
-  body{font-family:Georgia,serif;background:#f7f1ec;color:#3a2c22;max-width:640px;margin:0 auto;padding:24px;line-height:1.5;}
-  .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08);}
-  button{background:#7a3b2e;color:#fff;border:none;border-radius:8px;padding:12px 20px;font-size:1rem;cursor:pointer;margin-top:16px;}
-  input{width:100%;padding:10px;font-size:1rem;margin-top:8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;}
-  .opcao{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d9c9bd;color:#3a2c22;margin-top:10px;}
-  .opcao:hover{background:#f0e4da;}
-  blockquote{color:#6b5848;font-style:italic;}
-  label{font-weight:bold;display:block;margin-top:16px;}
+/* Mesmo molde da página de venda (projetos/design/templates/pagina-de-venda-lamirrer) */
+:root{
+  --vinho:#572417; --terracota:#853d20; --dourado:#e0a468; --creme:#f4ebcc;
+  --ink:#3A2A20; --cafe:#6B4A36; --bege:#D9C4AC; --papel:#FBF6EE; --areia:#F5EBDC;
+  --fundo-abertura:#4a1c14; --veu:rgba(74,28,20,.45); --rodape:#2b1610;
+  --display:"DM Serif Display", Georgia, serif; --serif:"Arsenal", Georgia, serif;
+  --sans:"Montserrat", Arial, sans-serif; --mao:"Great Vibes", cursive;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+img{max-width:100%;height:auto;display:block}
+p{margin:0 0 .7em;text-wrap:pretty}
+h1,h2{margin:0;font-weight:400;overflow-wrap:break-word;text-wrap:balance;color:var(--vinho);font-family:var(--display)}
+#app{flex:1}
+.wrap{max-width:680px;margin:0 auto;padding:0 24px}
+
+.topo{position:absolute;top:0;left:0;right:0;z-index:5}
+.topo .wrap{max-width:1040px;display:flex;align-items:center;justify-content:space-between;height:68px}
+.topo img{width:96px}
+.topo.escuro img{filter:none}
+
+/* Abertura com a coroa, igual à página de venda */
+.abertura{position:relative;overflow:hidden;background:var(--fundo-abertura) url("imagens/coroa-fundo.jpg") center 70%/cover no-repeat;color:var(--creme);padding:120px 0 72px;text-align:center}
+.abertura::before{content:"";position:absolute;inset:0;background:var(--veu)}
+.abertura::after{content:"";position:absolute;top:0;bottom:0;right:0;width:min(180px,18vw);background:url("imagens/textura-p-creme.png") left top/700px auto repeat;opacity:.16}
+.abertura .wrap{position:relative;z-index:1}
+.rotulo{font-family:var(--serif);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--terracota);margin:0 0 12px}
+.abertura .rotulo{color:var(--dourado)}
+.abertura h1{color:var(--creme);font-size:clamp(38px,6vw,60px);line-height:1.06;margin:0 auto 18px;max-width:13em}
+.abertura .lead{font-family:var(--serif);font-size:18px;line-height:1.4;color:color-mix(in srgb,var(--creme) 88%,transparent);max-width:32em;margin:0 auto 26px}
+.ornamento{width:16px;margin:0 auto 14px}
+.sob{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--creme) 70%,transparent);margin:14px 0 0}
+
+/* Botões */
+.botao{display:inline-flex;align-items:center;gap:12px;background:var(--vinho);color:var(--creme);text-decoration:none;border:0;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:15px 18px 15px 28px;border-radius:999px;transition:background .2s, transform .2s}
+.botao::after{content:"";width:24px;height:24px;border-radius:50%;background:var(--dourado) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 16 16 8M10 8h6v6' fill='none' stroke='%23572417' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.botao:hover{background:var(--terracota);transform:translateY(-1px)}
+.botao:focus-visible,.opcao:focus-visible,input:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
+.botao-claro{background:var(--creme);color:var(--vinho)}
+.botao-claro:hover{background:#fff}
+
+/* Etapas (cadastro e perguntas) */
+.etapa{padding:110px 0 64px}
+.cartao{background:#fff;border:1px solid var(--bege);border-radius:16px;padding:34px 30px;box-shadow:0 18px 40px -30px rgba(58,42,32,.4)}
+.etapa h2{font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin-bottom:20px;text-align:center}
+label{display:block;font-family:var(--serif);font-weight:700;font-size:16px;color:var(--vinho);margin:18px 0 6px}
+input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);background:var(--papel);border:1px solid var(--bege);border-radius:10px}
+.erro{color:#9b2c1c;font-size:13px;margin:12px 0 0;min-height:1em}
+.acoes{text-align:center;margin-top:24px}
+.progresso{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.progresso .barra{flex:1;height:3px;background:var(--areia);border-radius:2px;overflow:hidden}
+.progresso .barra span{display:block;height:100%;background:var(--dourado);transition:width .4s ease}
+.progresso p{margin:0;font-family:var(--serif);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--terracota);white-space:nowrap}
+.opcao{display:block;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.45;color:var(--ink);background:var(--papel);border:1px solid var(--bege);border-radius:12px;padding:16px 18px;margin-top:10px;cursor:pointer;transition:border-color .2s, background .2s, transform .2s}
+.opcao:hover{border-color:var(--terracota);background:var(--creme);transform:translateY(-1px)}
+
+/* Resultado */
+.resultado .abertura h1{font-size:clamp(28px,5.4vw,54px)}
+.leitura{padding:56px 0 20px}
+.leitura p{font-size:15px}
+.leitura h3{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--vinho);margin:28px 0 8px}
+.frase{margin:30px auto;max-width:560px;text-align:center}
+.frase blockquote{margin:0;font-family:var(--display);font-size:clamp(24px,3.4vw,32px);line-height:1.25;color:var(--vinho)}
+.fio{display:block;width:44px;height:1px;background:var(--dourado);margin:0 auto 18px}
+.ponte{background:var(--vinho);color:var(--creme);text-align:center;padding:64px 0;margin-top:40px;position:relative;overflow:hidden}
+.ponte::after{content:"";position:absolute;inset:0;background:url("imagens/textura-p-creme.png") center/700px auto repeat;opacity:.05;pointer-events:none}
+.ponte .wrap{position:relative;z-index:1}
+.ponte .carimbo{width:84px;margin:0 auto 12px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.ponte .rotulo{color:var(--dourado)}
+.ponte h2{color:var(--creme);font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin-bottom:16px}
+.ponte h2 .mao{display:block;font-family:var(--mao);font-size:1.3em;line-height:1;color:var(--dourado)}
+.ponte p{color:color-mix(in srgb,var(--creme) 85%,transparent);max-width:32em;margin-left:auto;margin-right:auto}
+.ponte .acoes{margin-top:26px}
+.ponte .nota{font-size:12px;color:color-mix(in srgb,var(--creme) 70%,transparent);margin-top:16px}
+
+/* Rodapé */
+.rodape{background:var(--rodape);color:var(--bege);padding:34px 0 26px;font-size:12px;text-align:center}
+.rodape img{width:150px;margin:0 auto 16px}
+.rodape p{margin:0 0 6px}
+.rodape a{color:var(--creme);text-decoration:none}
+.rodape .legal{color:color-mix(in srgb,var(--bege) 70%,transparent)}
+
+@media (max-width:560px){
+  .botao{font-size:12px;letter-spacing:.08em;padding:14px 14px 14px 22px;max-width:100%;text-align:left}
+  .botao::after{flex:none}
+  .cartao{padding:26px 20px}
+  .abertura{padding:104px 0 56px}
+  .abertura h1{font-size:34px}
+  .resultado .abertura h1{font-size:29px}
+}
 </style>
 </head>
 <body>
-<div id="app">Carregando…</div>
+<header class="topo"><div class="wrap"><a href="./"><img src="imagens/logo-nome-f4ebcc.png" alt="Patrícia Lamirrer" width="420" height="158"></a></div></header>
+<main id="app">Carregando…</main>
+<footer class="rodape">
+  <img src="imagens/logo-f4ebcc.png" alt="Patrícia Lamirrer · Branding e Posicionamento de Marcas" width="360" height="157" loading="lazy">
+  <p><a href="https://wa.me/5511991801930" target="_blank" rel="noopener">WhatsApp (11) 99180-1930</a> · <a href="mailto:contato@lamirrer.com.br">contato@lamirrer.com.br</a></p>
+  <p class="legal">Patrícia Lamirrer · CNPJ 29.359.545/0001-70</p>
+</footer>
 <script>
 const SUPABASE_URL = "https://dofnfgozwqrtsdwclkbk.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Ka_Sb_8nsyzmlCjY5ijTDw_hk50lX0T";
@@ -66,32 +162,56 @@ function render(){
   else if(state.step === "lead") el.innerHTML = renderLead();
   else if(state.step === "pergunta") el.innerHTML = renderPergunta();
   else if(state.step === "resultado") el.innerHTML = renderResultado();
+  colarPalavrasCurtas(el);
+  const escuro = state.step === "intro" || state.step === "resultado";
+  document.querySelector(".topo img").src = escuro ? "imagens/logo-nome-f4ebcc.png" : "imagens/logo-nome-572417.png";
+  window.scrollTo(0, 0);
+}
+
+/* Regra de tipografia: palavra curta nunca fica sozinha no fim da linha */
+function colarPalavrasCurtas(raiz){
+  const curtas = /(^|[\s\u00a0“(])(a|o|as|os|e|é|à|ao|aos|de|da|do|das|dos|em|na|no|nas|nos|num|numa|com|pra|pro|para|pela|pelo|por|um|uma|se|que|sem|seu|sua|meu|minha|mais|já|só|eu|ela|você)[ \t\n]+/gi;
+  raiz.querySelectorAll("h1,h2,h3,p,blockquote,label").forEach(function(el){
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while((n = w.nextNode())){ let t = n.nodeValue, antes; do { antes = t; t = t.replace(curtas, "$1$2\u00a0"); } while(t !== antes); n.nodeValue = t; }
+  });
 }
 
 function renderIntro(){
   return `
-  <div class="card">
-    <h1>Por que você soa igual todo mundo do seu nicho?</h1>
-    <p>Você sabe o que faz. Mas na hora de se apresentar, parece todo mundo. Em alguns minutos, a gente descobre de onde isso vem — e o que, em você, ninguém consegue copiar. Sem resposta certa, só a verdade de como você já funciona.</p>
-    <button onclick="goTo('lead')">Começar</button>
-  </div>`;
+  <section class="abertura">
+    <div class="wrap">
+      <img class="ornamento" src="imagens/icone-p-dourado.png" alt="">
+      <p class="rotulo">Mini Espelho de Presença · gratuito</p>
+      <h1>Por que você soa igual todo mundo do seu nicho?</h1>
+      <p class="lead">Você sabe o que faz. Mas na hora de se apresentar, parece todo mundo. Em poucos minutos, este teste mostra de onde isso vem e o que, em você, ninguém consegue copiar. Responda pelo jeito como você já funciona.</p>
+      <button class="botao botao-claro" onclick="goTo('lead')">Começar agora</button>
+      <p class="sob">6 perguntas · resultado na hora</p>
+    </div>
+  </section>`;
 }
 
 function renderLead(){
   return `
-  <div class="card">
-    <label>Como você quer ser chamada?</label>
-    <input id="campo-nome" value="${escapeHtml(state.lead.nome)}">
-    <label>Número de WhatsApp</label>
-    <input id="campo-whatsapp" value="${escapeHtml(state.lead.whatsapp)}" placeholder="DDD + número">
-    <button onclick="salvarLead()">Continuar</button>
-  </div>`;
+  <section class="etapa">
+    <div class="wrap">
+      <div class="cartao">
+        <h2>Antes de começar</h2>
+        <label for="campo-nome">Como você quer ser chamada?</label>
+        <input id="campo-nome" autocomplete="given-name" value="${escapeHtml(state.lead.nome)}">
+        <label for="campo-whatsapp">Número de WhatsApp</label>
+        <input id="campo-whatsapp" type="tel" autocomplete="tel" value="${escapeHtml(state.lead.whatsapp)}" placeholder="DDD + número">
+        <p class="erro" id="erro-lead" role="alert"></p>
+        <div class="acoes"><button class="botao" onclick="salvarLead()">Continuar</button></div>
+      </div>
+    </div>
+  </section>`;
 }
 
 function salvarLead(){
   const nome = document.getElementById("campo-nome").value.trim();
   const whatsapp = document.getElementById("campo-whatsapp").value.trim();
-  if(!nome || !whatsapp){ alert("Preenche nome e WhatsApp pra continuar."); return; }
+  if(!nome || !whatsapp){ document.getElementById("erro-lead").textContent = "Preencha o nome e o WhatsApp pra continuar."; return; }
   state.lead.nome = nome;
   state.lead.whatsapp = whatsapp;
   goTo("pergunta");
@@ -99,15 +219,20 @@ function salvarLead(){
 
 function renderPergunta(){
   const q = MINI_ESPELHO_QUESTIONS[state.idx];
+  const total = MINI_ESPELHO_QUESTIONS.length;
   const opcoesHtml = q.options.map((op, i) =>
     `<button class="opcao" onclick="responder(${i})">${op.t}</button>`
   ).join("");
   return `
-  <div class="card">
-    <p>${state.idx + 1} de ${MINI_ESPELHO_QUESTIONS.length}</p>
-    <h2>${q.q}</h2>
-    ${opcoesHtml}
-  </div>`;
+  <section class="etapa">
+    <div class="wrap">
+      <div class="cartao">
+        <div class="progresso"><div class="barra"><span style="width:${Math.round(state.idx / total * 100)}%"></span></div><p>${state.idx + 1} de ${total}</p></div>
+        <h2>${q.q}</h2>
+        ${opcoesHtml}
+      </div>
+    </div>
+  </section>`;
 }
 
 function responder(i){
@@ -144,22 +269,42 @@ async function finalizar(){
 function renderResultado(){
   const r = RESULTADOS[state.forca];
   return `
-  <div class="card">
-    <h1>${r.titulo}</h1>
-    <p>${r.corpo}</p>
-    <p><strong>A sua luz:</strong> ${r.luz}</p>
-    <blockquote>${r.frase}</blockquote>
-    <p><strong>Agora, por que você às vezes soa igual todo mundo:</strong> ${r.porque}</p>
-    <hr>
-    <h2>Isso foi só a porta. Agora vem a sua Assinatura Magnética.</h2>
-    <p>Esse Mini Espelho de Presença te mostrou o seu jeito de marcar presença, e por que às vezes você some no meio de todo mundo. Mas ver de onde vem o problema é só o começo. Falta a parte que resolve.</p>
-    <p>A <strong>Assinatura Magnética</strong> é onde a gente revela o que é só seu, inteiro, e te devolve duas coisas na mão: o formato de produto que combina com você, e a comunicação que flui pra você.</p>
-    <button onclick="irParaQuizPago()">Quero a minha Assinatura Magnética</button>
+  <div class="resultado">
+    <section class="abertura">
+      <div class="wrap">
+        <img class="ornamento" src="imagens/icone-p-dourado.png" alt="">
+        <p class="rotulo">${escapeHtml(state.lead.nome)}, este é o seu Mini Espelho</p>
+        <h1>${r.titulo}</h1>
+      </div>
+    </section>
+    <section class="leitura">
+      <div class="wrap">
+        <p>${r.corpo}</p>
+        <h3>A sua luz</h3>
+        <p>${r.luz}</p>
+        <div class="frase"><span class="fio"></span><blockquote>${r.frase}</blockquote></div>
+        <h3>Agora, por que você às vezes soa igual todo mundo</h3>
+        <p>${r.porque}</p>
+      </div>
+    </section>
+    <section class="ponte">
+      <div class="wrap">
+        <img class="carimbo" src="imagens/carimbo-produto.png" alt="" width="120" height="120">
+        <p class="rotulo">O próximo passo</p>
+        <h2>Isso foi só a porta. Agora vem a sua <span class="mao">Assinatura Magnética.</span></h2>
+        <p>O Mini Espelho mostrou o seu jeito de marcar presença e por que, às vezes, você some no meio de todo mundo. Ver de onde isso vem é o começo. Falta a parte que resolve.</p>
+        <p>Na Assinatura Magnética você recebe uma leitura escrita só pra você, com o que brilha no seu jeito, dois formatos de produto com nome e a direção da sua comunicação. E ela continua do ponto onde este resultado parou.</p>
+        <div class="acoes"><button class="botao botao-claro" onclick="irParaQuizPago()">Conhecer a Assinatura Magnética</button></div>
+        <p class="nota">Depois da compra, use este mesmo WhatsApp na sua área. Assim a sua leitura parte daqui.</p>
+      </div>
+    </section>
   </div>`;
 }
 
 function irParaQuizPago(){
-  window.location.href = "minha-area/?whatsapp=" + encodeURIComponent(state.lead.whatsapp);
+  /* Guarda o WhatsApp no aparelho: a Minha área usa pra ligar este resultado ao quiz depois da compra */
+  try{ localStorage.setItem("am_whatsapp_mini_espelho", state.lead.whatsapp); }catch(e){}
+  window.location.href = "./#inicio";
 }
 
 function goTo(step){ state.step = step; render(); }

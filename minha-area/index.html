@@ -407,7 +407,7 @@ function estadoInicial(){ return {
   modoEntrada: "criar",
   msgEntrada: "",
   msgEntradaTipo: "erro",
-  camada0: { nome: "", whatsapp: new URLSearchParams(location.search).get("whatsapp") || "", area: "", oQueFaz: "" },
+  camada0: { nome: "", whatsapp: new URLSearchParams(location.search).get("whatsapp") || (function(){ try{ return localStorage.getItem("am_whatsapp_mini_espelho") || ""; }catch(e){ return ""; } })(), area: "", oQueFaz: "" },
   forcaMiniEspelho: null,
   soulAnswers: new Array(PERGUNTAS_FUNCIONA.length).fill(null),
   externalAnswers: new Array(PERGUNTAS_MENSAGEM.length).fill(null),
