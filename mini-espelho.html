@@ -87,6 +87,8 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .ponte .carimbo{width:84px;margin:0 auto 12px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
 .ponte .rotulo{color:var(--dourado)}
 .ponte h2{color:var(--creme);font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin-bottom:16px}
+.refazer{text-align:center;padding:26px 20px 6px;margin:0}
+.refazer button{background:none;border:0;font:inherit;font-size:13px;color:var(--terracota);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ponte h2 .mao{display:block;font-family:var(--mao);font-size:1.3em;line-height:1;color:var(--dourado)}
 .ponte p{color:color-mix(in srgb,var(--creme) 85%,transparent);max-width:32em;margin-left:auto;margin-right:auto}
 .ponte .acoes{margin-top:26px}
@@ -114,7 +116,7 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 @media print{
   @page{margin:16mm}
   body{background:#fff;display:block}
-  .topo,.guardar,.ponte,.rodape{display:none !important}
+  .topo,.guardar,.ponte,.rodape,.refazer{display:none !important}
   .abertura{background:none !important;color:var(--vinho);padding:0 0 10px}
   .abertura::before,.abertura::after{display:none}
   .abertura h1{color:var(--vinho);font-size:30px}
@@ -184,6 +186,41 @@ function render(){
   const escuro = state.step === "intro" || state.step === "resultado";
   document.querySelector(".topo img").src = escuro ? "imagens/logo-nome-f4ebcc.png" : "imagens/logo-nome-572417.png";
   window.scrollTo(0, 0);
+  guardarProgresso();
+}
+
+/* Memória do teste: guarda as respostas e o resultado neste aparelho.
+   Se a página recarregar, ela volta de onde parou (ou direto pro resultado). */
+const CHAVE_PROGRESSO = "mini_espelho_progresso";
+function guardarProgresso(){
+  try{
+    if(state.step === "intro") return;
+    localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify({
+      step: state.step, lead: state.lead, answers: state.answers, idx: state.idx,
+      forca: state.forca, id: state.id, emailOk: state.email.status === "ok" ? state.email.msg : ""
+    }));
+  }catch(e){}
+}
+function recuperarProgresso(){
+  try{
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_PROGRESSO) || "null");
+    if(!salvo || !salvo.lead || !salvo.lead.nome) return;
+    if(salvo.step === "resultado" && !RESULTADOS[salvo.forca]) return;
+    state.lead = salvo.lead;
+    // respostas antigas continuam valendo mesmo se o teste ganhar perguntas novas
+    (salvo.answers || []).forEach(function(r, i){ if(i < state.answers.length) state.answers[i] = r; });
+    state.idx = Math.min(Math.max(0, salvo.idx || 0), MINI_ESPELHO_QUESTIONS.length - 1);
+    state.forca = salvo.forca || null;
+    state.id = salvo.id || null;
+    if(salvo.emailOk) state.email = { status: "ok", msg: salvo.emailOk };
+    state.step = (salvo.step === "resultado" || salvo.step === "pergunta" || salvo.step === "lead") ? salvo.step : "intro";
+  }catch(e){}
+}
+function refazerTeste(){
+  try{ localStorage.removeItem(CHAVE_PROGRESSO); }catch(e){}
+  state.answers = new Array(MINI_ESPELHO_QUESTIONS.length).fill(null);
+  state.idx = 0; state.forca = null; state.id = null; state.email = { status: "", msg: "" };
+  goTo("pergunta");
 }
 
 /* Regra de tipografia: palavra curta nunca fica sozinha no fim da linha */
@@ -337,6 +374,7 @@ function renderResultado(){
         <p class="nota">Depois da compra, use este mesmo WhatsApp na sua área. Assim a sua leitura parte daqui.</p>
       </div>
     </section>
+    <p class="refazer"><button type="button" onclick="refazerTeste()">Refazer o teste</button></p>
   </div>`;
 }
 
@@ -371,6 +409,7 @@ async function enviarEmail(){
 
 /* Redesenha só o resultado, mantendo o que ela digitou e a posição da tela */
 function atualizarEmail(email){
+  guardarProgresso();
   const y = window.scrollY;
   document.getElementById("app").innerHTML = renderResultado();
   const campo = document.getElementById("campo-email");
@@ -386,6 +425,7 @@ function irParaQuizPago(){
 
 function goTo(step){ state.step = step; render(); }
 
+recuperarProgresso();
 render();
 </script>
 </body>
