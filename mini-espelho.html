@@ -98,16 +98,15 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .genero input{accent-color:var(--vinho);width:18px;height:18px;margin:0}
 .bemvindo{text-align:center}
 .bemvindo .refazer{padding-top:18px}
-.mini-bio{padding:64px 0 10px}
-.mini-bio-grade{display:grid;gap:30px;align-items:center;text-align:left}
-.mini-bio-foto{margin:0;width:min(240px,100%);justify-self:center;position:relative}
-.mini-bio-foto img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 22%;border-radius:120px 120px 10px 10px;display:block}
-.mini-bio-foto::before{content:"";position:absolute;inset:-9px;border:1px solid var(--dourado);border-radius:129px 129px 14px 14px}
-.mini-bio h2{font-size:clamp(30px,4.4vw,42px);line-height:1.1;margin:6px 0 14px}
-.mini-bio p{font-size:15px;line-height:1.6;margin:0 0 12px}
-.mini-bio .rotulo{color:var(--terracota)}
-.mini-bio .assinatura-mao{font-family:var(--mao);font-size:42px;color:var(--terracota);line-height:1;margin:6px 0 0}
-@media (min-width:760px){.mini-bio-grade{grid-template-columns:240px 1fr;gap:56px}}
+.mini-bio{padding:56px 0 10px}
+.mini-bio-grade{display:grid;gap:26px;justify-items:center;text-align:center;max-width:520px;margin:0 auto}
+.mini-bio-foto{margin:0;width:min(170px,60%);position:relative}
+.mini-bio-foto img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 22%;border-radius:85px 85px 8px 8px;display:block}
+.mini-bio-foto::before{content:"";position:absolute;inset:-7px;border:1px solid var(--dourado);border-radius:92px 92px 11px 11px}
+.mini-bio h2{font-size:clamp(24px,3.4vw,30px);line-height:1.15;margin:4px 0 12px}
+.mini-bio p{font-size:14px;line-height:1.6;margin:0 0 10px}
+.mini-bio .rotulo{color:var(--terracota);font-size:11px}
+.mini-bio .assinatura-mao{font-family:var(--mao);font-size:30px;color:var(--terracota);line-height:1;margin:6px 0 0}
 .refazer{text-align:center;padding:26px 20px 6px;margin:0}
 .refazer button{background:none;border:0;font:inherit;font-size:13px;color:var(--terracota);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ponte h2 .mao{display:block;font-family:var(--mao);font-size:1.3em;line-height:1;color:var(--dourado)}
@@ -304,7 +303,7 @@ function renderIntro(){
         <p>Criei o Mini Espelho porque quase todo mundo que chega até mim sabe muito bem o que faz, mas na hora de se apresentar soa igual a todo o nicho. Antes de qualquer estratégia, vale enxergar o jeito como você já funciona.</p>
         <p>Em poucos minutos, você vê de onde vem esse "igual" e o que, em você, ninguém consegue copiar.</p>
         <p class="assinatura-mao" aria-label="Assinatura: Patrícia Lamirrer">Patrícia Lamirrer</p>
-        <div class="acoes" style="text-align:left"><button class="botao" onclick="goTo('lead')">Começar agora</button></div>
+        <div class="acoes"><button class="botao" onclick="goTo('lead')">Começar agora</button></div>
       </div>
     </div>
   </section>`;
