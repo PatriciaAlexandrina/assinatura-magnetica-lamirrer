@@ -7,19 +7,19 @@
 
 const MINI_ESPELHO_QUESTIONS = [
   { q: "Você se sente mais você quando vende de qual jeito?", options: [
-    { t: "Quando é quase um papo de amig{a|o}: eu acolho, cuido, e a pessoa sente que pode confiar em mim.", a: "N" },
-    { t: "Quando eu chego inteir{a|o} e firme: não preciso convencer de nada, a minha presença já diz o valor.", a: "A" },
+    { t: "Quando é quase {um papo de amiga|um papo de amigo|uma conversa entre amigos}: eu acolho, cuido, e a pessoa sente que pode confiar em mim.", a: "N" },
+    { t: "Quando eu chego {inteira|inteiro|por inteiro} e firme: não preciso convencer de nada, a minha presença já diz o valor.", a: "A" },
     { t: "Quando eu movimento: lanço, provoco, mostro o novo e puxo a pessoa pra ação.", a: "C" }
   ]},
-  { q: "Depois de um trabalho com você, como você quer ser lembrad{a|o}?", options: [
-    { t: `"{Ela|Ele} me transformou por dentro — eu saí outra pessoa."`, a: "A" },
-    { t: `"{Ela|Ele} me tirou da inércia, me fez criar e ousar o que eu não ousava."`, a: "C" },
-    { t: `"{Ela|Ele} me acolheu, me senti em casa e em segurança do começo ao fim."`, a: "N" }
+  { q: "Depois de um trabalho com você, {como você quer ser lembrada|como você quer ser lembrado|como você quer que lembrem de você}?", options: [
+    { t: `"{Ela|Ele|Essa pessoa} me transformou por dentro — eu saí outra pessoa."`, a: "A" },
+    { t: `"{Ela|Ele|Essa pessoa} me tirou da inércia, me fez criar e ousar o que eu não ousava."`, a: "C" },
+    { t: `"{Ela|Ele|Essa pessoa} me acolheu, me senti em casa e em segurança do começo ao fim."`, a: "N" }
   ]},
   { q: "O que mais te trava hoje?", options: [
     { t: "Começo muito e não fecho: mil ideias ao mesmo tempo, e aí me disperso.", a: "C" },
     { t: "Me doo demais, cuido de todo mundo e me esqueço — e aí me sobrecarrego.", a: "N" },
-    { t: "A autoexigência: medo de errar, de não estar pront{a|o}, e aí eu seguro as coisas.", a: "A" }
+    { t: "A autoexigência: medo de errar, de não estar {pronta|pronto|no ponto}, e aí eu seguro as coisas.", a: "A" }
   ]},
   { q: "Como é a sua relação com quem você atende?", options: [
     { t: "Vira quase família: eu construo comunidade, relação longa e próxima.", a: "N" },
@@ -42,7 +42,7 @@ const MINI_ESPELHO_QUESTIONS = [
     { t: "De muito estudo: eu penso, testo por dentro e só lanço quando sei que está redonda.", a: "A" },
     { t: "De ouvir quem eu atendo: eu percebo o que as pessoas estão precisando e crio a partir disso.", a: "N" }
   ]},
-  { q: "Numa conversa de venda, em que momento você se sente mais segur{a|o}?", options: [
+  { q: "Numa conversa de venda, em que momento você se sente {mais segura|mais seguro|com mais segurança}?", options: [
     { t: "Quando eu explico o meu processo com calma e a pessoa entende a profundidade do trabalho.", a: "A" },
     { t: "Quando eu escuto a história da pessoa e mostro que entendi de verdade o que ela vive.", a: "N" },
     { t: "Quando eu mostro o que é possível e a pessoa se empolga junto comigo.", a: "C" }

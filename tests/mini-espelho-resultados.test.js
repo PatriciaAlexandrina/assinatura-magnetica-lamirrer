@@ -27,10 +27,11 @@ test("a função de e-mail está em dia com os resultados", () => {
 test("gênero: escolhe feminino ou masculino e não deixa marcador sobrando", () => {
   const { MINI_ESPELHO_RESULTADOS: R, generoTexto } = require("../mini-espelho-resultados.js");
   const { MINI_ESPELHO_QUESTIONS: Q } = require("../mini-espelho-engine.js");
-  assert.equal(generoTexto("Você é d{as|os} que", "m"), "Você é dos que");
-  assert.equal(generoTexto("Você é d{as|os} que", "f"), "Você é das que");
+  assert.equal(generoTexto("Você é d{as|os|as pessoas} que", "m"), "Você é dos que");
+  assert.equal(generoTexto("Você é d{as|os|as pessoas} que", "f"), "Você é das que");
+  assert.equal(generoTexto("Você é d{as|os|as pessoas} que", "n"), "Você é das pessoas que");
   const textos = [];
   Object.values(R).forEach((r) => Object.values(r).forEach((t) => textos.push(t)));
   Q.forEach((q) => { textos.push(q.q); q.options.forEach((o) => textos.push(o.t)); });
-  ["f", "m"].forEach((gen) => textos.forEach((t) => assert.ok(!/[{}|]/.test(generoTexto(t, gen)), t)));
+  ["f", "m", "n"].forEach((gen) => textos.forEach((t) => assert.ok(!/[{}|]/.test(generoTexto(t, gen)), t)));
 });

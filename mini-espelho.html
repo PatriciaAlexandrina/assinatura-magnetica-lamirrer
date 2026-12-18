@@ -292,14 +292,15 @@ function renderLead(){
     <div class="wrap">
       <div class="cartao">
         <h2>Antes de começar</h2>
-        <label for="campo-nome">Como você quer ser chamada ou chamado?</label>
+        <label for="campo-nome">Qual é o seu nome?</label>
         <input id="campo-nome" autocomplete="given-name" value="${escapeHtml(state.lead.nome)}">
         <label for="campo-whatsapp">Número de WhatsApp</label>
         <input id="campo-whatsapp" type="tel" autocomplete="tel" value="${escapeHtml(state.lead.whatsapp)}" placeholder="DDD + número">
         <fieldset class="genero">
-          <legend>Como prefere que o texto fale com você?</legend>
-          <label class="escolha"><input type="radio" name="genero" value="f" ${state.lead.genero === "f" ? "checked" : ""}> No feminino</label>
-          <label class="escolha"><input type="radio" name="genero" value="m" ${state.lead.genero === "m" ? "checked" : ""}> No masculino</label>
+          <legend>Como você se declara?</legend>
+          <label class="escolha"><input type="radio" name="genero" value="f" ${state.lead.genero === "f" ? "checked" : ""}> Mulher</label>
+          <label class="escolha"><input type="radio" name="genero" value="m" ${state.lead.genero === "m" ? "checked" : ""}> Homem</label>
+          <label class="escolha"><input type="radio" name="genero" value="n" ${state.lead.genero === "n" ? "checked" : ""}> Agênero</label>
         </fieldset>
         <p class="erro" id="erro-lead" role="alert"></p>
         <div class="acoes"><button class="botao" onclick="salvarLead()">Continuar</button></div>
@@ -312,7 +313,7 @@ function salvarLead(){
   const nome = document.getElementById("campo-nome").value.trim();
   const whatsapp = document.getElementById("campo-whatsapp").value.trim();
   const marcado = document.querySelector("input[name=genero]:checked");
-  if(!nome || !whatsapp || !marcado){ document.getElementById("erro-lead").textContent = "Preencha o nome, o WhatsApp e como prefere que o texto fale com você."; return; }
+  if(!nome || !whatsapp || !marcado){ document.getElementById("erro-lead").textContent = "Preencha o nome, o WhatsApp e como você se declara."; return; }
   state.lead.genero = marcado.value;
   state.lead.nome = nome;
   state.lead.whatsapp = whatsapp;
@@ -371,7 +372,7 @@ async function finalizar(){
   if(state.id) row.id = state.id;
   // Resumo pro CRM: cada pergunta com a resposta escolhida
   const extras = {
-    genero: state.lead.genero === "m" ? "m" : "f",
+    genero: ["m", "n"].includes(state.lead.genero) ? state.lead.genero : "f",
     respostas: MINI_ESPELHO_QUESTIONS.map(function(q, i){
       const op = q.options[state.answers[i]];
       return { pergunta: g(q.q), resposta: op ? g(op.t) : "", forca: op ? op.a : "" };
@@ -418,14 +419,14 @@ function renderResultado(){
           <h2>Guarde o seu resultado</h2>
           <p class="sub">Baixe em PDF ou receba no seu e-mail pra reler quando quiser.</p>
           <div class="acoes"><button class="botao botao-contorno" onclick="baixarPdf()">Baixar em PDF</button></div>
-          ${state.id ? `<div class="por-email">
+          ${`<div class="por-email">
             <label for="campo-email">Ou receba no seu e-mail</label>
             <div class="linha-email">
               <input id="campo-email" type="email" autocomplete="email" placeholder="seu@email.com" ${state.email.status === "ok" ? "disabled" : ""}>
               <button class="botao" onclick="enviarEmail()" ${state.email.status === "enviando" || state.email.status === "ok" ? "disabled" : ""}>${state.email.status === "enviando" ? "Enviando…" : "Enviar"}</button>
             </div>
             <p class="aviso-email ${state.email.status}" role="status">${escapeHtml(state.email.msg)}</p>
-          </div>` : ""}
+          </div>`}
         </div>
       </div>
     </section>
@@ -462,7 +463,7 @@ async function enviarEmail(){
     const r = await fetch(SUPABASE_URL + "/functions/v1/mini-espelho-email", {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY },
-      body: JSON.stringify({ id: state.id, email: email, genero: state.lead.genero === "m" ? "m" : "f" })
+      body: JSON.stringify({ id: state.id, email: email, genero: ["m", "n"].includes(state.lead.genero) ? state.lead.genero : "f" })
     });
     const dados = await r.json().catch(function(){ return {}; });
     if(r.ok) state.email = { status: "ok", msg: "Pronto! O seu resultado está a caminho do " + email + ". Se não aparecer, olhe também no spam." };
