@@ -107,6 +107,41 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .mini-bio p{font-size:14px;line-height:1.6;margin:0 0 10px}
 .mini-bio .rotulo{color:var(--terracota);font-size:11px}
 .mini-bio .assinatura-mao{font-family:var(--mao);font-size:30px;color:var(--terracota);line-height:1;margin:6px 0 0}
+.lado-espelho{display:none}
+/* ===== Computador: diagramação própria ===== */
+@media (min-width:1000px){
+  .abertura{padding:150px 0 110px}
+  .abertura .wrap{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:72px;align-items:center;text-align:left}
+  .abertura .wrap>*{grid-column:1}
+  .abertura .espelho{grid-column:2;grid-row:1 / span 6;width:180px;margin:0 auto;opacity:.95}
+  .abertura h1,.abertura .lead{margin-left:0;margin-right:0}
+  .abertura .wrap>*{justify-self:start}
+  .resultado-corpo .linha-email{flex-direction:column;align-items:stretch}
+  .resultado-corpo .linha-email .botao{justify-content:center}
+  .abertura h1{font-size:64px;max-width:11em}
+  .resultado .abertura h1{font-size:56px}
+  .mini-bio{padding:90px 0 40px}
+  .mini-bio-grade{max-width:980px;grid-template-columns:300px minmax(0,1fr);justify-items:start;text-align:left;gap:72px;align-items:center}
+  .mini-bio-foto{width:300px}
+  .mini-bio-foto img{border-radius:150px 150px 10px 10px}
+  .mini-bio-foto::before{border-radius:157px 157px 14px 14px}
+  .mini-bio h2{font-size:38px}
+  .mini-bio p{font-size:15px}
+  .mini-bio .assinatura-mao{font-size:34px}
+  .mini-bio .acoes{text-align:left}
+  .etapa{display:grid;grid-template-columns:40% minmax(0,1fr);min-height:100vh;padding:0}
+  .lado-espelho{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--fundo-abertura) url("imagens/coroa-fundo.jpg") center/cover no-repeat;color:var(--creme);padding:120px 56px 64px;position:relative}
+  .lado-espelho::before{content:"";position:absolute;inset:0;background:var(--veu,rgba(87,36,23,.86))}
+  .lado-espelho>*{position:relative}
+  .lado-espelho .espelho{width:150px;margin:0 auto 26px}
+  .lado-espelho .rotulo{color:var(--dourado)}
+  .lado-espelho .lado-frase{font-family:var(--display);font-size:28px;line-height:1.25;max-width:13em;margin:0;color:var(--creme)}
+  .etapa .wrap{align-self:center;max-width:640px;width:100%;padding:110px 64px 64px}
+  .etapa h2{text-align:left;font-size:36px}
+  .resultado-corpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;max-width:1080px;margin:0 auto;padding:0 24px;align-items:start}
+  .resultado-corpo .wrap{max-width:none;padding:0}
+  .resultado-corpo .guardar{position:sticky;top:24px;padding-top:56px}
+}
 .refazer{text-align:center;padding:26px 20px 6px;margin:0}
 .refazer button{background:none;border:0;font:inherit;font-size:13px;color:var(--terracota);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ponte h2 .mao{display:block;font-family:var(--mao);font-size:1.3em;line-height:1;color:var(--dourado)}
@@ -136,7 +171,8 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 @media print{
   @page{margin:16mm}
   body{background:#fff;display:block}
-  .topo,.guardar,.ponte,.rodape,.refazer,.mini-bio{display:none !important}
+  .resultado-corpo{display:block !important}
+  .topo,.guardar,.ponte,.rodape,.refazer,.mini-bio,.lado-espelho{display:none !important}
   .abertura{background:none !important;color:var(--vinho);padding:0 0 10px}
   .abertura::before,.abertura::after{display:none}
   .abertura h1{color:var(--vinho);font-size:30px}
@@ -205,7 +241,8 @@ function render(){
   else if(state.step === "resultado") el.innerHTML = renderResultado();
   else if(state.step === "bemvindo") el.innerHTML = renderBemvindo();
   colarPalavrasCurtas(el);
-  const escuro = state.step === "intro" || state.step === "resultado";
+  const computador = window.matchMedia && window.matchMedia("(min-width:1000px)").matches;
+  const escuro = state.step === "intro" || state.step === "resultado" || (computador && (state.step === "lead" || state.step === "pergunta"));
   document.querySelector(".topo img").src = escuro ? "imagens/logo-nome-f4ebcc.png" : "imagens/logo-nome-572417.png";
   window.scrollTo(0, 0);
   guardarProgresso();
@@ -281,6 +318,11 @@ function colarPalavrasCurtas(raiz){
   });
 }
 
+const ESPELHO_SVG = `<svg class="espelho" viewBox="0 0 140 262" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="70" cy="8" r="3"/><path d="M70 34c-7-6-7-15 0-22 7 7 7 16 0 22z"/><path d="M62 37c-6-3-12-1-14 4M78 37c6-3 12-1 14 4"/><path d="M48 41c-9-5-8-19 3-19 7 0 9 9 3 11M92 41c9-5 8-19-3-19-7 0-9 9-3 11"/><ellipse cx="70" cy="96" rx="49" ry="62"/><ellipse cx="70" cy="96" rx="44.5" ry="57.5" stroke-dasharray="0 6.5" stroke-width="2"/><ellipse cx="70" cy="96" rx="40" ry="53"/><path d="M45 76c4-15 12-25 24-31M48 94c1-7 3-12 6-16"/><path d="M21 82c-9 5-9 23 0 28M21 82c-5-2-8 3-4 6M21 110c-5 2-8-3-4-6M119 82c9 5 9 23 0 28M119 82c5-2 8 3 4 6M119 110c5 2 8-3 4-6"/><path d="M55 153c-5 6 1 13 8 11M85 153c5 6-1 13-8 11"/><ellipse cx="70" cy="165" rx="10" ry="3"/><circle cx="70" cy="173" r="5"/><path d="M65 178c-2 8-7 13-7 23 0 11 6 17 8 26h8c2-9 8-15 8-26 0-10-5-15-7-23"/><path d="M62 230h16M63 235h14"/><circle cx="70" cy="244" r="6"/><path d="M70 250v8"/></svg>`;
+function ladoEspelho(frase){
+  return `<aside class="lado-espelho" aria-hidden="true">${ESPELHO_SVG}<p class="rotulo">Mini Espelho de Presença</p><p class="lado-frase">${frase}</p></aside>`;
+}
+
 function renderIntro(){
   return `
   <section class="abertura">
@@ -312,6 +354,7 @@ function renderIntro(){
 function renderLead(){
   return `
   <section class="etapa">
+    ${ladoEspelho("Antes do espelho, só preciso saber como te chamar.")}
     <div class="wrap">
       <div class="cartao">
         <h2>Antes de começar</h2>
@@ -351,6 +394,7 @@ function renderPergunta(){
   ).join("");
   return `
   <section class="etapa">
+    ${ladoEspelho("Responda pelo jeito como você já funciona, e não pelo que acha que seria o certo.")}
     <div class="wrap">
       <div class="cartao">
         <div class="progresso"><div class="barra"><span style="width:${Math.round(state.idx / total * 100)}%"></span></div><p>${state.idx + 1} de ${total}</p></div>
@@ -425,6 +469,7 @@ function renderResultado(){
         <h1>${g(r.titulo)}</h1>
       </div>
     </section>
+    <div class="resultado-corpo">
     <section class="leitura">
       <div class="wrap">
         ${ps(g(r.corpo))}
@@ -453,6 +498,7 @@ function renderResultado(){
         </div>
       </div>
     </section>
+    </div>
     <section class="ponte">
       <div class="wrap">
         <img class="carimbo" src="imagens/carimbo-produto.png" alt="" width="120" height="120">
