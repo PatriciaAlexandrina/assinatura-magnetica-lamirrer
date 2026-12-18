@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script>/* O Mini Espelho mora em lamirrer.com.br/espelho. O endereço antigo manda pra lá. */
+if(location.hostname === "assinaturamagnetica.lamirrer.com.br") location.replace("https://lamirrer.com.br/espelho/" + location.search);</script>
 <meta charset="utf-8">
 <title>Mini Espelho de Presença · Patrícia Lamirrer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -71,7 +73,7 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .progresso .barra span{display:block;height:100%;background:var(--dourado);transition:width .4s ease}
 .progresso p{margin:0;font-family:var(--serif);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--terracota);white-space:nowrap}
 .opcao{display:block;width:100%;text-align:left;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:var(--papel);border:1px solid var(--bege);border-radius:12px;padding:16px 18px;margin-top:10px;cursor:pointer;transition:border-color .2s, background .2s, transform .2s}
-.opcao:hover{border-color:var(--terracota);background:var(--creme);transform:translateY(-1px)}
+@media (hover:hover){.opcao:hover{border-color:var(--terracota);background:var(--creme);transform:translateY(-1px)}}
 
 /* Resultado */
 .resultado .abertura h1{font-size:clamp(28px,5.4vw,54px)}
@@ -87,6 +89,15 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .ponte .carimbo{width:84px;margin:0 auto 12px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
 .ponte .rotulo{color:var(--dourado)}
 .ponte h2{color:var(--creme);font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin-bottom:16px}
+.assina{text-align:center;margin:40px 0 6px}
+.assina img{width:150px;height:auto;display:inline-block}
+.assina p{margin:8px 0 0;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--terracota)}
+.genero{border:0;padding:0;margin:18px 0 0}
+.genero legend{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--vinho);margin-bottom:6px;padding:0}
+.genero .escolha{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:400;font-size:15px;color:var(--ink);margin:4px 22px 0 0;cursor:pointer}
+.genero input{accent-color:var(--vinho);width:18px;height:18px;margin:0}
+.bemvindo{text-align:center}
+.bemvindo .refazer{padding-top:18px}
 .refazer{text-align:center;padding:26px 20px 6px;margin:0}
 .refazer button{background:none;border:0;font:inherit;font-size:13px;color:var(--terracota);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ponte h2 .mao{display:block;font-family:var(--mao);font-size:1.3em;line-height:1;color:var(--dourado)}
@@ -138,7 +149,7 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 @media (max-width:560px){
   .linha-email{flex-direction:column;align-items:stretch}
   .linha-email .botao{justify-content:space-between}
-  .botao{font-size:12px;letter-spacing:.08em;padding:14px 14px 14px 22px;max-width:100%;text-align:left}
+  .botao{font-size:12px;letter-spacing:.08em;padding:14px 14px 14px 22px;max-width:100%;text-align:center;justify-content:center}
   .botao::after{flex:none}
   .cartao{padding:26px 20px}
   .abertura{padding:104px 0 56px}
@@ -164,7 +175,8 @@ const RESULTADOS = MINI_ESPELHO_RESULTADOS;
 
 const state = {
   step: "intro",
-  lead: { nome: "", whatsapp: "" },
+  lead: { nome: "", whatsapp: "", genero: "" },
+  retomar: null,
   answers: new Array(MINI_ESPELHO_QUESTIONS.length).fill(null),
   idx: 0,
   forca: null,
@@ -182,6 +194,7 @@ function render(){
   else if(state.step === "lead") el.innerHTML = renderLead();
   else if(state.step === "pergunta") el.innerHTML = renderPergunta();
   else if(state.step === "resultado") el.innerHTML = renderResultado();
+  else if(state.step === "bemvindo") el.innerHTML = renderBemvindo();
   colarPalavrasCurtas(el);
   const escuro = state.step === "intro" || state.step === "resultado";
   document.querySelector(".topo img").src = escuro ? "imagens/logo-nome-f4ebcc.png" : "imagens/logo-nome-572417.png";
@@ -194,7 +207,7 @@ function render(){
 const CHAVE_PROGRESSO = "mini_espelho_progresso";
 function guardarProgresso(){
   try{
-    if(state.step === "intro") return;
+    if(state.step === "intro" || state.step === "bemvindo") return;
     localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify({
       step: state.step, lead: state.lead, answers: state.answers, idx: state.idx,
       forca: state.forca, id: state.id, emailOk: state.email.status === "ok" ? state.email.msg : ""
@@ -213,9 +226,36 @@ function recuperarProgresso(){
     state.forca = salvo.forca || null;
     state.id = salvo.id || null;
     if(salvo.emailOk) state.email = { status: "ok", msg: salvo.emailOk };
-    state.step = (salvo.step === "resultado" || salvo.step === "pergunta" || salvo.step === "lead") ? salvo.step : "intro";
+    const etapa = (salvo.step === "resultado" || salvo.step === "pergunta" || salvo.step === "lead") ? salvo.step : "intro";
+    // Ao voltar, sempre pergunta se é a mesma pessoa (no mesmo aparelho outra pessoa pode querer fazer o teste)
+    if(etapa === "resultado" || etapa === "pergunta"){ state.retomar = etapa; state.step = "bemvindo"; }
+    else state.step = etapa;
   }catch(e){}
 }
+function renderBemvindo(){
+  const nome = escapeHtml(state.lead.nome);
+  const continuar = state.retomar === "resultado" ? "Ver o meu resultado" : "Continuar de onde parei";
+  return `
+  <section class="etapa">
+    <div class="wrap">
+      <div class="cartao bemvindo">
+        <h2>Que bom te ver de novo, ${nome}!</h2>
+        <p class="sub">${state.retomar === "resultado" ? "O seu Mini Espelho está guardado aqui." : "As suas respostas estão guardadas aqui."}</p>
+        <div class="acoes"><button class="botao" onclick="goTo(state.retomar)">${continuar}</button></div>
+        <p class="refazer"><button type="button" onclick="outraPessoa()">Não sou ${nome}: fazer o meu teste</button></p>
+      </div>
+    </div>
+  </section>`;
+}
+function outraPessoa(){
+  try{ localStorage.removeItem(CHAVE_PROGRESSO); }catch(e){}
+  state.lead = { nome: "", whatsapp: "", genero: "" };
+  state.answers = new Array(MINI_ESPELHO_QUESTIONS.length).fill(null);
+  state.idx = 0; state.forca = null; state.id = null; state.retomar = null; state.email = { status: "", msg: "" };
+  goTo("lead");
+}
+function g(texto){ return generoTexto(texto, state.lead.genero); }
+
 function refazerTeste(){
   try{ localStorage.removeItem(CHAVE_PROGRESSO); }catch(e){}
   state.answers = new Array(MINI_ESPELHO_QUESTIONS.length).fill(null);
@@ -241,7 +281,7 @@ function renderIntro(){
       <h1>Por que você soa igual todo mundo do seu nicho?</h1>
       <p class="lead">Você sabe o que faz. Mas na hora de se apresentar, parece todo mundo. Em poucos minutos, este teste mostra de onde isso vem e o que, em você, ninguém consegue copiar. Responda pelo jeito como você já funciona.</p>
       <button class="botao botao-claro" onclick="goTo('lead')">Começar agora</button>
-      <p class="sob">10 perguntas · resultado na hora</p>
+      <p class="sob">8 perguntas · resultado na hora</p>
     </div>
   </section>`;
 }
@@ -252,10 +292,15 @@ function renderLead(){
     <div class="wrap">
       <div class="cartao">
         <h2>Antes de começar</h2>
-        <label for="campo-nome">Como você quer ser chamada?</label>
+        <label for="campo-nome">Como você quer ser chamada ou chamado?</label>
         <input id="campo-nome" autocomplete="given-name" value="${escapeHtml(state.lead.nome)}">
         <label for="campo-whatsapp">Número de WhatsApp</label>
         <input id="campo-whatsapp" type="tel" autocomplete="tel" value="${escapeHtml(state.lead.whatsapp)}" placeholder="DDD + número">
+        <fieldset class="genero">
+          <legend>Como prefere que o texto fale com você?</legend>
+          <label class="escolha"><input type="radio" name="genero" value="f" ${state.lead.genero === "f" ? "checked" : ""}> No feminino</label>
+          <label class="escolha"><input type="radio" name="genero" value="m" ${state.lead.genero === "m" ? "checked" : ""}> No masculino</label>
+        </fieldset>
         <p class="erro" id="erro-lead" role="alert"></p>
         <div class="acoes"><button class="botao" onclick="salvarLead()">Continuar</button></div>
       </div>
@@ -266,7 +311,9 @@ function renderLead(){
 function salvarLead(){
   const nome = document.getElementById("campo-nome").value.trim();
   const whatsapp = document.getElementById("campo-whatsapp").value.trim();
-  if(!nome || !whatsapp){ document.getElementById("erro-lead").textContent = "Preencha o nome e o WhatsApp pra continuar."; return; }
+  const marcado = document.querySelector("input[name=genero]:checked");
+  if(!nome || !whatsapp || !marcado){ document.getElementById("erro-lead").textContent = "Preencha o nome, o WhatsApp e como prefere que o texto fale com você."; return; }
+  state.lead.genero = marcado.value;
   state.lead.nome = nome;
   state.lead.whatsapp = whatsapp;
   goTo("pergunta");
@@ -276,14 +323,14 @@ function renderPergunta(){
   const q = MINI_ESPELHO_QUESTIONS[state.idx];
   const total = MINI_ESPELHO_QUESTIONS.length;
   const opcoesHtml = q.options.map((op, i) =>
-    `<button class="opcao" onclick="responder(${i})">${op.t}</button>`
+    `<button class="opcao" onclick="responder(${i})">${g(op.t)}</button>`
   ).join("");
   return `
   <section class="etapa">
     <div class="wrap">
       <div class="cartao">
         <div class="progresso"><div class="barra"><span style="width:${Math.round(state.idx / total * 100)}%"></span></div><p>${state.idx + 1} de ${total}</p></div>
-        <h2>${q.q}</h2>
+        <h2>${g(q.q)}</h2>
         ${opcoesHtml}
       </div>
     </div>
@@ -300,10 +347,18 @@ function responder(i){
   }
 }
 
+function novoId(){
+  if(window.crypto && crypto.randomUUID) { try { return crypto.randomUUID(); } catch(e){} }
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const x = Array.from(b, function(v){ return v.toString(16).padStart(2, "0"); }).join("");
+  return x.slice(0,8)+"-"+x.slice(8,12)+"-"+x.slice(12,16)+"-"+x.slice(16,20)+"-"+x.slice(20);
+}
+
 async function finalizar(){
   const scores = scoreMiniEspelho(state.answers);
   state.forca = forcaDominante(scores);
-  state.id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : null;
+  state.id = novoId();
   const row = {
     nome: state.lead.nome,
     whatsapp: state.lead.whatsapp,
@@ -314,8 +369,18 @@ async function finalizar(){
     forca_codigo: state.forca
   };
   if(state.id) row.id = state.id;
+  // Resumo pro CRM: cada pergunta com a resposta escolhida
+  const extras = {
+    genero: state.lead.genero === "m" ? "m" : "f",
+    respostas: MINI_ESPELHO_QUESTIONS.map(function(q, i){
+      const op = q.options[state.answers[i]];
+      return { pergunta: g(q.q), resposta: op ? g(op.t) : "", forca: op ? op.a : "" };
+    })
+  };
   try{
-    const { error } = await supabaseClient.from("mini_espelho_respostas").insert(row);
+    let { error } = await supabaseClient.from("mini_espelho_respostas").insert(Object.assign({}, row, extras));
+    // Se o banco ainda não tiver as colunas novas, salva o básico pra não perder o lead
+    if(error){ console.warn("Tentando salvar sem o resumo", error); ({ error } = await supabaseClient.from("mini_espelho_respostas").insert(row)); }
     if(error) console.warn("Falha ao salvar no Supabase", error);
   }catch(e){
     console.warn("Falha ao salvar no Supabase", e);
@@ -333,17 +398,18 @@ function renderResultado(){
       <div class="wrap">
         <svg class="espelho" viewBox="0 0 140 262" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="70" cy="8" r="3"/><path d="M70 34c-7-6-7-15 0-22 7 7 7 16 0 22z"/><path d="M62 37c-6-3-12-1-14 4M78 37c6-3 12-1 14 4"/><path d="M48 41c-9-5-8-19 3-19 7 0 9 9 3 11M92 41c9-5 8-19-3-19-7 0-9 9-3 11"/><ellipse cx="70" cy="96" rx="49" ry="62"/><ellipse cx="70" cy="96" rx="44.5" ry="57.5" stroke-dasharray="0 6.5" stroke-width="2"/><ellipse cx="70" cy="96" rx="40" ry="53"/><path d="M45 76c4-15 12-25 24-31M48 94c1-7 3-12 6-16"/><path d="M21 82c-9 5-9 23 0 28M21 82c-5-2-8 3-4 6M21 110c-5 2-8-3-4-6M119 82c9 5 9 23 0 28M119 82c5-2 8 3 4 6M119 110c5 2 8-3 4-6"/><path d="M55 153c-5 6 1 13 8 11M85 153c5 6-1 13-8 11"/><ellipse cx="70" cy="165" rx="10" ry="3"/><circle cx="70" cy="173" r="5"/><path d="M65 178c-2 8-7 13-7 23 0 11 6 17 8 26h8c2-9 8-15 8-26 0-10-5-15-7-23"/><path d="M62 230h16M63 235h14"/><circle cx="70" cy="244" r="6"/><path d="M70 250v8"/></svg>
         <p class="rotulo">${escapeHtml(state.lead.nome)}, este é o seu Mini Espelho</p>
-        <h1>${r.titulo}</h1>
+        <h1>${g(r.titulo)}</h1>
       </div>
     </section>
     <section class="leitura">
       <div class="wrap">
-        ${ps(r.corpo)}
+        ${ps(g(r.corpo))}
         <h3>A sua luz</h3>
-        ${ps(r.luz)}
-        <div class="frase"><span class="fio"></span><blockquote>${r.frase}</blockquote></div>
+        ${ps(g(r.luz))}
+        <div class="frase"><span class="fio"></span><blockquote>${g(r.frase)}</blockquote></div>
         <h3>Agora, por que você às vezes soa igual todo mundo</h3>
-        ${ps(r.porque)}
+        ${ps(g(r.porque))}
+        <div class="assina"><img src="imagens/logo-572417.png" alt="Patrícia Lamirrer" width="150"><p>lamirrer.com.br</p></div>
       </div>
     </section>
     <section class="guardar">
@@ -396,7 +462,7 @@ async function enviarEmail(){
     const r = await fetch(SUPABASE_URL + "/functions/v1/mini-espelho-email", {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY },
-      body: JSON.stringify({ id: state.id, email: email })
+      body: JSON.stringify({ id: state.id, email: email, genero: state.lead.genero === "m" ? "m" : "f" })
     });
     const dados = await r.json().catch(function(){ return {}; });
     if(r.ok) state.email = { status: "ok", msg: "Pronto! O seu resultado está a caminho do " + email + ". Se não aparecer, olhe também no spam." };
@@ -420,7 +486,7 @@ function atualizarEmail(email){
 function irParaQuizPago(){
   /* Guarda o WhatsApp no aparelho: a Minha área usa pra ligar este resultado ao quiz depois da compra */
   try{ localStorage.setItem("am_whatsapp_mini_espelho", state.lead.whatsapp); }catch(e){}
-  window.location.href = "./#inicio";
+  window.location.href = "https://assinaturamagnetica.lamirrer.com.br/#inicio";
 }
 
 function goTo(step){ state.step = step; render(); }

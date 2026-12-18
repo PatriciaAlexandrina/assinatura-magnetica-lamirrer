@@ -23,3 +23,14 @@ test("a função de e-mail está em dia com os resultados", () => {
   const ts = fs.readFileSync(caminho, "utf8");
   for (const k of ["N", "A", "C"]) assert.ok(ts.includes(JSON.stringify(MINI_ESPELHO_RESULTADOS[k].porque)), "desatualizada: rode scripts/montar-funcao-mini-espelho-email.js");
 });
+
+test("gênero: escolhe feminino ou masculino e não deixa marcador sobrando", () => {
+  const { MINI_ESPELHO_RESULTADOS: R, generoTexto } = require("../mini-espelho-resultados.js");
+  const { MINI_ESPELHO_QUESTIONS: Q } = require("../mini-espelho-engine.js");
+  assert.equal(generoTexto("Você é d{as|os} que", "m"), "Você é dos que");
+  assert.equal(generoTexto("Você é d{as|os} que", "f"), "Você é das que");
+  const textos = [];
+  Object.values(R).forEach((r) => Object.values(r).forEach((t) => textos.push(t)));
+  Q.forEach((q) => { textos.push(q.q); q.options.forEach((o) => textos.push(o.t)); });
+  ["f", "m"].forEach((gen) => textos.forEach((t) => assert.ok(!/[{}|]/.test(generoTexto(t, gen)), t)));
+});
