@@ -98,6 +98,16 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 .genero input{accent-color:var(--vinho);width:18px;height:18px;margin:0}
 .bemvindo{text-align:center}
 .bemvindo .refazer{padding-top:18px}
+.mini-bio{padding:64px 0 10px}
+.mini-bio-grade{display:grid;gap:30px;align-items:center;text-align:left}
+.mini-bio-foto{margin:0;width:min(240px,100%);justify-self:center;position:relative}
+.mini-bio-foto img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 22%;border-radius:120px 120px 10px 10px;display:block}
+.mini-bio-foto::before{content:"";position:absolute;inset:-9px;border:1px solid var(--dourado);border-radius:129px 129px 14px 14px}
+.mini-bio h2{font-size:clamp(30px,4.4vw,42px);line-height:1.1;margin:6px 0 14px}
+.mini-bio p{font-size:15px;line-height:1.6;margin:0 0 12px}
+.mini-bio .rotulo{color:var(--terracota)}
+.mini-bio .assinatura-mao{font-family:var(--mao);font-size:42px;color:var(--terracota);line-height:1;margin:6px 0 0}
+@media (min-width:760px){.mini-bio-grade{grid-template-columns:240px 1fr;gap:56px}}
 .refazer{text-align:center;padding:26px 20px 6px;margin:0}
 .refazer button{background:none;border:0;font:inherit;font-size:13px;color:var(--terracota);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ponte h2 .mao{display:block;font-family:var(--mao);font-size:1.3em;line-height:1;color:var(--dourado)}
@@ -127,7 +137,7 @@ input{width:100%;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);
 @media print{
   @page{margin:16mm}
   body{background:#fff;display:block}
-  .topo,.guardar,.ponte,.rodape,.refazer{display:none !important}
+  .topo,.guardar,.ponte,.rodape,.refazer,.mini-bio{display:none !important}
   .abertura{background:none !important;color:var(--vinho);padding:0 0 10px}
   .abertura::before,.abertura::after{display:none}
   .abertura h1{color:var(--vinho);font-size:30px}
@@ -439,6 +449,19 @@ function renderResultado(){
         <p>Na Assinatura Magnética você recebe uma leitura escrita só pra você, com o que brilha no seu jeito, dois formatos de produto com nome e a direção da sua comunicação. E ela continua do ponto onde este resultado parou.</p>
         <div class="acoes"><button class="botao botao-claro" onclick="irParaQuizPago()">Conhecer a Assinatura Magnética</button></div>
         <p class="nota">Depois da compra, use este mesmo WhatsApp na sua área. Assim a sua leitura parte daqui.</p>
+      </div>
+    </section>
+    <section class="mini-bio">
+      <div class="wrap mini-bio-grade">
+        <figure class="mini-bio-foto"><img src="imagens/patricia-espelho.jpg" alt="Patrícia Lamirrer diante de um espelho" loading="lazy" width="700" height="1050"></figure>
+        <div>
+          <p class="rotulo">Quem fez este espelho</p>
+          <h2>Prazer, eu sou a Patrícia Lamirrer.</h2>
+          <p>Sou estrategista de branding e posicionamento de marca, formada em Moda e em Marketing, com pós-graduação em Branding e Comunicação Estratégica e em Gestão de Projetos. São mais de 10 anos em marketing, 8 deles com consultoria própria.</p>
+          <p>Quando leio uma marca, olho a concorrência e também os códigos culturais: como identidade, ancestralidade, raça e gênero mudam a forma como alguém é percebido. Escolhi me especializar em marketing afrocentrado, e esse olhar afinou a minha leitura de cada pessoa que eu atendo.</p>
+          <p>O Mini Espelho é um pedacinho desse olhar, pra você começar pelo lugar certo: você.</p>
+          <p class="assinatura-mao" aria-label="Assinatura: Patrícia Lamirrer">Patrícia Lamirrer</p>
+        </div>
       </div>
     </section>
     <p class="refazer"><button type="button" onclick="refazerTeste()">Refazer o teste</button></p>
