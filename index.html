@@ -180,11 +180,11 @@ section{padding:72px 0}
 .faq .lista{max-width:640px;margin:26px auto 0;text-align:left}
 .faq details{border-bottom:1px solid var(--bege)}
 .faq details:first-of-type{border-top:1px solid var(--bege)}
-.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0;font-family:var(--serif);font-weight:700;font-size:17px;color:var(--vinho)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.3;color:var(--vinho)}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary:focus-visible{outline:2px solid var(--dourado);outline-offset:4px;border-radius:4px}
-.seta{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--rose);display:grid;place-items:center;transition:transform .35s ease, background .25s}
-.seta::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--terracota);border-bottom:1.5px solid var(--terracota);transform:translateY(-2px) rotate(45deg)}
+.seta{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--rose);display:grid;place-items:center;transition:transform .35s ease, background .25s}
+.seta::before{content:"";width:5px;height:5px;border-right:1.5px solid var(--terracota);border-bottom:1.5px solid var(--terracota);transform:translateY(-2px) rotate(45deg)}
 .faq details[open] .seta{transform:rotate(180deg);background:var(--creme)}
 .faq .resposta{overflow:hidden}
 .faq .resposta p{padding:0 46px 18px 0;margin:0;font-size:14px}
@@ -218,7 +218,11 @@ section{padding:72px 0}
   .itens{grid-template-columns:1fr 1fr}
   .itens li:last-child{grid-column:1 / -1}
   .passos{grid-template-columns:repeat(3,1fr)}
-  .sobre-grade{grid-template-columns:260px 1fr;gap:48px}
+  .sobre .wrap.sobre-grade{max-width:1000px}
+  .sobre-grade{grid-template-columns:400px 1fr;gap:56px;align-items:start}
+  .sobre-foto{width:400px;position:sticky;top:40px}
+  .sobre-foto img{aspect-ratio:9/16;object-position:50% 30%;border-radius:200px 200px 12px 12px}
+  .sobre-foto::before{border-radius:209px 209px 16px 16px}
   .mural{grid-template-columns:1fr 1fr}
   .depo.grande{grid-column:1 / -1}
   .portas{grid-template-columns:repeat(3,1fr)}
