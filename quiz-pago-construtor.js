@@ -558,6 +558,22 @@ function listaEmFrase(l) {
 }
 function minuscula(t) { const s = String(t || "").trim(); return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
 
+/* 29/12: dor e medo podem vir na voz da cliente ("a minha marca"); na frase quem fala é a aluna.
+   Passa os possessivos pra "dela", "delas" pra "dela" e "não saber" pra "sem saber". */
+const ARTIGO_DO_POSSESSIVO = { minha: "a", meu: "o", minhas: "as", meus: "os" };
+const PREPOSICOES_COM_ARTIGO = /^(a|o|as|os|da|do|das|dos|na|no|nas|nos|pela|pelo|pelas|pelos|à|ao|às|aos)$/i;
+function vozDaCliente(t) {
+  let x = String(t || "").trim();
+  if (!x) return x;
+  x = x.replace(/(^|\s)(\S+\s)?(minha|meu|minhas|meus)\s+([\p{L}-]+)/giu, (m, ini, antes, pos, nome) => {
+    const prep = antes && PREPOSICOES_COM_ARTIGO.test(antes.trim()) ? antes : (antes || "") + ARTIGO_DO_POSSESSIVO[pos.toLowerCase()] + " ";
+    return ini + prep + nome + " dela";
+  });
+  x = x.replace(/(^|\s)comigo(?=$|[\s,.;])/giu, "$1com ela").replace(/(^|\s)delas(?=$|[\s,.;])/giu, "$1dela");
+  x = x.replace(/^não\s+(\p{L}+r)(?=$|\s)/iu, "sem $1");
+  return x;
+}
+
 function fraseDaEtapa(n, r, kit) {
   const ideia = ideiaEscolhida(r, kit);
   switch (n) {
@@ -566,8 +582,8 @@ function fraseDaEtapa(n, r, kit) {
       const outras = outrasIdeias(r, kit).map((i) => i.nome);
       return "O meu primeiro produto vai ser " + (ideia ? ideia.nome : "...") + "." + (outras.length ? " Depois, quero criar " + listaEmFrase(outras) + "." : "");
     }
-    case 3: return "A minha cliente vive " + minuscula(ouReticencias(r.e3.dor)) + ", e o que mais pesa é " + minuscula(ouReticencias(r.e3.medo)) + ". Eu resolvo isso do meu jeito: " + minuscula(listaEmFrase(r.e1.buscam)) + ".";
-    case 4: return ouReticencias(r.e4.nome) + (ideia ? ", no formato " + minuscula(ideia.formato) + "," : "") + " é pra " + minuscula(ouReticencias(r.e4.para_quem)) + ", em " + minuscula(ouReticencias(r.e4.duracao)) + ", e leva a cliente de " + minuscula(ouReticencias(r.e3.dor)) + " até o resultado em " + (listaPreenchida(r.e4.partes).length || "...") + " partes.";
+    case 3: return "A minha cliente vive " + minuscula(ouReticencias(vozDaCliente(r.e3.dor))) + ", e o que mais pesa é " + minuscula(ouReticencias(vozDaCliente(r.e3.medo))) + ". Eu resolvo isso do meu jeito: " + minuscula(listaEmFrase(listaPreenchida(r.e1.buscam).map(vozDaCliente))) + ".";
+    case 4: return ouReticencias(r.e4.nome) + (ideia ? ", no formato " + minuscula(ideia.formato) + "," : "") + " é pra " + minuscula(ouReticencias(r.e4.para_quem)) + ", em " + minuscula(ouReticencias(r.e4.duracao)) + ", e leva a cliente de " + minuscula(ouReticencias(vozDaCliente(r.e3.dor))) + " até o resultado em " + (listaPreenchida(r.e4.partes).length || "...") + " partes.";
     case 5: return "Com " + ouReticencias(r.e4.nome) + ", a cliente consegue " + minuscula(ouReticencias(r.e5.promessa)).replace(/\.$/, "") + ". Inclui " + minuscula(listaEmFrase(r.e5.incluido)) + "." + (preenchido(r.e5.condicoes) ? " " + r.e5.condicoes.trim().replace(/\.?$/, ".") : "") + " Investimento: " + ouReticencias(r.e5.preco) + ".";
     case 6: return listaPreenchida(r.e6.tom).map((t) => String(t).trim().replace(/\.?$/, ".")).join(" ") +
       " A minha história: " + ouReticencias(r.e6.historia) + " Na minha bio: " + ouReticencias(r.e6.bio);
@@ -1032,9 +1048,9 @@ O QUE ENTRA NO KIT
 - naturalidade: 4 coisas que ela faz com naturalidade e as pessoas acham difícil, cada uma em até 12 palavras, começando por verbo no infinitivo, como "explicar o difícil com exemplos do dia a dia".
 - ideias: exatamente 4 ideias de produto. As 2 primeiras são os 2 formatos que a seção 10 da leitura apresentou, com o mesmo nome, e da_leitura true. As outras 2 vêm do catálogo de formatos e do que ela já tem ou já vendeu, adaptadas ao ritmo e ao que pesa pra ela, diferentes das 2 primeiras, com da_leitura false. Cada ideia tem: nome, curto; formato, como guia, oficina de um dia, encontro em grupo ou acompanhamento curto; resumo, em 2 frases; nomes, 3 nomes possíveis pro produto com a voz dela; partes, de 3 a 6, na ordem em que a cliente usa, cada uma em até 10 palavras; promessas, 3, cada uma completando a frase "Depois do produto, a cliente consegue", começando por verbo no infinitivo, concreta, sem prazo de resultado e sem número de faturamento; incluido, de 3 a 5 itens; duracoes, 3 opções que fazem sentido pro formato da ideia, cada uma em até 14 palavras: se é algo que a cliente recebe pronto, como documento, guia ou kit, diga o prazo de entrega, como "Entrega em até 5 dias úteis depois do formulário"; se é acompanhamento, encontro ou oficina, diga quanto tempo dura e o ritmo, como "4 semanas, um encontro por semana"; as 3 opções vão da mais leve pra mais folgada, respeitando o ritmo dela; guardar, 3 coisas que ficam de fora deste produto pra virar o próximo, cada uma no formato "o que fica, que pode virar o quê", em até 22 palavras, como "Receitas por fase do ciclo, que podem virar um guia complementar"; condicoes, 3 opções de condições, cada uma em até 14 palavras, com vagas, janela de resposta ou datas, como "10 vagas, respostas de segunda a quinta"; tipo, a chave da RÉGUA DE PREÇO abaixo que melhor descreve esta ideia; horas, quantas horas de trabalho dela cada cliente consome na versão do meio, contando encontros, preparo, leitura, escrita e suporte, e 0 quando a entrega é pronta e igual pra todas; precos, 3 sugestões de preço em reais pra esta ideia, todas DENTRO da faixa do tipo escolhido, uma pra cada opção de duracoes, na mesma ordem: a primeira pra versão mais enxuta, a do meio pra padrão, a última pra mais completa, cada uma só com o valor e, se fizer sentido, o parcelamento, como "R$ 297 ou 3 x R$ 99", sem preço de lançamento, sem desconto e sem urgência; preco_porque, de 2 a 3 frases, até 60 palavras, que explicam pra ela em linguagem simples por que este formato está naquele ticket, pelo peso da entrega e pelo esforço que pede dela, e o que separa as 3 faixas, pra ela escolher com segurança.
 - para_quem: 3 jeitos de dizer pra quem é o produto, cada um em até 22 palavras, sem verbo no começo, a partir das dores e do que as clientes buscam, como "mulheres que já tentaram de tudo e querem um caminho que caiba na rotina".
-- dores: 5 dores da cliente dela, como a cliente falaria, cada uma em até 15 palavras, sem verbo no começo, como "a sensação de comer bem e o corpo não responder".
+- dores: 5 dores da cliente dela, com o vocabulário que a cliente usaria, mas escritas na terceira pessoa, falando DA cliente, cada uma em até 15 palavras, sem verbo no começo e encaixando depois de "A minha cliente vive", como "a sensação de comer bem e o corpo não responder" ou "a dificuldade de dizer o que a marca dela precisa dizer". Nunca use minha, meu, eu ou mim nas dores.
 - repete: 3 frases que a cliente repete na cabeça sobre essa dor, em primeira pessoa.
-- medos: 3 medos da cliente se a dor continuar, cada um em até 15 palavras.
+- medos: 3 medos da cliente se a dor continuar, cada um em até 15 palavras, na terceira pessoa e encaixando depois de "o que mais pesa é", como "continuar parecida com todo mundo do nicho dela". Nunca use minha, meu, eu ou mim nos medos.
 - tom: de 3 a 5 frases que descrevem o jeito dela de falar, escritas em primeira pessoa, como "Eu falo de um jeito acolhedor e direto".
 - historias: 2 versões curtas da história dela, cada uma com 3 a 5 frases em primeira pessoa, contando o momento ou o motivo que explica por que ela faz o que faz. Use só fatos que aparecem nas respostas dela ou na leitura. Se faltarem fatos, escreva a partir do porquê dela e do que só ela tem, sem inventar episódios, datas, pessoas ou lugares.
 
@@ -1362,7 +1378,7 @@ if (typeof module !== "undefined" && module.exports) {
     oQueFalta, respostasVazias, normalizarRespostas, tarefasPorSemana, postsPreenchidos, ideiaEscolhida, outrasIdeias, etapaCompleta, finalRespondido,
     situacaoDaEtapaConstrutor, construtorCompleto, proximaEtapa, avisosDaEtapa, fraseDaEtapa,
     cicloComDatas, cicloEmTexto, cronograma, cronogramaEmTexto, dataCurta, montarPedidoPronto, impressaoDoProduto, podePedirCarta,
-    produtoEmTexto, REGRAS_FIXAS, PROMPT_CARTA, montarPedidoCarta, PROMPT_KIT, montarPedidoKit,
+    vozDaCliente, produtoEmTexto, REGRAS_FIXAS, PROMPT_CARTA, montarPedidoCarta, PROMPT_KIT, montarPedidoKit,
     lerKit, textosDoKit, removerDoKit, REGUA_PRECO, TICKETS, ajustarPrecosDaIdeia, ENTREGA_POR_TIPO, ESTRUTURA_POR_TIPO, ajustarEntregaDaIdeia, exemploDuracao, adivinharTipo, valorDoPreco, precoRedondo,
     temPrazoDeResultadoNoPost, eFormatoComEncontros, perguntaDuracao, OPCOES_COLHEITA, LISTAS_DO_KIT, LISTAS_DA_IDEIA,
     semanasNecessarias, ajustarSemanas, textosSemONome, retratoDaComunicacao, aplicarComunicacao,

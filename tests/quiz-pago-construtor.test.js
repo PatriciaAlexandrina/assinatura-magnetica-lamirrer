@@ -475,3 +475,13 @@ test("todos os pedidos pedem fidelidade ao que ela faz, com as palavras dela (29
   assert.match(Cr.REGRAS_FIXAS, /QUANDO ELA AINDA NÃO SABE EXPLICAR O PRÓPRIO TRABALHO/);
   for (const p of [Cr.PROMPT_KIT, Cr.PROMPT_CARTA, Cr.PROMPT_COMUNICACAO]) assert.match(p, /FIDELIDADE AO QUE ELA FAZ/);
 });
+
+test("frase da etapa 3 fica na voz da aluna, mesmo com dor escrita na voz da cliente (29/12)", () => {
+  const r = Cr.respostasVazias();
+  r.e1.buscam = ["uma marca que saia de dentro delas"];
+  r.e3.dor = "não saber dizer o que a minha marca precisa dizer";
+  r.e3.medo = "ficar parecida com todo mundo do meu nicho";
+  assert.equal(Cr.fraseDaEtapa(3, r, null), "A minha cliente vive sem saber dizer o que a marca dela precisa dizer, e o que mais pesa é ficar parecida com todo mundo do nicho dela. Eu resolvo isso do meu jeito: uma marca que saia de dentro dela.");
+  assert.equal(Cr.vozDaCliente("a sensação de comer bem e o corpo não responder"), "a sensação de comer bem e o corpo não responder");
+  assert.match(Cr.PROMPT_KIT, /Nunca use minha, meu, eu ou mim nas dores/);
+});
