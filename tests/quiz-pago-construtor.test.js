@@ -344,7 +344,7 @@ test("correções de 16/12: kit com 4 ideias e opções; pergunta da duração; 
   assert.ok(C.textosDoKit(kit).some((t) => t.caminho === "para_quem.0"));
   assert.ok(C.textosDoKit(kit).some((t) => t.caminho === "ideias.0.guardar.2"));
   assert.ok(/exatamente 4 ideias/.test(C.PROMPT_KIT) && /"para_quem"/.test(C.PROMPT_KIT) && /"duracoes"/.test(C.PROMPT_KIT));
-  assert.strictEqual(C.perguntaDuracao({ nome: "Diagnóstico de guarda-roupa", formato: "guia" }), "Em quanto tempo ela recebe?");
+  assert.strictEqual(C.perguntaDuracao({ nome: "Diagnóstico de guarda-roupa", formato: "guia" }), "Como ela recebe e por quanto tempo tem acesso?"); // 29/12: pergunta pela régua de entrega
   assert.strictEqual(C.perguntaDuracao({ nome: "Ciclo fechado", formato: "acompanhamento curto" }), "Quanto tempo dura e em que ritmo?");
   assert.strictEqual(C.OPCOES_COLHEITA.length, 3);
   assert.strictEqual(C.temPrazoDeResultadoNoPost("Eu faço a análise e mando em até 2 dias. O valor é R$ 97."), false, "prazo de entrega e preço não são promessa");
@@ -436,4 +436,42 @@ test("régua: comunidade é por mês e produto físico não ganha faixa fixa", (
   assert.deepEqual(Cr.lerKit(ideiaKit({ tipo: "comunidade", precos: ["R$ 10"] })).kit.ideias[0].precos, ["R$ 27 por mês", "R$ 67 por mês", "R$ 97 por mês"]);
   const f = Cr.lerKit(ideiaKit({ tipo: "fisico", precos: ["R$ 89", "R$ 129", "R$ 189"] })).kit.ideias[0];
   assert.deepEqual(f.precos, ["R$ 89", "R$ 129", "R$ 189"]);
+});
+
+test("régua de entrega: guia não recebe prazo de acompanhamento e ganha ficha técnica", () => {
+  const i = Cr.lerKit(ideiaKit({ tipo: "guia", horas: 0, partes: ["a", "b", "c", "d", "e", "f", "g"], incluido: ["1", "2", "3", "4", "5", "6"], duracoes: ["4 semanas, checagem quinzenal", "x", "y"], precos: ["R$ 97", "R$ 147", "R$ 197"] })).kit.ideias[0];
+  assert.equal(i.modo_entrega, "pronta");
+  assert.equal(i.duracoes[0], "Acesso imediato ao PDF depois da compra");
+  assert.equal(i.partes.length, 6);
+  assert.equal(i.incluido.length, 4);
+  assert.match(i.ficha.tamanho, /páginas/);
+});
+
+test("régua de entrega: os prazos de cada tipo combinam com o próprio modo, e a pergunta segue o formato", () => {
+  for (const [tipo, e] of Object.entries(Cr.ENTREGA_POR_TIPO)) {
+    const i = Cr.ajustarEntregaDaIdeia({ tipo, duracoes: e.duracoes.slice() });
+    assert.deepEqual(i.duracoes, e.duracoes, tipo);
+  }
+  assert.equal(Cr.perguntaDuracao({ formato: "curso gravado" }), "Como ela recebe e por quanto tempo tem acesso?");
+  assert.equal(Cr.perguntaDuracao({ formato: "mentoria de 8 semanas" }), "Quanto tempo dura e em que ritmo?");
+});
+
+test("régua: áudio, e-book, ferramenta, aplicativo, portal e mapa têm faixa, ficha e prazo coerente", () => {
+  const casos = { "série de áudios": "audio", "e-book": "ebook", "quiz de estilo": "ferramenta_digital", "app": "aplicativo",
+    "aplicativo de hábitos": "aplicativo", "área de membros": "portal", "mapa de carreira": "mapa", "clube do livro": "comunidade" };
+  for (const [formato, tipo] of Object.entries(casos)) assert.equal(Cr.adivinharTipo(formato), tipo, formato);
+  for (const t of Cr.REGUA_PRECO) {
+    assert.ok(Cr.ENTREGA_POR_TIPO[t.tipo] && Cr.ESTRUTURA_POR_TIPO[t.tipo], t.tipo);
+    const e = Cr.ENTREGA_POR_TIPO[t.tipo];
+    assert.deepEqual(Cr.ajustarEntregaDaIdeia({ tipo: t.tipo, duracoes: e.duracoes.slice() }).duracoes, e.duracoes, t.tipo);
+  }
+  const portal = Cr.lerKit(ideiaKit({ tipo: "portal", precos: ["R$ 500"] })).kit.ideias[0];
+  assert.ok(portal.precos.every((p) => / por mês$/.test(p)));
+});
+
+test("todos os pedidos pedem fidelidade ao que ela faz, com as palavras dela (29/12)", () => {
+  assert.match(Cr.REGRAS_FIXAS, /FIDELIDADE AO QUE ELA FAZ/);
+  assert.match(Cr.REGRAS_FIXAS, /sem fazer logo nem paleta de cores/);
+  assert.match(Cr.REGRAS_FIXAS, /QUANDO ELA AINDA NÃO SABE EXPLICAR O PRÓPRIO TRABALHO/);
+  for (const p of [Cr.PROMPT_KIT, Cr.PROMPT_CARTA, Cr.PROMPT_COMUNICACAO]) assert.match(p, /FIDELIDADE AO QUE ELA FAZ/);
 });

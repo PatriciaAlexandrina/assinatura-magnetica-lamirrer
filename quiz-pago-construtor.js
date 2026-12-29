@@ -726,6 +726,8 @@ function produtoEmTexto(r, kit) {
 }
 
 const REGRAS_FIXAS = `REGRAS QUE NUNCA MUDAM
+- FIDELIDADE AO QUE ELA FAZ (29/12): use o máximo possível as palavras dela, tiradas de O QUE FAZ, dos textos que ela escreveu e das respostas. Dores, promessas, partes, itens incluídos e textos de venda partem do trabalho que ELA descreveu. Dentro de uma mesma área, cada profissional entrega coisas diferentes: quem trabalha com branding pode ser estrategista e entregar conceito, posicionamento e direção, sem fazer logo nem paleta de cores; quem trabalha com nutrição pode atender só um tema. Nunca atribua a ela uma entrega típica da área que ela não mencionou. As dores da clientela da área entram como pano de fundo, sempre filtradas pelo que ela faz. Na dúvida, fique no que ela escreveu.
+- QUANDO ELA AINDA NÃO SABE EXPLICAR O PRÓPRIO TRABALHO (29/12): muitas chegam perdidas, e O QUE FAZ vem curto, vago ou confuso, como "ajudo pessoas" ou "trabalho com marketing". Isso é normal e faz parte de quem procura este produto. Nesse caso, junte as pistas que existem: as palavras dela, o que a leitura mostrou do jeito dela, o que ela já tem ou já vendeu e o que as clientes buscam com ela. Escreva as sugestões como frases simples e concretas que a ajudem a nomear o próprio trabalho, sempre pelo resultado que a cliente leva e pelo jeito dela de conduzir. Partes e itens incluídos seguem a ficha técnica do formato, como "Encontro de diagnóstico de 1 hora", sem inventar entregas específicas da área. Varie as opções, da mais simples à mais específica, pra ela reconhecer qual é a dela. Nunca aponte que ela escreveu pouco nem que o texto dela está confuso.
 - Nunca use nomes de figuras nem palavras do método: arquétipo, força, núcleo, complementar, persona, inteligência, MPM, PIFO, Mini Espelho. Fale do jeito dela pelo comportamento. Os nomes que ela já viu na leitura, listados em NOMES QUE ELA VÊ, podem ser usados.
 - Nunca use o molde "não é X, é Y" nem suas variações disfarçadas, como negar uma coisa antes ou depois de afirmar outra: "Isso tem motivo, e não é falta de disciplina" vira "Isso tem motivo: o corpo responde ao ciclo". Afirme direto.
 - Nunca comece uma frase com "Existe a ideia de que".
@@ -778,16 +780,28 @@ const TICKETS = {
 const REGUA_PRECO = [
   { tipo: "material_curto", ticket: "baixo", min: 27, max: 97, exemplos: "checklist, mini-guia, planilha, produto digital simples",
     porque: "É uma entrega pronta: você faz uma vez e vende muitas vezes, sem encontro e sem atendimento. Cada cliente pede quase nada do seu tempo, por isso o preço é baixo e a venda pode ser em volume." },
-  { tipo: "guia", ticket: "baixo", min: 47, max: 197, exemplos: "guia completo, e-book, cartilha, PDF com método",
+  { tipo: "audio", ticket: "baixo", min: 27, max: 197, exemplos: "áudios guiados, meditações, série de áudios ou podcast privado",
+    porque: "Você grava uma vez e a cliente escuta quando quiser, quantas vezes quiser, sem encontro. A sua voz dá presença à entrega, e cada cliente não pede mais do seu tempo, por isso fica no baixo ticket." },
+  { tipo: "ebook", ticket: "baixo", min: 47, max: 197, exemplos: "e-book ou livro digital, com começo, meio e fim",
+    porque: "Escrever um e-book pede bastante tempo uma vez só, e depois ele é vendido pronto, sem encontro. Por isso fica no baixo ticket, e o valor sobe com a profundidade e com o tamanho da obra." },
+  { tipo: "ferramenta_digital", ticket: "baixo", min: 27, max: 297, exemplos: "quiz, construtor, calculadora ou diagnóstico automático, com resultado na hora",
+    porque: "A ferramenta trabalha sozinha: a cliente responde e recebe o resultado na hora, sem você precisar estar presente. Pede investimento pra construir e manter e quase nada por cliente, por isso fica no baixo ticket e pode vender em volume." },
+  { tipo: "aplicativo", ticket: "baixo", min: 47, max: 297, exemplos: "aplicativo próprio, com conteúdo, exercícios ou acompanhamento automático",
+    porque: "O aplicativo leva o seu jeito de trabalhar pro celular da cliente, todos os dias, sem você estar presente. Custa pra construir e manter, e cada cliente quase não pede do seu tempo, por isso fica no topo do baixo ticket." },
+  { tipo: "guia", ticket: "baixo", min: 47, max: 197, exemplos: "guia prático, cartilha, PDF com método e exercícios",
     porque: "Você investe tempo pra escrever uma vez, e depois a entrega sai pronta, sem encontro e sem personalização. Por isso fica no baixo ticket, e o valor sobe com a profundidade do conteúdo." },
   { tipo: "curso_curto", ticket: "baixo", min: 97, max: 297, exemplos: "curso gravado curto, kit digital, app ou ferramenta simples",
     porque: "Dá mais trabalho de produzir que um guia, porque tem aula gravada ou ferramenta, e a cliente usa sozinha, no tempo dela. Por isso fica no topo do baixo ticket." },
-  { tipo: "comunidade", ticket: "baixo", min: 27, max: 97, mensal: true, exemplos: "comunidade, clube ou assinatura mensal",
+  { tipo: "comunidade", ticket: "baixo", min: 27, max: 97, mensal: true, exemplos: "comunidade ou clube de assinatura, com encontros e troca entre as participantes",
     porque: "É recorrente: a cliente paga todo mês e você entrega em grupo, um pouco de cada vez. O valor mensal é baixo porque ele se soma ao longo dos meses." },
+  { tipo: "portal", ticket: "baixo", min: 37, max: 197, mensal: true, exemplos: "portal, plataforma ou área de membros com biblioteca de conteúdos",
+    porque: "É uma biblioteca que cresce todo mês: a cliente paga a assinatura e acessa o que você já produziu e o que vem de novo. Pede produção contínua de você, dividida entre todas, por isso o valor é mensal." },
   { tipo: "aula_ao_vivo", ticket: "medio", min: 197, max: 697, exemplos: "aula ao vivo, oficina ou imersão de um dia, em grupo",
     porque: "Tem você ao vivo, por poucas horas e pra várias pessoas ao mesmo tempo. A sua presença valoriza a entrega, e o grupo divide o investimento." },
   { tipo: "sessao", ticket: "medio", min: 297, max: 897, exemplos: "sessão individual pontual, com ou sem material depois",
     porque: "É o seu tempo inteiro dedicado a uma pessoa, com preparo antes e, muitas vezes, um material depois. A hora individual vale mais que a hora em grupo." },
+  { tipo: "mapa", ticket: "medio", min: 397, max: 1500, exemplos: "mapa personalizado feito por você, como mapa de posicionamento, de carreira ou astral",
+    porque: "Cada mapa é feito pra uma pessoa só: você lê as respostas dela e monta a leitura em camadas. São horas de análise por cliente, muitas vezes com uma sessão pra explicar, por isso fica no médio ticket." },
   { tipo: "diagnostico", ticket: "medio", min: 497, max: 1500, exemplos: "diagnóstico ou análise em documento, com ou sem sessão",
     porque: "Cada documento é feito pra uma pessoa só: você lê, analisa e escreve pra ela. Mesmo sem encontro, isso pede horas de trabalho por cliente, e esse esforço pede um preço de médio ticket." },
   { tipo: "curso_com_encontros", ticket: "medio", min: 497, max: 1500, exemplos: "curso gravado com encontros ao vivo ou correção",
@@ -803,6 +817,135 @@ const REGUA_PRECO = [
   { tipo: "fisico", ticket: null, min: 0, max: 0, exemplos: "produto físico ou kit",
     porque: "Produto físico segue outra conta: some o custo de material, embalagem e envio e multiplique por 3 ou 4, pra pagar também o seu tempo de produção." }
 ];
+/* 29/12: como cada tipo é entregue. "modo" decide a pergunta da tela, o exemplo e o que não combina;
+   "nivel" é o que entra no pacote; "duracoes" são as 3 opções de prazo, da versão enxuta à completa
+   (a mesma ordem dos 3 preços). */
+const ENTREGA_POR_MODO = {
+  pronta: {
+    pergunta: "Como ela recebe e por quanto tempo tem acesso?",
+    exemplo: "Ex.: acesso imediato ao PDF depois da compra",
+    nao_combina: /encontro|acompanhamento|checagem|mentoria|sess[aã]o|ao vivo|por semana|quinzena/i
+  },
+  ao_vivo: {
+    pergunta: "Quanto tempo dura o encontro e o que ela recebe depois?",
+    exemplo: "Ex.: 1 encontro de 2 horas, com gravação por 7 dias",
+    nao_combina: /acompanhamento|checagem|mentoria|semanas|meses/i
+  },
+  documento: {
+    pergunta: "Em quanto tempo ela recebe e se tem conversa de devolutiva?",
+    exemplo: "Ex.: documento em até 7 dias úteis depois do formulário",
+    nao_combina: /acompanhamento|checagem|por semana|quinzena|meses/i
+  },
+  acompanhamento: {
+    pergunta: "Quanto tempo dura e em que ritmo?",
+    exemplo: "Ex.: 8 semanas, um encontro a cada 15 dias",
+    precisa: /semana|m[eê]s|meses|encontro/i
+  },
+  recorrente: {
+    pergunta: "Com que frequência ela recebe algo novo?",
+    exemplo: "Ex.: 1 encontro por mês, entrada a qualquer momento",
+    precisa: /m[eê]s|semana|quinzena|anual/i
+  },
+  projeto: {
+    pergunta: "Em quanto tempo você entrega e quantos ajustes cabem?",
+    exemplo: "Ex.: entrega em até 30 dias, com 2 rodadas de ajuste",
+    nao_combina: /checagem|mentoria/i
+  },
+  fisico: {
+    pergunta: "Em quanto tempo ela recebe?",
+    exemplo: "Ex.: envio em até 5 dias úteis",
+    nao_combina: /encontro|acompanhamento|checagem|mentoria|sess[aã]o/i
+  }
+};
+const ENTREGA_POR_TIPO = {
+  audio: { modo: "pronta", nivel: "áudios gravados, com roteiro ou exercício, acesso imediato, sem encontro",
+    duracoes: ["Acesso imediato aos áudios depois da compra", "Um áudio novo por dia, durante 7 dias", "Acesso imediato, com o roteiro em PDF de cada áudio"] },
+  ebook: { modo: "pronta", nivel: "o e-book completo, acesso imediato, sem encontro",
+    duracoes: ["Acesso imediato ao e-book depois da compra", "E-book na hora, em PDF e EPUB", "E-book na hora, com caderno de exercícios"] },
+  ferramenta_digital: { modo: "pronta", nivel: "a ferramenta online, com resultado na hora, sem encontro",
+    duracoes: ["Resultado na hora, logo depois de responder", "Resultado na hora, com acesso por 1 ano", "Resultado na hora e uma devolutiva em áudio em até 5 dias úteis"] },
+  aplicativo: { modo: "pronta", nivel: "o aplicativo com conteúdo e exercícios, ela usa no tempo dela",
+    duracoes: ["Acesso por 3 meses", "Acesso por 6 meses, com conteúdo novo a cada mês", "Acesso por 1 ano, com conteúdo novo a cada mês"] },
+  portal: { modo: "recorrente", nivel: "biblioteca de conteúdos e conteúdo novo no ritmo combinado, sem atendimento individual",
+    duracoes: ["Acesso mensal, com conteúdo novo todo mês", "Acesso mensal, conteúdo novo a cada 15 dias e 1 encontro por mês", "Plano anual, com conteúdo novo todo mês e 1 encontro por mês"] },
+  mapa: { modo: "documento", nivel: "formulário, a leitura feita pra ela e o mapa, com ou sem sessão de leitura",
+    duracoes: ["Mapa em até 7 dias úteis depois do formulário", "Mapa em até 10 dias úteis e 1 hora de leitura", "Mapa em até 10 dias úteis e 2 horas de sessão"] },
+  material_curto: { modo: "pronta", nivel: "material pronto e acesso imediato, sem encontro",
+    duracoes: ["Acesso imediato depois da compra", "Acesso imediato, com atualizações por 6 meses", "Acesso imediato, com 1 dúvida por e-mail"] },
+  guia: { modo: "pronta", nivel: "o guia, modelos ou exercícios, acesso imediato, sem encontro",
+    duracoes: ["Acesso imediato ao PDF depois da compra", "PDF na hora, com modelos editáveis", "PDF na hora, com modelos e 1 dúvida por e-mail em 7 dias"] },
+  curso_curto: { modo: "pronta", nivel: "aulas gravadas curtas e material de apoio, ela faz no tempo dela",
+    duracoes: ["Acesso por 6 meses, aulas de até 15 minutos", "Acesso por 1 ano, com material de apoio", "Acesso por 1 ano, com uma aula de dúvidas gravada"] },
+  comunidade: { modo: "recorrente", nivel: "encontro em grupo ou conteúdo novo no ritmo combinado, sem atendimento individual",
+    duracoes: ["1 encontro por mês, entrada a qualquer momento", "1 encontro por mês e conteúdo novo a cada 15 dias", "2 encontros por mês e grupo de avisos"] },
+  aula_ao_vivo: { modo: "ao_vivo", nivel: "um encontro em grupo, gravação e material de apoio",
+    duracoes: ["1 encontro de 2 horas, com gravação por 7 dias", "1 encontro de 3 horas, com gravação por 30 dias", "2 encontros de 2 horas na mesma semana, com gravação"] },
+  sessao: { modo: "ao_vivo", nivel: "uma conversa individual, com preparo antes e um resumo ou material depois",
+    duracoes: ["1 sessão de 1 hora, com resumo em até 2 dias úteis", "1 sessão de 1h30, com material em até 3 dias úteis", "1 sessão de 2 horas e 1 retorno de 30 minutos em 15 dias"] },
+  diagnostico: { modo: "documento", nivel: "formulário, análise feita pra ela e o documento, com ou sem conversa de devolutiva",
+    duracoes: ["Documento em até 7 dias úteis depois do formulário", "Documento em até 10 dias úteis e 1 hora de devolutiva", "Documento em até 10 dias úteis e 2 horas de sessão"] },
+  curso_com_encontros: { modo: "acompanhamento", nivel: "aulas gravadas e encontros ao vivo marcados",
+    duracoes: ["4 semanas de aulas gravadas e 1 encontro ao vivo", "6 semanas, com 1 encontro ao vivo a cada 15 dias", "8 semanas, com 1 encontro ao vivo por semana"] },
+  formacao: { modo: "acompanhamento", nivel: "turma fechada, encontros semanais e material",
+    duracoes: ["4 semanas, 1 encontro por semana, turma fechada", "6 semanas, 1 encontro por semana", "8 semanas, 1 encontro por semana e grupo de dúvidas"] },
+  mentoria_curta: { modo: "acompanhamento", nivel: "encontros individuais, devolutivas e suporte entre eles",
+    duracoes: ["4 semanas, 1 encontro por semana", "8 semanas, 1 encontro a cada 15 dias e suporte por mensagem", "12 semanas, 1 encontro por semana e suporte"] },
+  mentoria_longa: { modo: "acompanhamento", nivel: "meses de encontros regulares e suporte",
+    duracoes: ["3 meses, 2 encontros por mês", "4 meses, 1 encontro por semana", "6 meses, 1 encontro por semana e suporte"] },
+  servico: { modo: "projeto", nivel: "você executa, com reunião de alinhamento e rodadas de ajuste",
+    duracoes: ["Entrega em até 15 dias, com 1 rodada de ajuste", "Entrega em até 30 dias, com 2 rodadas de ajuste", "Entrega em até 45 dias, com reuniões de alinhamento"] },
+  fisico: { modo: "fisico", nivel: "o produto, embalagem e envio",
+    duracoes: ["Envio em até 5 dias úteis", "Produção sob encomenda, envio em até 10 dias úteis", "Kit personalizado, envio em até 15 dias úteis"] }
+};
+
+/* 29/12: ficha técnica de cada tipo (a Patrícia pediu a estrutura mais técnica).
+   meio = como chega; tamanho = volume da entrega; estrutura = como se organiza; carga = horas dela por cliente;
+   suporte = contato fora da entrega; acesso = por quanto tempo a cliente usa; partes = [mín, máx]; incluido = máx de itens. */
+const ESTRUTURA_POR_TIPO = {
+  audio: { meio: "áudios em MP3 ou num aplicativo de áudio", tamanho: "de 3 a 10 áudios de 5 a 20 minutos", estrutura: "um áudio por tema ou por dia, na ordem de uso", carga: "nenhuma por cliente depois de gravado", suporte: "sem suporte, ou 1 dúvida por e-mail", acesso: "imediato e permanente", partes: [3, 6], incluido: 4 },
+  ebook: { meio: "e-book em PDF ou EPUB", tamanho: "de 40 a 120 páginas", estrutura: "de 4 a 6 capítulos com começo, meio e fim, cada um com uma ideia central", carga: "nenhuma por cliente depois de pronto", suporte: "sem suporte", acesso: "imediato e permanente", partes: [4, 6], incluido: 3 },
+  ferramenta_digital: { meio: "ferramenta online, no navegador ou no celular", tamanho: "de 10 a 40 perguntas ou etapas, com resultado personalizado", estrutura: "as perguntas, o cálculo ou a leitura das respostas e o resultado com próximo passo", carga: "nenhuma por cliente depois de pronta, mais a manutenção", suporte: "sem suporte individual, ou 1 dúvida por e-mail", acesso: "imediato, com o resultado guardado", partes: [3, 5], incluido: 4 },
+  aplicativo: { meio: "aplicativo no celular", tamanho: "de 4 a 12 trilhas ou módulos curtos, com exercícios", estrutura: "uma trilha por objetivo, com lembretes e registro do progresso", carga: "nenhuma por cliente, mais a manutenção e o conteúdo novo", suporte: "dentro do aplicativo, sem atendimento individual", acesso: "de 3 meses a 1 ano", partes: [4, 6], incluido: 4 },
+  portal: { meio: "área de membros online", tamanho: "biblioteca com aulas, materiais e trilhas, com conteúdo novo todo mês", estrutura: "trilhas por tema, o conteúdo do mês e um espaço de avisos", carga: "de 4 a 8 horas por mês pra produzir o conteúdo novo, pra todas", suporte: "por mensagem ou fórum, em dias combinados", acesso: "enquanto a assinatura estiver ativa", partes: [3, 5], incluido: 5 },
+  mapa: { meio: "mapa em PDF, com ou sem sessão de leitura", tamanho: "de 10 a 30 páginas", estrutura: "formulário, leitura das respostas, o mapa por camadas e a sessão de leitura", carga: "de 4 a 10 horas por cliente", suporte: "1 sessão de leitura do mapa, quando incluída", acesso: "documento permanente", partes: [3, 5], incluido: 5 },
+  material_curto: { meio: "PDF, planilha ou modelo editável", tamanho: "de 1 a 5 páginas ou 1 planilha", estrutura: "de 3 a 4 blocos curtos, cada um com uma ação", carga: "nenhuma por cliente depois de pronto", suporte: "sem suporte, ou 1 dúvida por e-mail", acesso: "imediato e permanente", partes: [3, 4], incluido: 3 },
+  guia: { meio: "PDF ou e-book, com modelos editáveis", tamanho: "de 15 a 40 páginas", estrutura: "de 4 a 6 capítulos, cada um com explicação, exemplo e exercício", carga: "nenhuma por cliente depois de pronto", suporte: "sem suporte, ou 1 dúvida por e-mail", acesso: "imediato e permanente", partes: [4, 6], incluido: 4 },
+  curso_curto: { meio: "aulas gravadas numa plataforma, com material em PDF", tamanho: "de 3 a 6 aulas de 10 a 15 minutos, cerca de 1 hora no total", estrutura: "uma aula por passo, cada uma com uma tarefa", carga: "nenhuma por cliente depois de gravado", suporte: "sem suporte individual, ou uma aula de dúvidas gravada", acesso: "de 6 meses a 1 ano", partes: [3, 6], incluido: 4 },
+  comunidade: { meio: "grupo, plataforma ou encontro online", tamanho: "1 tema por mês, com 1 ou 2 encontros de 1 hora", estrutura: "o encontro do mês, o conteúdo do mês e o espaço de troca", carga: "de 2 a 4 horas por mês, pra todo o grupo", suporte: "no grupo, sem atendimento individual", acesso: "enquanto a assinatura estiver ativa", partes: [3, 4], incluido: 4 },
+  aula_ao_vivo: { meio: "encontro online ou presencial, em grupo", tamanho: "de 2 a 3 horas ao vivo", estrutura: "abertura, de 2 a 4 blocos práticos e fechamento com um plano de ação", carga: "de 3 a 5 horas no total, com o preparo, pra todo o grupo", suporte: "dúvidas só durante o encontro", acesso: "gravação de 7 a 30 dias", partes: [3, 5], incluido: 4 },
+  sessao: { meio: "encontro online individual", tamanho: "de 1 a 2 horas de conversa", estrutura: "formulário antes, a conversa com pauta e o resumo depois", carga: "de 2 a 4 horas por cliente, com preparo e resumo", suporte: "1 retorno curto, quando incluído", acesso: "resumo ou gravação permanente", partes: [3, 4], incluido: 4 },
+  diagnostico: { meio: "documento em PDF, com ou sem sessão online", tamanho: "um documento de 8 a 20 páginas", estrutura: "formulário, análise, documento com prioridades e devolutiva", carga: "de 4 a 10 horas por cliente", suporte: "1 devolutiva ao vivo ou por áudio, quando incluída", acesso: "documento permanente", partes: [3, 5], incluido: 5 },
+  curso_com_encontros: { meio: "aulas gravadas e encontros online ao vivo", tamanho: "de 4 a 8 módulos gravados e de 2 a 8 encontros de 1h30", estrutura: "um módulo por semana e um encontro pra aplicar o módulo", carga: "de 1h30 a 2 horas por encontro, pra toda a turma", suporte: "dúvidas nos encontros e num grupo da turma", acesso: "de 6 meses a 1 ano", partes: [4, 6], incluido: 5 },
+  formacao: { meio: "turma fechada, encontros online ao vivo", tamanho: "de 4 a 8 encontros de 2 horas", estrutura: "um tema por encontro, com exercício entre um encontro e outro", carga: "de 3 a 4 horas por semana, com preparo, pra toda a turma", suporte: "grupo da turma durante a formação", acesso: "gravações durante a formação e por mais 3 meses", partes: [4, 6], incluido: 5 },
+  mentoria_curta: { meio: "encontros online individuais", tamanho: "de 4 a 12 encontros de 1 hora", estrutura: "diagnóstico inicial, uma etapa por encontro e fechamento com plano", carga: "de 1h30 a 2 horas por encontro, com preparo e devolutiva", suporte: "mensagem entre os encontros, em dias e horários combinados", acesso: "durante o período da mentoria", partes: [4, 6], incluido: 5 },
+  mentoria_longa: { meio: "encontros online individuais", tamanho: "de 12 a 24 encontros de 1 hora", estrutura: "uma fase por mês, com revisão no fim de cada fase", carga: "de 1h30 a 2 horas por encontro, com preparo e devolutiva", suporte: "mensagem entre os encontros, em dias e horários combinados", acesso: "durante os meses da mentoria", partes: [4, 6], incluido: 5 },
+  servico: { meio: "entrega feita por ela, com reuniões online", tamanho: "o escopo combinado em contrato", estrutura: "briefing, execução, rodada de ajuste e entrega final", carga: "as horas do escopo, combinadas antes", suporte: "canal de contato durante o projeto", acesso: "a entrega final fica com a cliente", partes: [3, 5], incluido: 5 },
+  fisico: { meio: "produto enviado ou retirado", tamanho: "o item ou o kit", estrutura: "o que vem na caixa, na ordem em que ela usa", carga: "o tempo de produção e envio de cada unidade", suporte: "troca ou dúvida pelo canal de venda", acesso: "o produto fica com a cliente", partes: [3, 5], incluido: 5 }
+};
+const FICHA_TECNICA_EM_TEXTO = (est) =>
+  `meio: ${est.meio}; tamanho: ${est.tamanho}; estrutura: ${est.estrutura}, de ${est.partes[0]} a ${est.partes[1]} partes; ` +
+  `horas dela: ${est.carga}; suporte: ${est.suporte}; acesso: ${est.acesso}; até ${est.incluido} itens incluídos`;
+
+/* Confere os 3 prazos contra o modo de entrega do tipo. Se algum não combina (um guia com "encontro por semana",
+   uma mentoria sem semanas), troca os 3 pelos prazos da régua. */
+function ajustarEntregaDaIdeia(ideia) {
+  const e = ENTREGA_POR_TIPO[ideia.tipo];
+  if (!e) return ideia;
+  const m = ENTREGA_POR_MODO[e.modo];
+  ideia.modo_entrega = e.modo;
+  const ds = ideia.duracoes || [];
+  const ruim = ds.length < 3 || ds.some((d) => (m.nao_combina && m.nao_combina.test(d)) || (m.precisa && !m.precisa.test(d)));
+  if (ruim) ideia.duracoes = e.duracoes.slice();
+  // tamanho e estrutura: nada de 6 itens incluídos num checklist nem 6 partes numa sessão
+  const est = ESTRUTURA_POR_TIPO[ideia.tipo];
+  if (est) {
+    if ((ideia.partes || []).length > est.partes[1]) ideia.partes = ideia.partes.slice(0, est.partes[1]);
+    if ((ideia.incluido || []).length > est.incluido) ideia.incluido = ideia.incluido.slice(0, est.incluido);
+    ideia.ficha = { meio: est.meio, tamanho: est.tamanho, estrutura: est.estrutura, carga: est.carga, suporte: est.suporte, acesso: est.acesso };
+  }
+  return ideia;
+}
+
 const PISO_POR_HORA = 100; // o preço nunca fica abaixo de R$100 por hora de trabalho dela por cliente
 
 function tipoDaRegua(chave) { return REGUA_PRECO.find((t) => t.tipo === chave) || null; }
@@ -812,17 +955,23 @@ function adivinharTipo(formato) {
   const f = String(formato || "").toLowerCase();
   const tem = (...p) => p.some((x) => f.includes(x));
   if (tem("físico", "fisico", "caixa", "presente")) return "fisico";
+  if (tem("quiz", "construtor", "calculadora", "automático", "automatico", "simulador")) return "ferramenta_digital";
+  if (tem("portal", "plataforma", "área de membros", "area de membros", "biblioteca")) return "portal";
   if (tem("comunidade", "clube", "assinatura")) return "comunidade";
   if (tem("6 meses", "seis meses", "longa", "anual", "semestr")) return "mentoria_longa";
   if (tem("mentoria", "acompanhamento")) return "mentoria_curta";
   if (tem("formação", "formacao", "turma")) return "formacao";
   if (tem("serviço", "servico", "feito pra", "feito para", "execução", "execucao", "projeto")) return "servico";
-  if (tem("diagnóstico", "diagnostico", "análise", "analise", "mapa", "dossiê", "dossie")) return "diagnostico";
+  if (tem("mapa")) return "mapa";
+  if (tem("diagnóstico", "diagnostico", "análise", "analise", "dossiê", "dossie")) return "diagnostico";
   if (tem("sessão", "sessao", "consulta", "individual")) return "sessao";
   if (tem("oficina", "aula ao vivo", "imersão", "imersao", "workshop", "encontro")) return "aula_ao_vivo";
   if (tem("curso") && tem("encontro", "ao vivo", "correção", "correcao")) return "curso_com_encontros";
-  if (tem("curso", "aula gravada", "kit", "app", "ferramenta")) return "curso_curto";
-  if (tem("guia", "e-book", "ebook", "cartilha", "pdf", "livro")) return "guia";
+  if (tem("aplicativo") || /\bapp\b/.test(f)) return "aplicativo";
+  if (tem("áudio", "audio", "meditação", "meditacao", "podcast")) return "audio";
+  if (tem("curso", "aula gravada", "kit", "ferramenta")) return "curso_curto";
+  if (tem("e-book", "ebook", "livro")) return "ebook";
+  if (tem("guia", "cartilha", "pdf")) return "guia";
   if (tem("checklist", "planilha", "mini", "modelo")) return "material_curto";
   return null;
 }
@@ -863,17 +1012,19 @@ function ajustarPrecosDaIdeia(ideia) {
   return ideia;
 }
 
-const REGUA_EM_TEXTO = REGUA_PRECO.map((t) =>
-  `- ${t.tipo}: ${t.exemplos}. ` + (t.ticket
+const REGUA_EM_TEXTO = REGUA_PRECO.map((t) => {
+  const e = ENTREGA_POR_TIPO[t.tipo], est = ESTRUTURA_POR_TIPO[t.tipo];
+  return `- ${t.tipo}: ${t.exemplos}. ` + (t.ticket
     ? `${TICKETS[t.ticket].rotulo}, de ${reais(t.min)} a ${reais(t.max)}${t.mensal ? " por mês" : ""}.`
-    : "Sem faixa fixa: custo de material, embalagem e envio vezes 3 ou 4.")
-).join("\n");
+    : "Sem faixa fixa: custo de material, embalagem e envio vezes 3 ou 4.") +
+    ` Entrega: ${e.nivel}. Ficha técnica: ${FICHA_TECNICA_EM_TEXTO(est)}. Prazos que combinam: ${e.duracoes.join("; ")}.`;
+}).join("\n");
 
 /* ---------------- o kit (a IA prepara uma vez, depois da leitura) ---------------- */
 
 const PROMPT_KIT = `Você prepara o KIT do construtor "Monte o seu produto", dentro da Assinatura Magnética, produto da Patrícia Lamirrer. A aluna já recebeu a LEITURA completa. O kit são as sugestões que aparecem nas etapas do construtor pra ela escolher e ajustar. Ela não vê este pedido.
 
-Escreva em português do Brasil, com as palavras que ela mesma usou nas respostas e no jeito da área dela. Sugestões curtas, concretas, que ela reconheça como dela. A clientela dela é tratada de forma neutra.
+Escreva em português do Brasil, com as palavras que ela mesma usou nas respostas e no jeito da área dela. Sugestões curtas, concretas, que ela reconheça como dela. Antes de escrever, releia O QUE FAZ e os textos dela e anote, pra você, o que ela entrega de fato e as palavras que ela usa; todo o kit sai daí. As dores, o que repete e os medos são da clientela DELA, do jeito que essa clientela falaria, considerando as dores comuns do nicho que combinam com o trabalho que ela descreveu. A clientela dela é tratada de forma neutra.
 
 O QUE ENTRA NO KIT
 - espelhos: para cada etapa, copie da LEITURA, literalmente, um trecho de 1 a 3 frases que ajude naquela etapa, sem marcações de negrito. Etapa 1: o que as clientes levam dela e o jeito como ela conduz. Etapa 2: o jeito dela de criar e de entregar. Etapa 3: quem é a cliente dela e o que pesa pra essa cliente. Etapa 4: o ritmo dela e o que pesa. Etapa 5: o que torna a presença dela única e o valor do que ela entrega. Etapa 6: como ela se comunica e o clima que ela cria. Etapa 7: como ela gosta de se mostrar e o ritmo de energia dela. Use trechos diferentes em cada etapa.
@@ -895,7 +1046,7 @@ O preço acompanha o peso da entrega: quanto de você cada cliente consome. São
 Tipos e faixas:
 ` + REGUA_EM_TEXTO + `
 Dentro da faixa, o valor sobe com: as horas dela por cliente, a personalização, a presença ao vivo, o suporte entre encontros, a duração e o tamanho da transformação. Ajuste também pela realidade do público dela. O preço nunca fica abaixo de R$ 100 por hora de trabalho dela por cliente.
-O pacote inteiro acompanha o ticket. Baixo ticket: prazo de entrega curto, poucos itens incluídos, nada de encontro nem acompanhamento. Médio ticket: um encontro ou um documento feito pra ela, com prazo de poucas semanas. Alto ticket: encontros ao longo de semanas, devolutivas e suporte. Nunca descreva um guia ou PDF com preço de acompanhamento, nem um acompanhamento com preço de material pronto.
+O pacote inteiro segue a ficha técnica do tipo na lista acima: partes, incluido, duracoes e condicoes respeitam o meio, o tamanho, a estrutura, as horas dela, o suporte e o acesso daquele tipo. Escreva partes e itens incluídos com especificação técnica: número de páginas, de aulas, de encontros, minutos ou horas, prazo de entrega e tempo de acesso, como "Guia em PDF de 25 páginas" ou "6 encontros online de 1 hora". Um guia ou curso gravado se recebe pronto, com prazo de acesso e nunca com encontros ou checagens; uma sessão ou aula ao vivo tem a duração do encontro e o que vem depois; só acompanhamento, formação e mentoria têm semanas e ritmo de encontros. O pacote inteiro acompanha o ticket. Baixo ticket: prazo de entrega curto, poucos itens incluídos, nada de encontro nem acompanhamento. Médio ticket: um encontro ou um documento feito pra ela, com prazo de poucas semanas. Alto ticket: encontros ao longo de semanas, devolutivas e suporte. Nunca descreva um guia ou PDF com preço de acompanhamento, nem um acompanhamento com preço de material pronto.
 
 ` + REGRAS_FIXAS + `
 
@@ -1124,7 +1275,7 @@ function lerKit(texto) {
       horas: Number(i && i.horas) || 0,
       precos: limparLista(i && i.precos, 3, 60),
       preco_porque: limparTexto(i && i.preco_porque, 420)
-    })).filter((i) => i.nome && i.formato).map(ajustarPrecosDaIdeia), // 29/12: preço conferido pela régua
+    })).filter((i) => i.nome && i.formato).map(ajustarPrecosDaIdeia).map(ajustarEntregaDaIdeia), // 29/12: preço, prazo, tamanho e estrutura conferidos pela régua
     para_quem: limparLista(j.para_quem, 3, 200),
     dores: limparLista(j.dores, 6, 200),
     repete: limparLista(j.repete, 4, 200),
@@ -1158,11 +1309,25 @@ const LISTAS_DA_IDEIA = ["nomes", "partes", "promessas", "incluido", "duracoes",
 
 /* 16/12: a pergunta da duração muda com o formato. Produto que a cliente recebe pronto tem prazo de entrega;
    acompanhamento, encontro e oficina têm duração e ritmo. */
+/* 29/12: o modo de entrega vem da régua (tipo da ideia); as palavras soltas só valem pra kit antigo sem tipo. */
+function modoDeEntrega(ideia) {
+  const t = ideia && (ideia.tipo || adivinharTipo(ideia.formato) || adivinharTipo(ideia.nome)); // o formato decide antes do nome
+  return t && ENTREGA_POR_TIPO[t] ? ENTREGA_POR_TIPO[t].modo : null;
+}
 function eFormatoComEncontros(ideia) {
-  return /acompanha|encontro|oficina|mentoria|grupo|imers|sess[aã]o|aula|turma|curso|consult/i.test(String((ideia && ideia.formato) || "") + " " + String((ideia && ideia.nome) || ""));
+  const modo = modoDeEntrega(ideia);
+  if (modo) return modo === "acompanhamento" || modo === "ao_vivo" || modo === "recorrente";
+  return /acompanha|encontro|oficina|mentoria|grupo|imers|sess[aã]o|aula ao vivo|turma|consult/i.test(String((ideia && ideia.formato) || "") + " " + String((ideia && ideia.nome) || ""));
 }
 function perguntaDuracao(ideia) {
+  const modo = modoDeEntrega(ideia);
+  if (modo) return ENTREGA_POR_MODO[modo].pergunta;
   return ideia && !eFormatoComEncontros(ideia) ? "Em quanto tempo ela recebe?" : "Quanto tempo dura e em que ritmo?";
+}
+function exemploDuracao(ideia) {
+  const modo = modoDeEntrega(ideia);
+  if (modo) return ENTREGA_POR_MODO[modo].exemplo;
+  return ideia && !eFormatoComEncontros(ideia) ? "Ex.: entrega em até 5 dias úteis depois do formulário" : "Ex.: 4 semanas, um encontro por semana";
 }
 
 /* 16/12: opções prontas pra colheita (fechar as vendas e descansar antes de entregar). */
@@ -1198,7 +1363,7 @@ if (typeof module !== "undefined" && module.exports) {
     situacaoDaEtapaConstrutor, construtorCompleto, proximaEtapa, avisosDaEtapa, fraseDaEtapa,
     cicloComDatas, cicloEmTexto, cronograma, cronogramaEmTexto, dataCurta, montarPedidoPronto, impressaoDoProduto, podePedirCarta,
     produtoEmTexto, REGRAS_FIXAS, PROMPT_CARTA, montarPedidoCarta, PROMPT_KIT, montarPedidoKit,
-    lerKit, textosDoKit, removerDoKit, REGUA_PRECO, TICKETS, ajustarPrecosDaIdeia, adivinharTipo, valorDoPreco, precoRedondo,
+    lerKit, textosDoKit, removerDoKit, REGUA_PRECO, TICKETS, ajustarPrecosDaIdeia, ENTREGA_POR_TIPO, ESTRUTURA_POR_TIPO, ajustarEntregaDaIdeia, exemploDuracao, adivinharTipo, valorDoPreco, precoRedondo,
     temPrazoDeResultadoNoPost, eFormatoComEncontros, perguntaDuracao, OPCOES_COLHEITA, LISTAS_DO_KIT, LISTAS_DA_IDEIA,
     semanasNecessarias, ajustarSemanas, textosSemONome, retratoDaComunicacao, aplicarComunicacao,
     MAX_COMUNICACOES, PROMPT_COMUNICACAO, produtoBaseEmTexto, impressaoDoProdutoBase, comunicacaoDoKit, situacaoDaComunicacao,

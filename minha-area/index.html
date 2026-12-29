@@ -14,7 +14,7 @@
 <script src="../quiz-pago-desempate-textos.js?v=2026-12-17b"></script>
 <script src="../quiz-pago-salvar.js?v=2026-12-17b"></script>
 <script src="../quiz-pago-area.js?v=2026-12-29a"></script>
-<script src="../quiz-pago-construtor.js?v=2026-12-29a"></script>
+<script src="../quiz-pago-construtor.js?v=2026-12-29b"></script>
 <script src="../quiz-pago-extras.js?v=2026-12-17b"></script>
 <style>
   :root{--ink:#3A2A20;--marrom:#572417;--cafe:#6B4A36;--terracota:#A9552F;--vermelho:#B5342A;--rose:#D8A39B;--rose-claro:#F4DDD7;--bege:#D9C4AC;--creme:#F5EBDC;--papel:#FBF6EE;--gold:#D8A39B;}
@@ -1654,11 +1654,12 @@ function camposDaEtapa(n){
       `<div class="teste-espelho"><p class="etapa">Confira a sua escolha</p>${CONFERENCIA_DOR.map((c) => htmlSimNao("e3.conf." + c.chave, c.pergunta)).join("")}</div>`;
   }
   if(n === 4){
+    if(ideia) ideia = ajustarEntregaDaIdeia(ajustarPrecosDaIdeia(JSON.parse(JSON.stringify(ideia)))); // 29/12: régua de entrega também nos kits antigos
     return (ideia ? `<div class="espelho"><p class="etapa">A ideia que você escolheu</p><p><strong>${escapeHtml(ideia.nome)}</strong> · ${escapeHtml(ideia.formato)}</p></div>` : "") +
       rotulo("Nome do produto") + htmlChipsUm("e4.nome", ideia && ideia.nomes, 1, "O nome do seu produto") +
       rotulo("Pra quem é") + htmlChipsUm("e4.para_quem", kit.para_quem, 2, "Ex.: mulheres que já tentaram de tudo e querem um caminho que caiba na rotina") +
-      rotulo(perguntaDuracao(ideia)) + htmlChipsUm("e4.duracao", ideia && ideia.duracoes, 1, ideia && !eFormatoComEncontros(ideia) ? "Ex.: entrega em até 5 dias úteis depois do formulário" : "Ex.: 4 semanas, um encontro por semana") +
-      rotulo("As partes, na ordem em que a cliente vai usar") +
+      rotulo(perguntaDuracao(ideia)) + htmlChipsUm("e4.duracao", ideia && ideia.duracoes, 1, exemploDuracao(ideia)) +
+      rotulo("As partes, na ordem em que a cliente vai usar") + (ideia && ideia.ficha ? `<div class="dica"><strong>Ficha técnica desse formato</strong><br>Como chega: ${escapeHtml(ideia.ficha.meio)}<br>Tamanho: ${escapeHtml(ideia.ficha.tamanho)}<br>Estrutura: ${escapeHtml(ideia.ficha.estrutura)}<br>Suas horas: ${escapeHtml(ideia.ficha.carga)}<br>Suporte: ${escapeHtml(ideia.ficha.suporte)}<br>Acesso: ${escapeHtml(ideia.ficha.acesso)}</div>` : "") +
       `<p class="moldura">DA DOR · ${escapeHtml(r.e3.dor || "...")}</p>` + htmlLinhas("e4.partes", "O que a cliente encontra nesta parte", "+ Mais uma parte") +
       `<p class="moldura">AO RESULTADO · ${escapeHtml(r.e5.promessa || "você escreve na etapa 5")}</p>` +
       rotulo("O que você guarda pra um próximo produto") + htmlChipsUm("e4.guardar", ideia && ideia.guardar, 2, "Ex.: o módulo de receitas, que pode virar outro produto") +
