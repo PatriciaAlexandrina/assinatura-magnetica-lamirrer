@@ -207,3 +207,11 @@ test("frase de destaque: linha com '> ' vira bloco próprio (17/12)", () => {
   const h = A.markdownRico("Parágrafo.\n\n> A sua presença conduz sem pressa.\n\nOutro parágrafo.");
   assert.ok(h.includes('<blockquote class="destaque-frase">A sua presença conduz sem pressa.</blockquote>'));
 });
+
+test("29/12: sem_credito conta como espera e tem mensagem própria", () => {
+  const A = require("../quiz-pago-area.js");
+  assert.equal(A.aguardandoResultado("sem_credito"), true);
+  assert.equal(A.mensagemDeEspera("sem_credito", true), A.ESPERA_LONGA);
+  assert.equal(A.mensagemDeEspera("gerando", true), A.ESCREVENDO_PROXIMA);
+  assert.equal(A.mensagemDeEspera("pendente", false), A.ESPERA_RESULTADO);
+});

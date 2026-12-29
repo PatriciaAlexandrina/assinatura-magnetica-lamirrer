@@ -171,11 +171,19 @@ function avisoLeituraIndisponivel(numeroWhatsapp) {
 
 // Enquanto a leitura está sendo escrita, a Minha área confere de novo sozinha.
 function aguardandoResultado(status) {
-  return status === "pendente" || status === "gerando";
+  return status === "pendente" || status === "gerando" || status === "sem_credito";
 }
 const ESPERA_RESULTADO = "Estamos começando a escrever a sua leitura. A primeira parte aparece aqui em 1 ou 2 minutos, e as outras vão chegando enquanto você lê. Não precisa recarregar a página.";
 const ESCREVENDO_PROXIMA = "A próxima parte da sua leitura está sendo escrita e aparece aqui sozinha em instantes.";
 const INTERVALO_ATUALIZAR_MS = 15000;
+// 29/12: quando a escrita precisa esperar (ex.: créditos da IA), a cliente vê isto. A leitura recomeça sozinha.
+const ESPERA_LONGA = "A sua leitura está levando um pouco mais de tempo que o normal. A Patrícia já foi avisada, e o que falta aparece aqui sozinho assim que ficar pronto. Você não precisa refazer nada.";
+// O bloco que ainda não chegou, quando a leitura precisou de cuidado a mais (status erro).
+const BLOCO_COM_A_PATRICIA = "Esta parte chega junto com a leitura que a Patrícia vai te entregar.";
+function mensagemDeEspera(status, temSecoes) {
+  if (status === "sem_credito") return ESPERA_LONGA;
+  return temSecoes ? ESCREVENDO_PROXIMA : ESPERA_RESULTADO;
+}
 
 // Senha nova (fluxo "esqueci minha senha"): mesma regra do cadastro, mínimo 6 caracteres.
 function validarNovaSenha(senha, confirmacao) {
@@ -310,5 +318,5 @@ function markdownRico(texto, opcoes) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { markdownRico, BLOCOS_LEITURA, agruparEmBlocos, TITULOS_SECOES, ABERTURA_TEXTOS, aberturaImediata, NOMES_DERIVADOS, nomeDerivado, tituloDoNucleo, dividirResultado, podeRefazer, serializarProgresso, restaurarProgresso, validarCorrecaoDados, extrasValidos, avisoLeituraIndisponivel, validarNovaSenha, aguardandoResultado, ESPERA_RESULTADO, ESCREVENDO_PROXIMA, INTERVALO_ATUALIZAR_MS, LIMITE_TENTATIVAS, JANELA_DIAS };
+  module.exports = { markdownRico, BLOCOS_LEITURA, agruparEmBlocos, TITULOS_SECOES, ABERTURA_TEXTOS, aberturaImediata, NOMES_DERIVADOS, nomeDerivado, tituloDoNucleo, dividirResultado, podeRefazer, serializarProgresso, restaurarProgresso, validarCorrecaoDados, extrasValidos, avisoLeituraIndisponivel, validarNovaSenha, aguardandoResultado, ESPERA_RESULTADO, ESCREVENDO_PROXIMA, ESPERA_LONGA, BLOCO_COM_A_PATRICIA, mensagemDeEspera, INTERVALO_ATUALIZAR_MS, LIMITE_TENTATIVAS, JANELA_DIAS };
 }

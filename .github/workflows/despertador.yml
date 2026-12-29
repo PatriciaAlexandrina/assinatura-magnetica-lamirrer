@@ -1,0 +1,32 @@
+# Despertador diário da Assinatura Magnética (29/12/2026).
+# 1) Mantém o projeto do Supabase acordado (o plano gratuito pausa depois de 7 dias sem uso).
+# 2) Confere a saúde: se a varredura parou ou há leitura parada, este passo falha
+#    e o GitHub manda um e-mail de aviso pra dona do repositório.
+# A chave usada é a pública do site (a mesma que já aparece na página); não dá acesso a dados de ninguém.
+name: Despertador do Supabase
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # todo dia, 8h no horário de Brasília
+  workflow_dispatch:        # botão "Run workflow" pra testar na hora
+
+jobs:
+  saude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir a saúde da leitura
+        env:
+          URL: https://dofnfgozwqrtsdwclkbk.supabase.co/rest/v1/rpc/quiz_pago_saude
+          CHAVE: sb_publishable_Ka_Sb_8nsyzmlCjY5ijTDw_hk50lX0T
+        run: |
+          for volta in 1 2 3; do
+            resp=$(curl -sS --max-time 30 -X POST "$URL" -H "apikey: $CHAVE" -H "Content-Type: application/json" -d '{}') && break
+            sleep 20
+          done
+          echo "Resposta: $resp"
+          echo "$resp" | jq -e '.varredura_rodando == true' > /dev/null \
+            || { echo "::error::A varredura das leituras não está rodando (ou o Supabase não respondeu)."; exit 1; }
+          echo "$resp" | jq -e '.leituras_paradas == 0' > /dev/null \
+            || { echo "::error::Há leitura parada há mais de 30 minutos. Ver as tarefas no Gerenciador."; exit 1; }
+          echo "Tudo certo."

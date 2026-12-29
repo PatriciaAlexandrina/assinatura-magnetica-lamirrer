@@ -13,7 +13,7 @@
 <script src="../quiz-pago-desempate.js?v=2026-12-17b"></script>
 <script src="../quiz-pago-desempate-textos.js?v=2026-12-17b"></script>
 <script src="../quiz-pago-salvar.js?v=2026-12-17b"></script>
-<script src="../quiz-pago-area.js?v=2026-12-17b"></script>
+<script src="../quiz-pago-area.js?v=2026-12-29a"></script>
 <script src="../quiz-pago-construtor.js?v=2026-12-17b"></script>
 <script src="../quiz-pago-extras.js?v=2026-12-17b"></script>
 <style>
@@ -461,6 +461,7 @@ function render(){
     minhaArea: renderMinhaArea,
     corrigirDados: renderCorrigirDados,
     semCompra: renderSemCompra,
+    semConexao: renderSemConexao,
     novaSenha: renderNovaSenha,
     construtor: renderConstrutor
   };
@@ -562,7 +563,9 @@ async function aposAcesso(user){
   const meta = user.user_metadata || {};
   state.camada0.nome = (meta.nome || meta.full_name || meta.name || state.camada0.nome || "").trim();
   state.msgEntrada = "";
-  if(!(await conferirCompra())){ state.step = "semCompra"; render(); return; }
+  const compra = await conferirCompra();
+  if(compra === "erro"){ state.step = "semConexao"; render(); return; }
+  if(compra !== "sim"){ state.step = "semCompra"; render(); return; }
   await carregarMinhaArea();
   if(state.progressoSalvo) state.step = "retomar";
   else if(state.tentativas.length) state.step = "minhaArea";
@@ -966,21 +969,61 @@ async function irParaMinhaArea(){
 
 // Porteiro: só quem comprou entra no quiz (a função do banco responde sim ou não pelo e-mail da própria sessão).
 // As contas da casa (acesso_dados_internos) também entram, pra testar, igual à regra do banco no SQL 10.
+// 29/12: devolve "sim", "nao" ou "erro". Falha de conexão nunca vira "você não comprou".
 async function conferirCompra(){
-  try{
-    const { data, error } = await supabaseClient.rpc("comprou_assinatura_magnetica");
-    if(error) throw error;
-    if(data === true) return true;
-    const casa = await supabaseClient.rpc("e_da_casa");
-    return !casa.error && casa.data === true;
-  }catch(e){
-    console.warn("Não foi possível conferir a compra", e);
-    return false;
+  for(let volta = 0; volta < 2; volta++){
+    try{
+      const { data, error } = await supabaseClient.rpc("comprou_assinatura_magnetica");
+      if(error) throw error;
+      if(data === true) return "sim";
+      const casa = await supabaseClient.rpc("e_da_casa");
+      if(casa.error) throw casa.error;
+      return casa.data === true ? "sim" : "nao";
+    }catch(e){
+      console.warn("Não foi possível conferir a compra", e);
+      if(volta === 0) await new Promise((ok) => setTimeout(ok, 1500));
+    }
   }
+  return "erro";
+}
+function renderSemConexao(){
+  return `<div class="card"><h1>A conexão falhou por um instante</h1>
+    <p>Não consegui conferir a sua compra agora. Isso costuma ser a internet. Tente de novo.</p>
+    <button onclick="tentarDeNovoAcesso()">Tentar de novo</button>
+    <p class="dica">Se continuar, fale com a Patrícia no WhatsApp.</p></div>`;
+}
+async function tentarDeNovoAcesso(){
+  const { data } = await supabaseClient.auth.getUser();
+  if(data && data.user) aposAcesso(data.user); else { state.step = "entrada"; render(); }
+}
+async function vincularCompra(){
+  const campo = document.getElementById("e-email-compra");
+  const email = (campo && campo.value || "").trim();
+  state.emailCompra = email;
+  if(!email){ state.msgCompra = "Digite o e-mail que você usou na compra."; render(); return; }
+  state.msgCompra = "Conferindo...";
+  render();
+  try{
+    const { data, error } = await supabaseClient.rpc("vincular_compra", { p_email: email });
+    if(error) throw error;
+    if(data === "ok"){ state.msgCompra = ""; const u = await supabaseClient.auth.getUser(); return aposAcesso(u.data.user); }
+    state.msgCompra = data === "ja_usada"
+      ? "Essa compra já está ligada a outra conta. Entre com o e-mail da compra ou fale com a Patrícia no WhatsApp."
+      : "Não encontrei compra com esse e-mail. Confira se digitou igual ao do pagamento. Se você acabou de comprar, espere uns minutos e tente de novo.";
+  }catch(e){
+    console.warn("Vincular compra", e);
+    state.msgCompra = "A conexão falhou por um instante. Tente de novo.";
+  }
+  render();
 }
 function renderSemCompra(){
-  return `<div class="card"><h1>Não encontramos a sua compra</h1>
-    <p>Para entrar no quiz, use o mesmo e-mail que você usou para comprar a Assinatura Magnética. Se acabou de comprar, a confirmação pode levar alguns minutos.</p>
+  const msg = state.msgCompra ? `<p class="${state.msgCompra === "Conferindo..." ? "dica" : "erro"}">${escapeHtml(state.msgCompra)}</p>` : "";
+  return `<div class="card"><h1>Vamos achar a sua compra</h1>
+    <p>Não encontramos uma compra com o e-mail desta conta. Se você pagou com outro e-mail, escreva aqui qual foi.</p>
+    <label for="e-email-compra">E-mail da compra</label>
+    <input id="e-email-compra" type="email" autocomplete="email" value="${escapeHtml(state.emailCompra || "")}">
+    <button onclick="vincularCompra()">Encontrar a minha compra</button>${msg}
+    <p class="dica">Se você acabou de comprar, a confirmação pode levar alguns minutos.</p>
     <p><a href="https://pay.kiwify.com.br/fJD50tB">Quero a Assinatura Magnética</a></p>
     <button class="opcao" onclick="sairDaConta()">Entrar com outro e-mail</button></div>`;
 }
@@ -1084,7 +1127,7 @@ function renderMinhaArea(){
   } else {
     ficha = `<h2 class="nome-leitura">${titulo.split(" · ").map(escapeHtml).join("<br>")}</h2>
       <div class="chips-ficha"><span class="chip-ficha">${inteira ? "14 partes" : escrevendo ? "Sendo escrita" : "Em preparo"}</span>${feitaEm ? `<span class="chip-ficha vazado">Feita em ${feitaEm}</span>` : ""}</div>` +
-      (escrevendo ? htmlAbertura(atual) + `<p class="escrevendo">${escapeHtml(secoes.length ? ESCREVENDO_PROXIMA : ESPERA_RESULTADO)}</p>` : "") +
+      (escrevendo ? htmlAbertura(atual) + `<p class="escrevendo">${escapeHtml(mensagemDeEspera(status, secoes.length > 0))}</p>` : "") +
       (secoes.length ? `<button class="largo" onclick="abrirBloco(0)">Ler a minha leitura</button>` : "") +
       `<div class="dois-botoes">` +
       (inteira ? `<button class="secundario" onclick="baixarPdf()">Baixar em PDF</button>` : "") +
@@ -1102,14 +1145,15 @@ function renderMinhaArea(){
       blocos.map((b) => `<div class="bloco-leitura${b.secoes.length ? "" : " vazio"}"><span class="num-bloco">Bloco ${b.i + 1} · ${b.total} partes</span>
         <h3>${escapeHtml(b.titulo)}</h3>
         <ul>${BLOCOS_LEITURA[b.i].secoes.map((n) => `<li>${escapeHtml(TITULOS_SECOES[n - 1] || "")}</li>`).join("")}</ul>` +
-        (b.secoes.length ? `<button onclick="abrirBloco(${b.i})">Ler este bloco</button>` : `<p class="dica">Sendo escrito. Aparece aqui sozinho.</p>`) + `</div>`).join("") +
+        (b.secoes.length && !b.pronto ? `<p class="dica">${b.secoes.length} de ${b.total} partes prontas. ${comErro ? escapeHtml(BLOCO_COM_A_PATRICIA) : "As outras aparecem aqui sozinhas."}</p>` : "") +
+        (b.secoes.length ? `<button onclick="abrirBloco(${b.i})">Ler este bloco</button>` : `<p class="dica">${comErro ? escapeHtml(BLOCO_COM_A_PATRICIA) : "Sendo escrito. Aparece aqui sozinho."}</p>`) + `</div>`).join("") +
       `</div></div></section>`;
   } else if(aberto){
     const prox = blocos[aberto.i + 1];
     cartaoBlocos = `<section id="cartao-blocos" class="bloco-painel nao-imprimir"><h3 class="titulo-sec"><span>02</span>Bloco ${aberto.i + 1} de 4</h3><div class="card leitura-bloco">
       <h2>${escapeHtml(aberto.titulo)}</h2>` +
       aberto.secoes.map((s) => `<article class="secao-leitura${s.n === 14 ? " carta-leitura" : ""}"><p class="num-secao">Parte ${s.n} de 14</p><h3>${escapeHtml(s.titulo)}</h3>${markdownRico(s.corpo, { abertura: s.n !== 14 })}</article>`).join("") +
-      (aberto.pronto ? "" : `<p class="escrevendo">${escapeHtml(ESCREVENDO_PROXIMA)}</p>`) +
+      (aberto.pronto ? "" : `<p class="escrevendo">Faltam ${aberto.total - aberto.secoes.length} de ${aberto.total} partes deste bloco. ${escapeHtml(comErro ? BLOCO_COM_A_PATRICIA : mensagemDeEspera(status, true))}</p>`) +
       `<div class="dois-botoes"><button class="secundario" onclick="fecharBloco()">Voltar aos blocos</button>` +
       (prox && prox.secoes.length ? `<button onclick="abrirBloco(${prox.i})">Próximo bloco: ${escapeHtml(prox.titulo)}</button>` : "") +
       `</div></div></section>`;
