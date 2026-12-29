@@ -383,10 +383,10 @@ test("carta: trata o 'não' da conferência sem condicional, sem pressa e sem te
 test("kit lê as 3 faixas de preço e o porquê de cada ideia", () => {
   const C = require("../quiz-pago-construtor.js");
   const k = C.lerKit(JSON.stringify({ buscam: ["a", "b"], dores: ["x", "y", "z"],
-    ideias: [{ nome: "A", formato: "guia", precos: ["R$ 97", "R$ 197", "R$ 297", "R$ 397"], preco_porque: "o que separa" }, { nome: "B", formato: "oficina" }] }));
-  assert.deepStrictEqual(k.kit.ideias[0].precos, ["R$ 97", "R$ 197", "R$ 297"]);
+    ideias: [{ nome: "A", formato: "guia", precos: ["R$ 47", "R$ 97", "R$ 197", "R$ 397"], preco_porque: "o que separa" }, { nome: "B", formato: "oficina" }] }));
+  assert.deepStrictEqual(k.kit.ideias[0].precos, ["R$ 47", "R$ 97", "R$ 197"]);
   assert.strictEqual(k.kit.ideias[0].preco_porque, "o que separa");
-  assert.deepStrictEqual(k.kit.ideias[1].precos, []);
+  assert.deepStrictEqual(k.kit.ideias[1].precos, ["R$ 197", "R$ 497", "R$ 697"]); // 29/12: sem preço, a régua sugere a faixa do formato
   assert.ok(C.textosDoKit(k.kit).some((t) => t.caminho === "ideias.0.precos.0"));
 });
 test("comunicação lê 3 convites, usa o 1º como convite e aceita o formato antigo", () => {
@@ -407,4 +407,33 @@ test("convite reprovado sai e o próximo vira o convite", () => {
   const k = C.removerDaComunicacao(com, ["convites.0"]);
   assert.deepStrictEqual(k.convites, ["c2", "c3"]);
   assert.strictEqual(k.convite, "c2");
+});
+
+/* 29/12: régua de preço por peso da entrega */
+const Cr = require("../quiz-pago-construtor.js");
+const ideiaKit = (o) => JSON.stringify({ ideias: [Object.assign({ nome: "X", formato: "guia", resumo: "r", nomes: ["a"], partes: ["p"], promessas: ["q"], incluido: ["i"], duracoes: ["d1", "d2", "d3"], guardar: ["g"], condicoes: ["c"] }, o)] });
+
+test("régua: guia com preço de acompanhamento volta pra faixa do baixo ticket, com o porquê", () => {
+  const i = Cr.lerKit(ideiaKit({ tipo: "guia", horas: 0, precos: ["R$ 2.400", "R$ 2.900", "R$ 3.400"], preco_porque: "x" })).kit.ideias[0];
+  assert.equal(i.ticket, "baixo");
+  assert.deepEqual(i.precos, ["R$ 47", "R$ 97", "R$ 197"]);
+  assert.match(i.preco_porque, /baixo ticket/);
+});
+
+test("régua: preços dentro da faixa e acima do piso por hora ficam como a IA sugeriu", () => {
+  const i = Cr.lerKit(ideiaKit({ tipo: "sessao", horas: 2, precos: ["R$ 397", "R$ 597 ou 3 x R$ 199", "R$ 797"], preco_porque: "ok" })).kit.ideias[0];
+  assert.deepEqual(i.precos, ["R$ 397", "R$ 597 ou 3 x R$ 199", "R$ 797"]);
+  assert.equal(i.preco_porque, "ok");
+});
+
+test("régua: sem tipo, descobre pelo formato e respeita o piso de R$100 por hora", () => {
+  const i = Cr.lerKit(ideiaKit({ formato: "mentoria individual de 8 semanas", horas: 20, precos: ["R$ 497", "R$ 697", "R$ 897"] })).kit.ideias[0];
+  assert.equal(i.tipo, "mentoria_curta");
+  assert.ok(i.precos.every((p) => Cr.valorDoPreco(p) >= 1997 && Cr.valorDoPreco(p) <= 3500));
+});
+
+test("régua: comunidade é por mês e produto físico não ganha faixa fixa", () => {
+  assert.deepEqual(Cr.lerKit(ideiaKit({ tipo: "comunidade", precos: ["R$ 10"] })).kit.ideias[0].precos, ["R$ 27 por mês", "R$ 67 por mês", "R$ 97 por mês"]);
+  const f = Cr.lerKit(ideiaKit({ tipo: "fisico", precos: ["R$ 89", "R$ 129", "R$ 189"] })).kit.ideias[0];
+  assert.deepEqual(f.precos, ["R$ 89", "R$ 129", "R$ 189"]);
 });

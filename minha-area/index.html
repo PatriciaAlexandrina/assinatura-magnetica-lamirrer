@@ -14,7 +14,7 @@
 <script src="../quiz-pago-desempate-textos.js?v=2026-12-17b"></script>
 <script src="../quiz-pago-salvar.js?v=2026-12-17b"></script>
 <script src="../quiz-pago-area.js?v=2026-12-29a"></script>
-<script src="../quiz-pago-construtor.js?v=2026-12-17b"></script>
+<script src="../quiz-pago-construtor.js?v=2026-12-29a"></script>
 <script src="../quiz-pago-extras.js?v=2026-12-17b"></script>
 <style>
   :root{--ink:#3A2A20;--marrom:#572417;--cafe:#6B4A36;--terracota:#A9552F;--vermelho:#B5342A;--rose:#D8A39B;--rose-claro:#F4DDD7;--bege:#D9C4AC;--creme:#F5EBDC;--papel:#FBF6EE;--gold:#D8A39B;}
@@ -1414,7 +1414,7 @@ function rotulo(t, extra){ return `<label>${escapeHtml(t)}${extra ? ` <span clas
 // Preenche, na primeira vez, os campos que já vêm prontos do kit (a aluna ajusta depois).
 function prepararEtapa(n){
   const r = state.cons.r, kit = state.cons.kit || {}, com = comunicacaoDoKit(kit) || {};
-  const ideia = ideiaEscolhida(r, kit);
+  let ideia = ideiaEscolhida(r, kit); // let: na etapa 5 a régua de preço ajusta uma cópia
   let mudou = false;
   if(n === 4 && ideia && !r.e4.partes.length && (ideia.partes || []).length){ r.e4.partes = ideia.partes.slice(); mudou = true; }
   if(n === 5 && ideia && !r.e5.incluido.length && (ideia.incluido || []).length){ r.e5.incluido = ideia.incluido.slice(); mudou = true; }
@@ -1621,7 +1621,7 @@ function tirarPost(k){ state.cons.r.e6.posts.splice(k, 1); salvarConstrutorDepoi
 
 function camposDaEtapa(n){
   const r = state.cons.r, kit = state.cons.kit || {};
-  const ideia = ideiaEscolhida(r, kit);
+  let ideia = ideiaEscolhida(r, kit); // let: na etapa 5 a régua de preço ajusta uma cópia
   if(n === 1){
     return rotulo("O que as suas clientes vêm buscar com você") + htmlChipsVarios("e1.buscam", kit.buscam, "Escreva outra coisa que elas vêm buscar") +
       rotulo("O que você faz com naturalidade e as pessoas acham difícil") + htmlChipsVarios("e1.naturalidade", kit.naturalidade, "Escreva outra coisa que você faz com naturalidade") +
@@ -1665,11 +1665,13 @@ function camposDaEtapa(n){
       `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e4.espelho", ESPELHO_ENTREGA)}</div>`;
   }
   if(n === 5){
+    // 29/12: a régua de preço também confere os kits feitos antes dela (o preço fora da faixa vira o da faixa).
+    if(ideia && (ideia.precos || []).length) ideia = ajustarPrecosDaIdeia(JSON.parse(JSON.stringify(ideia)));
     return rotulo("Depois do seu produto, a cliente consegue...") + htmlChipsUm("e5.promessa", ideia && ideia.promessas, 2, "Ex.: montar o cardápio da semana sem culpa") +
       rotulo("O que está incluído") + htmlLinhas("e5.incluido", "Um item incluído", "+ Mais um item") +
       rotulo("Condições", "(vagas, janela de resposta, datas)") + htmlChipsUm("e5.condicoes", ideia && ideia.condicoes, 2, "Ex.: 10 vagas, respostas de segunda a quinta") +
       rotulo("Preço") + (ideia && (ideia.precos || []).length
-        ? `<p class="dica">${escapeHtml(ideia.preco_porque || "Três faixas pensadas pro seu formato, da mais acessível à mais completa.")}</p>` + htmlChipsUm("e5.preco", ideia.precos, 1, "Ex.: R$ 297 ou 3 x R$ 99")
+        ? `<p class="dica">${ideia.ticket && TICKETS[ideia.ticket] ? `<strong>${escapeHtml(TICKETS[ideia.ticket].rotulo)}: ${escapeHtml(TICKETS[ideia.ticket].resumo)}.</strong> ` : ""}${escapeHtml(ideia.preco_porque || "Três faixas pensadas pro seu formato, da mais acessível à mais completa.")}</p>` + htmlChipsUm("e5.preco", ideia.precos, 1, "Ex.: R$ 297 ou 3 x R$ 99")
         : `<p class="dica">Pense no tempo e na energia que a entrega pede, no valor que o resultado tem pra cliente e na realidade do seu público. A decisão é sua.</p>` + campoLivre("e5.preco", 1, "Ex.: R$ 297 ou 3 x R$ 99")) +
       `<div class="teste-espelho"><p class="etapa">Teste do espelho</p>${htmlOpcoes("e5.espelho_promessa", ESPELHO_PROMESSA)}${htmlOpcoes("e5.espelho_preco", ESPELHO_PRECO)}</div>`;
   }
@@ -1733,7 +1735,7 @@ function camposDaEtapa(n){
 function renderFechamento(){
   const r = state.cons.r, kit = state.cons.kit || {};
   const c = state.cons;
-  const ideia = ideiaEscolhida(r, kit);
+  let ideia = ideiaEscolhida(r, kit); // let: na etapa 5 a régua de preço ajusta uma cópia
   const outras = outrasIdeias(r, kit);
   const carta = c.cartas.length ? c.cartas[c.cartas.length - 1] : null;
   const pode = podePedirCarta(r, kit, c.cartas);

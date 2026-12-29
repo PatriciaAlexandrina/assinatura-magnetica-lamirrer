@@ -765,6 +765,110 @@ function montarPedidoCarta(nome, nomesQueElaVe, leitura, r, kit) {
   ].join("\n");
 }
 
+/* ---------------- régua de preço (29/12, aprovada pela Patrícia) ----------------
+   Cada ideia de produto cai num TIPO, e cada tipo num TICKET, pelo peso da entrega: quanto de você cada
+   cliente consome. As faixas partem da escada de valor da própria Patrícia (curso gravado R$197,
+   documento + sessão R$697 a R$897, 10 semanas individual R$2.497, 6 meses R$5.000).
+   Os textos "porque" aparecem pra aluna junto do preço: explicam por que o formato dela está naquele ticket. */
+const TICKETS = {
+  baixo: { rotulo: "Baixo ticket", resumo: "a entrega fica pronta e quase não pede você" },
+  medio: { rotulo: "Médio ticket", resumo: "tem você, feito pra aquela cliente, por pouco tempo" },
+  alto: { rotulo: "Alto ticket", resumo: "acompanhamento, com semanas de você" }
+};
+const REGUA_PRECO = [
+  { tipo: "material_curto", ticket: "baixo", min: 27, max: 97, exemplos: "checklist, mini-guia, planilha, produto digital simples",
+    porque: "É uma entrega pronta: você faz uma vez e vende muitas vezes, sem encontro e sem atendimento. Cada cliente pede quase nada do seu tempo, por isso o preço é baixo e a venda pode ser em volume." },
+  { tipo: "guia", ticket: "baixo", min: 47, max: 197, exemplos: "guia completo, e-book, cartilha, PDF com método",
+    porque: "Você investe tempo pra escrever uma vez, e depois a entrega sai pronta, sem encontro e sem personalização. Por isso fica no baixo ticket, e o valor sobe com a profundidade do conteúdo." },
+  { tipo: "curso_curto", ticket: "baixo", min: 97, max: 297, exemplos: "curso gravado curto, kit digital, app ou ferramenta simples",
+    porque: "Dá mais trabalho de produzir que um guia, porque tem aula gravada ou ferramenta, e a cliente usa sozinha, no tempo dela. Por isso fica no topo do baixo ticket." },
+  { tipo: "comunidade", ticket: "baixo", min: 27, max: 97, mensal: true, exemplos: "comunidade, clube ou assinatura mensal",
+    porque: "É recorrente: a cliente paga todo mês e você entrega em grupo, um pouco de cada vez. O valor mensal é baixo porque ele se soma ao longo dos meses." },
+  { tipo: "aula_ao_vivo", ticket: "medio", min: 197, max: 697, exemplos: "aula ao vivo, oficina ou imersão de um dia, em grupo",
+    porque: "Tem você ao vivo, por poucas horas e pra várias pessoas ao mesmo tempo. A sua presença valoriza a entrega, e o grupo divide o investimento." },
+  { tipo: "sessao", ticket: "medio", min: 297, max: 897, exemplos: "sessão individual pontual, com ou sem material depois",
+    porque: "É o seu tempo inteiro dedicado a uma pessoa, com preparo antes e, muitas vezes, um material depois. A hora individual vale mais que a hora em grupo." },
+  { tipo: "diagnostico", ticket: "medio", min: 497, max: 1500, exemplos: "diagnóstico ou análise em documento, com ou sem sessão",
+    porque: "Cada documento é feito pra uma pessoa só: você lê, analisa e escreve pra ela. Mesmo sem encontro, isso pede horas de trabalho por cliente, e esse esforço pede um preço de médio ticket." },
+  { tipo: "curso_com_encontros", ticket: "medio", min: 497, max: 1500, exemplos: "curso gravado com encontros ao vivo ou correção",
+    porque: "Junta o conteúdo pronto com momentos seus ao vivo. A parte gravada atende muitas de uma vez, e os encontros trazem a sua presença, por isso fica no médio ticket." },
+  { tipo: "formacao", ticket: "alto", min: 997, max: 2500, exemplos: "formação ou turma fechada, com várias semanas de encontros",
+    porque: "São semanas de encontros, preparo e acompanhamento da turma. O grupo divide o investimento, e o tempo que você dedica coloca o formato no alto ticket." },
+  { tipo: "mentoria_curta", ticket: "alto", min: 1500, max: 3500, exemplos: "mentoria ou acompanhamento individual de 4 a 12 semanas",
+    porque: "É você acompanhando uma pessoa por semanas, com encontros, devolutivas e suporte entre eles. Pede muitas horas suas por cliente e entrega uma transformação maior, por isso é alto ticket." },
+  { tipo: "mentoria_longa", ticket: "alto", min: 3500, max: 8000, exemplos: "mentoria longa, de 3 a 6 meses",
+    porque: "São meses ao lado da mesma pessoa, com encontros regulares e suporte. É o formato que mais pede de você e o que entrega a transformação mais profunda, por isso fica no topo da escada." },
+  { tipo: "servico", ticket: "alto", min: 1500, max: 6000, exemplos: "serviço feito pra cliente, projeto executado por você",
+    porque: "Aqui você faz pela cliente, então o preço acompanha as horas de execução e o resultado entregue. Projetos pedem muito do seu tempo, por isso ficam no alto ticket." },
+  { tipo: "fisico", ticket: null, min: 0, max: 0, exemplos: "produto físico ou kit",
+    porque: "Produto físico segue outra conta: some o custo de material, embalagem e envio e multiplique por 3 ou 4, pra pagar também o seu tempo de produção." }
+];
+const PISO_POR_HORA = 100; // o preço nunca fica abaixo de R$100 por hora de trabalho dela por cliente
+
+function tipoDaRegua(chave) { return REGUA_PRECO.find((t) => t.tipo === chave) || null; }
+
+/* Quando a IA não manda o tipo (ou manda um que não existe), tenta descobrir pelo nome do formato. */
+function adivinharTipo(formato) {
+  const f = String(formato || "").toLowerCase();
+  const tem = (...p) => p.some((x) => f.includes(x));
+  if (tem("físico", "fisico", "caixa", "presente")) return "fisico";
+  if (tem("comunidade", "clube", "assinatura")) return "comunidade";
+  if (tem("6 meses", "seis meses", "longa", "anual", "semestr")) return "mentoria_longa";
+  if (tem("mentoria", "acompanhamento")) return "mentoria_curta";
+  if (tem("formação", "formacao", "turma")) return "formacao";
+  if (tem("serviço", "servico", "feito pra", "feito para", "execução", "execucao", "projeto")) return "servico";
+  if (tem("diagnóstico", "diagnostico", "análise", "analise", "mapa", "dossiê", "dossie")) return "diagnostico";
+  if (tem("sessão", "sessao", "consulta", "individual")) return "sessao";
+  if (tem("oficina", "aula ao vivo", "imersão", "imersao", "workshop", "encontro")) return "aula_ao_vivo";
+  if (tem("curso") && tem("encontro", "ao vivo", "correção", "correcao")) return "curso_com_encontros";
+  if (tem("curso", "aula gravada", "kit", "app", "ferramenta")) return "curso_curto";
+  if (tem("guia", "e-book", "ebook", "cartilha", "pdf", "livro")) return "guia";
+  if (tem("checklist", "planilha", "mini", "modelo")) return "material_curto";
+  return null;
+}
+
+/* Lê o primeiro valor em reais de uma sugestão ("R$ 1.497 ou 5 x R$ 299" -> 1497). */
+function valorDoPreco(texto) {
+  const m = String(texto || "").match(/R\$\s*([\d.]+)(?:,\d{1,2})?/);
+  return m ? Number(m[1].replace(/\./g, "")) : NaN;
+}
+
+/* Arredonda pro jeito de preço da escada: 27, 47, 67, 97 abaixo de 100; depois 197, 297, ..., 1.497, 2.497. */
+function precoRedondo(v) {
+  if (v < 100) return [27, 47, 67, 97].reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+  return Math.max(97, Math.round((v + 3) / 100) * 100 - 3);
+}
+const reais = (v) => "R$ " + String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+/* Confere os 3 preços da ideia contra a régua do tipo dela. Se algum sair da faixa ou do piso por hora,
+   troca os 3 por valores da faixa (enxuta, padrão, completa) e explica o porquê pela régua. */
+function ajustarPrecosDaIdeia(ideia) {
+  const t = tipoDaRegua(ideia.tipo) || tipoDaRegua(adivinharTipo(ideia.formato));
+  if (!t) return ideia;
+  ideia.tipo = t.tipo;
+  ideia.ticket = t.ticket;
+  if (!t.ticket) return ideia; // produto físico: a conta é o custo vezes 3 ou 4, sem faixa fixa
+  const horas = Number(ideia.horas) > 0 ? Number(ideia.horas) : 0;
+  const piso = Math.min(t.max, Math.max(t.min, horas * PISO_POR_HORA));
+  const valores = ideia.precos.map(valorDoPreco);
+  const dentro = valores.length === 3 && valores.every((v) => Number.isFinite(v) && v >= piso && v <= t.max);
+  if (!dentro) {
+    const meio = (piso + t.max) / 2;
+    const tres = [precoRedondo(piso), precoRedondo(meio), precoRedondo(t.max)]
+      .map((v) => Math.min(Math.max(v, t.min), t.max));
+    const sufixo = t.mensal ? " por mês" : "";
+    ideia.precos = tres.map((v) => reais(v) + sufixo);
+    ideia.preco_porque = t.porque + " As três faixas acompanham os três prazos: a primeira é a versão mais enxuta, a do meio é a padrão e a mais alta é a mais completa.";
+  }
+  return ideia;
+}
+
+const REGUA_EM_TEXTO = REGUA_PRECO.map((t) =>
+  `- ${t.tipo}: ${t.exemplos}. ` + (t.ticket
+    ? `${TICKETS[t.ticket].rotulo}, de ${reais(t.min)} a ${reais(t.max)}${t.mensal ? " por mês" : ""}.`
+    : "Sem faixa fixa: custo de material, embalagem e envio vezes 3 ou 4.")
+).join("\n");
+
 /* ---------------- o kit (a IA prepara uma vez, depois da leitura) ---------------- */
 
 const PROMPT_KIT = `Você prepara o KIT do construtor "Monte o seu produto", dentro da Assinatura Magnética, produto da Patrícia Lamirrer. A aluna já recebeu a LEITURA completa. O kit são as sugestões que aparecem nas etapas do construtor pra ela escolher e ajustar. Ela não vê este pedido.
@@ -775,7 +879,7 @@ O QUE ENTRA NO KIT
 - espelhos: para cada etapa, copie da LEITURA, literalmente, um trecho de 1 a 3 frases que ajude naquela etapa, sem marcações de negrito. Etapa 1: o que as clientes levam dela e o jeito como ela conduz. Etapa 2: o jeito dela de criar e de entregar. Etapa 3: quem é a cliente dela e o que pesa pra essa cliente. Etapa 4: o ritmo dela e o que pesa. Etapa 5: o que torna a presença dela única e o valor do que ela entrega. Etapa 6: como ela se comunica e o clima que ela cria. Etapa 7: como ela gosta de se mostrar e o ritmo de energia dela. Use trechos diferentes em cada etapa.
 - buscam: 4 coisas que as clientes vêm buscar com ela, cada uma em até 12 palavras, sem verbo no começo, como "um plano que cabe na rotina".
 - naturalidade: 4 coisas que ela faz com naturalidade e as pessoas acham difícil, cada uma em até 12 palavras, começando por verbo no infinitivo, como "explicar o difícil com exemplos do dia a dia".
-- ideias: exatamente 4 ideias de produto. As 2 primeiras são os 2 formatos que a seção 10 da leitura apresentou, com o mesmo nome, e da_leitura true. As outras 2 vêm do catálogo de formatos e do que ela já tem ou já vendeu, adaptadas ao ritmo e ao que pesa pra ela, diferentes das 2 primeiras, com da_leitura false. Cada ideia tem: nome, curto; formato, como guia, oficina de um dia, encontro em grupo ou acompanhamento curto; resumo, em 2 frases; nomes, 3 nomes possíveis pro produto com a voz dela; partes, de 3 a 6, na ordem em que a cliente usa, cada uma em até 10 palavras; promessas, 3, cada uma completando a frase "Depois do produto, a cliente consegue", começando por verbo no infinitivo, concreta, sem prazo de resultado e sem número de faturamento; incluido, de 3 a 5 itens; duracoes, 3 opções que fazem sentido pro formato da ideia, cada uma em até 14 palavras: se é algo que a cliente recebe pronto, como documento, guia ou kit, diga o prazo de entrega, como "Entrega em até 5 dias úteis depois do formulário"; se é acompanhamento, encontro ou oficina, diga quanto tempo dura e o ritmo, como "4 semanas, um encontro por semana"; as 3 opções vão da mais leve pra mais folgada, respeitando o ritmo dela; guardar, 3 coisas que ficam de fora deste produto pra virar o próximo, cada uma no formato "o que fica, que pode virar o quê", em até 22 palavras, como "Receitas por fase do ciclo, que podem virar um guia complementar"; condicoes, 3 opções de condições, cada uma em até 14 palavras, com vagas, janela de resposta ou datas, como "10 vagas, respostas de segunda a quinta"; precos, 3 sugestões de preço em reais pra esta ideia, da mais acessível à mais completa, cada uma só com o valor e, se fizer sentido, o parcelamento, como "R$ 297 ou 3 x R$ 99", pensando no tempo e na energia que a entrega pede, no valor do resultado pra cliente e na realidade do público dela, sem preço de lançamento, sem desconto e sem urgência; preco_porque, uma frase de até 30 palavras explicando o que separa as 3 faixas, pra ela escolher com segurança.
+- ideias: exatamente 4 ideias de produto. As 2 primeiras são os 2 formatos que a seção 10 da leitura apresentou, com o mesmo nome, e da_leitura true. As outras 2 vêm do catálogo de formatos e do que ela já tem ou já vendeu, adaptadas ao ritmo e ao que pesa pra ela, diferentes das 2 primeiras, com da_leitura false. Cada ideia tem: nome, curto; formato, como guia, oficina de um dia, encontro em grupo ou acompanhamento curto; resumo, em 2 frases; nomes, 3 nomes possíveis pro produto com a voz dela; partes, de 3 a 6, na ordem em que a cliente usa, cada uma em até 10 palavras; promessas, 3, cada uma completando a frase "Depois do produto, a cliente consegue", começando por verbo no infinitivo, concreta, sem prazo de resultado e sem número de faturamento; incluido, de 3 a 5 itens; duracoes, 3 opções que fazem sentido pro formato da ideia, cada uma em até 14 palavras: se é algo que a cliente recebe pronto, como documento, guia ou kit, diga o prazo de entrega, como "Entrega em até 5 dias úteis depois do formulário"; se é acompanhamento, encontro ou oficina, diga quanto tempo dura e o ritmo, como "4 semanas, um encontro por semana"; as 3 opções vão da mais leve pra mais folgada, respeitando o ritmo dela; guardar, 3 coisas que ficam de fora deste produto pra virar o próximo, cada uma no formato "o que fica, que pode virar o quê", em até 22 palavras, como "Receitas por fase do ciclo, que podem virar um guia complementar"; condicoes, 3 opções de condições, cada uma em até 14 palavras, com vagas, janela de resposta ou datas, como "10 vagas, respostas de segunda a quinta"; tipo, a chave da RÉGUA DE PREÇO abaixo que melhor descreve esta ideia; horas, quantas horas de trabalho dela cada cliente consome na versão do meio, contando encontros, preparo, leitura, escrita e suporte, e 0 quando a entrega é pronta e igual pra todas; precos, 3 sugestões de preço em reais pra esta ideia, todas DENTRO da faixa do tipo escolhido, uma pra cada opção de duracoes, na mesma ordem: a primeira pra versão mais enxuta, a do meio pra padrão, a última pra mais completa, cada uma só com o valor e, se fizer sentido, o parcelamento, como "R$ 297 ou 3 x R$ 99", sem preço de lançamento, sem desconto e sem urgência; preco_porque, de 2 a 3 frases, até 60 palavras, que explicam pra ela em linguagem simples por que este formato está naquele ticket, pelo peso da entrega e pelo esforço que pede dela, e o que separa as 3 faixas, pra ela escolher com segurança.
 - para_quem: 3 jeitos de dizer pra quem é o produto, cada um em até 22 palavras, sem verbo no começo, a partir das dores e do que as clientes buscam, como "mulheres que já tentaram de tudo e querem um caminho que caiba na rotina".
 - dores: 5 dores da cliente dela, como a cliente falaria, cada uma em até 15 palavras, sem verbo no começo, como "a sensação de comer bem e o corpo não responder".
 - repete: 3 frases que a cliente repete na cabeça sobre essa dor, em primeira pessoa.
@@ -783,11 +887,21 @@ O QUE ENTRA NO KIT
 - tom: de 3 a 5 frases que descrevem o jeito dela de falar, escritas em primeira pessoa, como "Eu falo de um jeito acolhedor e direto".
 - historias: 2 versões curtas da história dela, cada uma com 3 a 5 frases em primeira pessoa, contando o momento ou o motivo que explica por que ela faz o que faz. Use só fatos que aparecem nas respostas dela ou na leitura. Se faltarem fatos, escreva a partir do porquê dela e do que só ela tem, sem inventar episódios, datas, pessoas ou lugares.
 
+RÉGUA DE PREÇO
+O preço acompanha o peso da entrega: quanto de você cada cliente consome. São 3 tickets.
+- Baixo ticket: a entrega fica pronta e quase não pede ela. Ela faz uma vez e vende muitas vezes.
+- Médio ticket: tem ela, feito pra aquela cliente, por pouco tempo.
+- Alto ticket: acompanhamento, com semanas dela.
+Tipos e faixas:
+` + REGUA_EM_TEXTO + `
+Dentro da faixa, o valor sobe com: as horas dela por cliente, a personalização, a presença ao vivo, o suporte entre encontros, a duração e o tamanho da transformação. Ajuste também pela realidade do público dela. O preço nunca fica abaixo de R$ 100 por hora de trabalho dela por cliente.
+O pacote inteiro acompanha o ticket. Baixo ticket: prazo de entrega curto, poucos itens incluídos, nada de encontro nem acompanhamento. Médio ticket: um encontro ou um documento feito pra ela, com prazo de poucas semanas. Alto ticket: encontros ao longo de semanas, devolutivas e suporte. Nunca descreva um guia ou PDF com preço de acompanhamento, nem um acompanhamento com preço de material pronto.
+
 ` + REGRAS_FIXAS + `
 
 FORMATO DA RESPOSTA
 Responda só com um JSON válido, sem texto antes ou depois e sem bloco de código, com exatamente estas chaves:
-{"espelhos":{"1":"","2":"","3":"","4":"","5":"","6":"","7":""},"buscam":[""],"naturalidade":[""],"ideias":[{"nome":"","formato":"","resumo":"","da_leitura":true,"nomes":[""],"partes":[""],"promessas":[""],"incluido":[""],"duracoes":[""],"guardar":[""],"condicoes":[""],"precos":[""],"preco_porque":""}],"para_quem":[""],"dores":[""],"repete":[""],"medos":[""],"tom":[""],"historias":[""]}`;
+{"espelhos":{"1":"","2":"","3":"","4":"","5":"","6":"","7":""},"buscam":[""],"naturalidade":[""],"ideias":[{"nome":"","formato":"","resumo":"","da_leitura":true,"nomes":[""],"partes":[""],"promessas":[""],"incluido":[""],"duracoes":[""],"guardar":[""],"condicoes":[""],"tipo":"","horas":0,"precos":[""],"preco_porque":""}],"para_quem":[""],"dores":[""],"repete":[""],"medos":[""],"tom":[""],"historias":[""]}`;
 
 /* ---------------- a comunicação (a IA escreve quando ela chega na etapa 6, a partir do produto montado) ----------------
    Decisão da Patrícia (16/12): os textos de comunicação e venda seguem exatamente o produto que ela montou
@@ -1006,9 +1120,11 @@ function lerKit(texto) {
       duracoes: limparLista(i && i.duracoes, 3, 120),
       guardar: limparLista(i && i.guardar, 3, 200),
       condicoes: limparLista(i && i.condicoes, 3, 120),
+      tipo: limparTexto(i && i.tipo, 40),
+      horas: Number(i && i.horas) || 0,
       precos: limparLista(i && i.precos, 3, 60),
-      preco_porque: limparTexto(i && i.preco_porque, 300)
-    })).filter((i) => i.nome && i.formato),
+      preco_porque: limparTexto(i && i.preco_porque, 420)
+    })).filter((i) => i.nome && i.formato).map(ajustarPrecosDaIdeia), // 29/12: preço conferido pela régua
     para_quem: limparLista(j.para_quem, 3, 200),
     dores: limparLista(j.dores, 6, 200),
     repete: limparLista(j.repete, 4, 200),
@@ -1082,7 +1198,7 @@ if (typeof module !== "undefined" && module.exports) {
     situacaoDaEtapaConstrutor, construtorCompleto, proximaEtapa, avisosDaEtapa, fraseDaEtapa,
     cicloComDatas, cicloEmTexto, cronograma, cronogramaEmTexto, dataCurta, montarPedidoPronto, impressaoDoProduto, podePedirCarta,
     produtoEmTexto, REGRAS_FIXAS, PROMPT_CARTA, montarPedidoCarta, PROMPT_KIT, montarPedidoKit,
-    lerKit, textosDoKit, removerDoKit,
+    lerKit, textosDoKit, removerDoKit, REGUA_PRECO, TICKETS, ajustarPrecosDaIdeia, adivinharTipo, valorDoPreco, precoRedondo,
     temPrazoDeResultadoNoPost, eFormatoComEncontros, perguntaDuracao, OPCOES_COLHEITA, LISTAS_DO_KIT, LISTAS_DA_IDEIA,
     semanasNecessarias, ajustarSemanas, textosSemONome, retratoDaComunicacao, aplicarComunicacao,
     MAX_COMUNICACOES, PROMPT_COMUNICACAO, produtoBaseEmTexto, impressaoDoProdutoBase, comunicacaoDoKit, situacaoDaComunicacao,
