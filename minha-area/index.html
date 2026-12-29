@@ -1027,11 +1027,10 @@ function renderSemCompra(){
     <p><a href="https://pay.kiwify.com.br/fJD50tB">Quero a Assinatura Magnética</a></p>
     <button class="opcao" onclick="sairDaConta()">Entrar com outro e-mail</button></div>`;
 }
+// 29/12: sair limpa tudo (recarrega a página), pra nada da conta anterior ficar na tela de um computador compartilhado.
 async function sairDaConta(){
   try{ await supabaseClient.auth.signOut(); }catch(e){}
-  state.user = null;
-  state.step = "entrada";
-  render();
+  location.href = location.pathname;
 }
 
 function renderRetomar(){
@@ -1113,6 +1112,7 @@ function renderMinhaArea(){
       <button onclick="irParaBloco('cartao-leitura')">A sua leitura</button>
       <button onclick="irParaBloco('cartao-produto')">Monte o seu produto</button>
       <button onclick="abrirCorrigirDados()">Corrigir meus dados</button>
+      <button onclick="sairDaConta()">Sair da conta</button>
     </nav>
   </aside>`;
 
